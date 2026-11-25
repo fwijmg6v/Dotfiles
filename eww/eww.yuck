@@ -167,7 +167,7 @@
         (box :orientation "v" :space-evenly false :spacing 2
           (label :class "row-sub" :halign "start" :text {d.model != "" ? "${d.model} (${d.name})" : d.name})
           (box :space-evenly false :spacing 10
-            (label :class "icon" :text "")
+            (label :class "icon" :text "󰃠")
             ;; 0-98 slider scale, see the note on the sound slider
             (scale :class "level" :hexpand true :min 0 :max 99 :round-digits 0
                    :value {round(d.value * 98 / d.max, 0)}
