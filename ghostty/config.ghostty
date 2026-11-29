@@ -90,3 +90,41 @@ search-background = #8DA0B0
 search-foreground = #090A0F
 search-selected-background = #BCE3FF
 search-selected-foreground = #090A0F
+
+
+# ==========================================
+# 7. KEYBINDS
+# ==========================================
+# Ghostty's defaults stay: letters match what Graphite types (like ctrl+c in
+# the browser), e.g. ctrl+shift+t new tab, ctrl+shift+w close, alt+1..9 tab,
+# ctrl+tab / ctrl+page_up/down next/prev tab, ctrl+shift+c/v copy/paste,
+# ctrl+shift+f search, ctrl+shift+p command palette, ctrl+shift+enter zoom
+# split, ctrl+shift+comma reload config. List them all: ghostty +list-keybinds
+#
+# Splits use y h a e (left down up right), the same keys as Hyprland
+# (super+) and nvim windows (ctrl+):
+#   ctrl+alt        + y h a e   focus the split that way
+#   ctrl+shift      + y h a e   open a new split that way
+#   ctrl+alt+shift  + y h a e   grow the split that way
+
+keybind = performable:ctrl+alt+y=goto_split:left
+keybind = performable:ctrl+alt+h=goto_split:down
+keybind = performable:ctrl+alt+a=goto_split:up
+keybind = performable:ctrl+alt+e=goto_split:right
+
+# (replaces ctrl+shift+a select_all and the default ctrl+shift+e split down)
+keybind = ctrl+shift+y=new_split:left
+keybind = ctrl+shift+h=new_split:down
+keybind = ctrl+shift+a=new_split:up
+keybind = ctrl+shift+e=new_split:right
+
+keybind = performable:ctrl+alt+shift+y=resize_split:left,20
+keybind = performable:ctrl+alt+shift+h=resize_split:down,20
+keybind = performable:ctrl+alt+shift+a=resize_split:up,20
+keybind = performable:ctrl+alt+shift+e=resize_split:right,20
+keybind = ctrl+alt+equal=equalize_splits
+
+# tabs: o = overview of all tabs (was split right, now ctrl+shift+e),
+# r = rename the tab (needs ghostty 1.3+). Default ctrl+shift+page_up/down moves a tab
+keybind = ctrl+shift+o=toggle_tab_overview
+keybind = ctrl+shift+r=prompt_tab_title
