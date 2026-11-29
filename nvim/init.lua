@@ -16,6 +16,7 @@ vim.opt.rtp:prepend(lazypath)
 vim.opt.clipboard = "unnamedplus"
 -- Core config (order matters: options sets the colorscheme, so load it first)
 require("config.options")
+require("config.statusline").setup() -- starship-style powerline bar
 require("config.autocmds")
 require("config.keymaps")
 
