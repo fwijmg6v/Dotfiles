@@ -74,3 +74,11 @@ label.resize-overlay,
 .key-state-overlay {
   border-radius: 10px;
 }
+
+/* tab bar: see-through like the terminal, so Hyprland's blur shows behind it.
+ * window-theme = ghostty paints it with an opaque --headerbar-bg-color; user
+ * CSS wins over that. Alpha 0.92 = background-opacity in config.ghostty. */
+:root {
+  --headerbar-bg-color: rgba(9, 10, 15, 0.92);
+  --headerbar-backdrop-color: rgba(9, 10, 15, 0.92);
+}
