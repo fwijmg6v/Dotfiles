@@ -11,6 +11,10 @@ hl.on("hyprland.start", function()
 	-- eww bar + workspace dock on every monitor (also starts the eww daemon)
 	hl.exec_cmd("~/.config/eww/scripts/launch")
 	hl.exec_cmd("kanata --cfg ~/Documents/Graphite.kbd")
+	-- KDE Connect (phone clipboard, files, notifications). Hyprland skips the
+	-- package's /etc/xdg/autostart entry. Phones on the LAN are only reachable
+	-- with Mullvad's local network sharing on: mullvad lan set allow
+	hl.exec_cmd("kdeconnectd")
 	-- One shell so the steps run in order (separate exec_cmds run in parallel);
 	-- wait for NetworkManager to report the network up before reconnecting.
 	hl.exec_cmd("sh -c 'nm-online -q -t 30; mullvad disconnect; sleep 1; mullvad connect'")
