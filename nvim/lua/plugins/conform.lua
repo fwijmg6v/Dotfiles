@@ -7,6 +7,7 @@ return {
     opts = {
         formatters_by_ft = {
             rust = { "rustfmt" },
+            zig = { "zigfmt" }, -- zig fmt --stdin
             python = { "ruff_format", "ruff_organize_imports" },
             lua = { "stylua" },
             toml = { "taplo" },

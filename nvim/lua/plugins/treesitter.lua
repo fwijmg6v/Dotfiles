@@ -10,7 +10,7 @@ return {
     config = function()
         local parsers = {
             "rust", "python", "sql", "lua", "luadoc",
-            "toml", "yaml", "json", "openscad",
+            "toml", "yaml", "json", "openscad", "zig",
             "bash", "markdown", "markdown_inline",
             "diff", "vim", "vimdoc", "query",
         }

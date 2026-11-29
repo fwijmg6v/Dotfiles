@@ -64,6 +64,9 @@ return {
 				yamlls = {}, -- YAML
 				jsonls = {}, -- JSON
 				openscad_lsp = {}, -- kept from the original config
+				-- Zig: zls comes from pacman (`zig` + `zls`), not mason, because zls
+				-- has to match the installed zig version and Arch keeps the two in step
+				zls = {},
 			}
 
 			for name, cfg in pairs(servers) do
