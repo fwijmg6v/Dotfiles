@@ -53,6 +53,9 @@ font-family = "Apple Color Emoji"
 # Minimal borderless window matching your Hyprland gaps
 window-padding-x = 14
 window-padding-y = 12
+# fill the padding with the nearest cell's colour: nvim (and other full-screen
+# apps) reach the window edge, the shell prompt keeps the plain margin
+window-padding-color = extend
 window-decoration = false
 
 
