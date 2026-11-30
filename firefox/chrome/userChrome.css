@@ -1,0 +1,90 @@
+/* Firefox ESR 153 in the ice_mono palette (palette.toml).
+ *
+ * Colours plus rounded menus to match eww and ghostty. Nothing is hidden or
+ * moved. Use it with the built-in Dark theme (about:addons > Themes), so the
+ * pages and dialogs this file doesn't reach are dark too. Needs
+ * toolkit.legacyUserProfileCustomizations.stylesheets = true (set in
+ * arkenfox/user-overrides.js).
+ *
+ * Variable names come from the esr153 source (ThemeVariableMap.sys.mjs,
+ * LightweightThemeConsumer.sys.mjs, popup.css, menu.css). userChrome is a
+ * user stylesheet, so every override needs !important to beat Firefox's own.
+ */
+
+:root {
+  /* palette.toml */
+  --ice-ink: #090A0F;
+  --ice-charcoal: #161B22;
+  --ice-border: #212830;
+  --ice-steel: #6E7A8A;
+  --ice-sky: #E6F0FA;
+  --ice-ice: #BCE3FF;
+  --ice-line: rgba(230, 240, 250, 0.10); /* same hairline as ghostty/custom.css */
+
+  /* window frame and tab strip */
+  --lwt-accent-color: var(--ice-ink) !important;
+  --lwt-accent-color-inactive: var(--ice-ink) !important;
+  --lwt-text-color: var(--ice-sky) !important;
+  --toolbox-background-color: var(--ice-ink) !important;
+  --toolbox-background-color-inactive: var(--ice-ink) !important;
+  --toolbox-text-color: var(--ice-sky) !important;
+  --toolbox-text-color-inactive: var(--ice-steel) !important;
+
+  /* navigation bar and its buttons */
+  --toolbar-background-color: var(--ice-ink) !important;
+  --toolbar-text-color: var(--ice-sky) !important;
+  --toolbarbutton-icon-fill: var(--ice-sky) !important;
+  --toolbarbutton-background-color-hover: var(--ice-charcoal) !important;
+  --toolbarbutton-background-color-active: var(--ice-border) !important;
+  --toolbarseparator-color: var(--ice-line) !important;
+  --tabs-navbar-separator-color: transparent !important;
+  --chrome-content-separator-color: var(--ice-border) !important;
+  --focus-outline-color: var(--ice-ice) !important;
+
+  /* tabs: selected tab is a raised charcoal block with ice text */
+  --tab-background-color-selected: var(--ice-charcoal) !important;
+  --tab-selected-textcolor: var(--ice-ice) !important;
+  --lwt-tab-line-color: var(--ice-ice) !important;
+  --tab-loading-fill: var(--ice-ice) !important;
+
+  /* address bar and its dropdown */
+  --toolbar-field-background-color: var(--ice-charcoal) !important;
+  --toolbar-field-text-color: var(--ice-sky) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-background-color-focus: var(--ice-charcoal) !important;
+  --toolbar-field-text-color-focus: var(--ice-sky) !important;
+  --toolbar-field-border-color-focus: var(--ice-ice) !important;
+  --lwt-toolbar-field-highlight: var(--ice-ice) !important; /* text selection */
+  --lwt-toolbar-field-highlight-text: var(--ice-ink) !important;
+  --urlbarview-background-color-selected: var(--ice-ice) !important;
+  --urlbarview-text-color-selected: var(--ice-ink) !important;
+
+  /* sidebar, including vertical tabs */
+  --sidebar-background-color: var(--ice-ink) !important;
+  --sidebar-text-color: var(--ice-sky) !important;
+  --sidebar-border-color: var(--ice-border) !important;
+
+  /* behind the page while it loads */
+  --tabpanel-background-color: var(--ice-ink) !important;
+}
+
+/* Context menus and panels (app menu, extensions, downloads). Firefox sets
+ * these on the popups themselves, so they're overridden there, not on :root. */
+:root,
+menupopup,
+panel {
+  --panel-background-color: var(--ice-charcoal) !important;
+  --panel-text-color: var(--ice-sky) !important;
+  --panel-border-color: var(--ice-line) !important;
+  --panel-separator-color: var(--ice-line) !important;
+  --panel-border-radius: 10px !important;
+  --panel-menuitem-border-radius: 5px !important;
+  --menuitem-border-radius: 5px !important;
+}
+
+/* Menu item hover uses system colours, not a variable: ice block, dark text,
+ * like the ghostty and eww menus. */
+menupopup :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+  background-color: var(--ice-ice) !important;
+  color: var(--ice-ink) !important;
+}
