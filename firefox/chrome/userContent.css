@@ -1,0 +1,46 @@
+/* Firefox ESR 153's own pages in the ice_mono palette (palette.toml).
+ *
+ * userChrome.css does the window around the page; this does the pages Firefox
+ * draws itself: new tab/home and about: pages (settings, add-ons, ...).
+ * Websites are left alone. about:blank is left alone too: sites use blank
+ * frames inside their own pages, and the Dark theme already keeps empty tabs
+ * dark.
+ *
+ * Names checked in the esr153 source (design-system tokens-shared.css,
+ * newtab activity-stream.css). User stylesheet, so everything needs !important.
+ */
+
+/* new tab and home page */
+@-moz-document url("about:newtab"), url("about:home") {
+  :root {
+    --newtab-background-color: #090A0F !important;           /* ink */
+    --newtab-background-color-secondary: #161B22 !important; /* charcoal: cards, search box */
+    --newtab-text-primary-color: #E6F0FA !important;         /* sky */
+    --newtab-text-secondary-color: #A3B8CC !important;       /* slate */
+    --newtab-primary-action-background: #BCE3FF !important; /* ice */
+    --newtab-element-hover-color: #212830 !important;        /* border */
+  }
+}
+
+/* settings, add-ons and the other about: pages (shared design tokens) */
+@-moz-document url-prefix("about:") {
+  :root {
+    --background-color-canvas: #090A0F !important;
+    --background-color-box: #161B22 !important;
+    --background-color-list-item-hover: #212830 !important;
+    --text-color: #E6F0FA !important;
+    --text-color-deemphasized: #A3B8CC !important;
+    --border-color: #212830 !important;
+    --color-accent-primary: #BCE3FF !important;
+    --color-accent-primary-hover: #E0F2FF !important;
+    --color-accent-primary-active: #A3B8CC !important;
+    --link-color: #BCE3FF !important;
+    --link-color-hover: #E0F2FF !important;
+    --focus-outline-color: #BCE3FF !important;
+  }
+
+  /* same font as the browser UI */
+  body {
+    font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace !important;
+  }
+}
