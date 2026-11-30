@@ -12,14 +12,14 @@ local M = {}
 
 -- starship.toml [palettes.ice_mono]
 local p = {
-	lavender = "#BCE3FF",
-	peach = "#E6F0FA",
-	green = "#A3B8CC",
-	yellow = "#6E7A8A",
-	sapphire = "#212830",
-	surface0 = "#161B22",
-	base = "#090A0F",
-	red = "#FF7B8E",
+	ice = "#BCE3FF",
+	sky = "#E6F0FA",
+	slate = "#A3B8CC",
+	steel = "#6E7A8A",
+	border = "#212830",
+	charcoal = "#161B22",
+	ink = "#090A0F",
+	coral = "#FF7B8E",
 }
 
 local sep_right = ""
@@ -27,19 +27,19 @@ local sep_left = ""
 
 -- name and text colour of the first segment (starship's $os spot)
 local modes = {
-	n = { "NORMAL", p.lavender },
-	i = { "INSERT", p.peach },
-	v = { "VISUAL", p.green },
-	V = { "V-LINE", p.green },
-	["\22"] = { "V-BLOCK", p.green }, -- <C-v>
-	s = { "SELECT", p.green },
-	S = { "S-LINE", p.green },
-	["\19"] = { "S-BLOCK", p.green }, -- <C-s>
-	R = { "REPLACE", p.red },
-	c = { "COMMAND", p.lavender },
-	r = { "PROMPT", p.lavender },
-	["!"] = { "SHELL", p.lavender },
-	t = { "TERMINAL", p.peach },
+	n = { "NORMAL", p.ice },
+	i = { "INSERT", p.sky },
+	v = { "VISUAL", p.slate },
+	V = { "V-LINE", p.slate },
+	["\22"] = { "V-BLOCK", p.slate }, -- <C-v>
+	s = { "SELECT", p.slate },
+	S = { "S-LINE", p.slate },
+	["\19"] = { "S-BLOCK", p.slate }, -- <C-s>
+	R = { "REPLACE", p.coral },
+	c = { "COMMAND", p.ice },
+	r = { "PROMPT", p.ice },
+	["!"] = { "SHELL", p.ice },
+	t = { "TERMINAL", p.sky },
 }
 
 -- same symbols as the starship language modules, plus zig and lua
@@ -145,10 +145,10 @@ local function diag_segment(buf)
 	local sev = vim.diagnostic.severity
 	local parts = {}
 	if (n[sev.ERROR] or 0) > 0 then
-		parts[#parts + 1] = color(p.red, p.sapphire) .. " " .. n[sev.ERROR]
+		parts[#parts + 1] = color(p.coral, p.border) .. " " .. n[sev.ERROR]
 	end
 	if (n[sev.WARN] or 0) > 0 then
-		parts[#parts + 1] = color(p.peach, p.sapphire) .. " " .. n[sev.WARN]
+		parts[#parts + 1] = color(p.sky, p.border) .. " " .. n[sev.WARN]
 	end
 	if #parts == 0 then
 		return nil
@@ -161,7 +161,7 @@ end
 local function left(segs)
 	local out = {}
 	for i, s in ipairs(segs) do
-		local next_bg = segs[i + 1] and segs[i + 1].bg or p.base
+		local next_bg = segs[i + 1] and segs[i + 1].bg or p.ink
 		out[#out + 1] = color(s.fg, s.bg) .. " " .. s.text .. " " .. color(s.bg, next_bg) .. sep_right
 	end
 	return table.concat(out)
@@ -181,18 +181,18 @@ function M.render()
 	end
 
 	local mode = vim.api.nvim_get_mode().mode
-	local m = modes[mode] or modes[mode:sub(1, 1)] or { mode, p.lavender }
-	add(p.surface0, m[2], " " .. m[1]) -- Arch logo, as starship's [os]
-	add(p.lavender, p.surface0, file_segment(buf))
-	add(p.peach, p.surface0, dir_segment(buf))
-	add(p.green, p.base, git_segment(buf))
-	add(p.yellow, p.base, lang_segment(buf))
-	add(p.sapphire, p.peach, diag_segment(buf))
+	local m = modes[mode] or modes[mode:sub(1, 1)] or { mode, p.ice }
+	add(p.charcoal, m[2], " " .. m[1]) -- Arch logo, as starship's [os]
+	add(p.ice, p.charcoal, file_segment(buf))
+	add(p.sky, p.charcoal, dir_segment(buf))
+	add(p.slate, p.ink, git_segment(buf))
+	add(p.steel, p.ink, lang_segment(buf))
+	add(p.border, p.sky, diag_segment(buf))
 
-	-- right end like starship's cmd_duration: lavender block behind a 
-	local right = color(p.lavender, p.base) .. sep_left .. color(p.surface0, p.lavender) .. " %l:%c  %p%% "
+	-- right end like starship's cmd_duration: ice block behind a 
+	local right = color(p.ice, p.ink) .. sep_left .. color(p.charcoal, p.ice) .. " %l:%c  %p%% "
 
-	return left(segs) .. color(p.peach, p.base) .. "%=" .. right
+	return left(segs) .. color(p.sky, p.ink) .. "%=" .. right
 end
 
 function M.setup()
