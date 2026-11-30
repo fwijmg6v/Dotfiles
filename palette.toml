@@ -1,0 +1,49 @@
+# ice_mono: the colour palette behind these dotfiles.
+#
+# Reference only. Ghostty, starship, nvim (colors/icemono.lua and the
+# statusline), eww, fuzzel and yazi each write the hex values out themselves,
+# so after changing a colour here, change it there too. Not stowed (.stowrc).
+
+# Greys/blues, darkest to lightest
+[base]
+ink = "#090A0F"       # background (terminal, editor, bar)
+charcoal = "#161B22"  # raised surfaces: panels, cursorline, selection
+border = "#212830"    # borders, dividers
+inactive = "#30363D"  # inactive borders and selections
+steel = "#6E7A8A"     # muted text, comments
+slate = "#A3B8CC"     # secondary text, identifiers, directories
+secondary = "#C2D4E5" # active parameters, secondary highlights
+sky = "#E6F0FA"       # main text
+ice = "#BCE3FF"       # accent: cursor, strings, focus borders
+focus = "#E0F2FF"     # focused accents, function names
+white = "#FFFFFF"
+
+# Status colours: use sparingly
+[status]
+coral = "#FF7B8E"        # errors, removals
+soft_coral = "#FFA0AD"
+green = "#98C379"        # success, additions
+soft_green = "#B5E096"
+yellow = "#E5C07B"       # warnings, constants, types
+soft_yellow = "#F5D08B"
+magenta = "#C678DD"      # keywords
+soft_magenta = "#D688ED"
+
+# Terminal ANSI colours as set in ghostty/config.ghostty (0-7 normal, 8-15 bright)
+[ansi]
+0 = "#090A0F"
+1 = "#FF6B7E"
+2 = "#98C379"
+3 = "#E5C07B"
+4 = "#7D8B99"
+5 = "#C678DD"
+6 = "#BCE3FF"
+7 = "#E6F0FA"
+8 = "#161B22"
+9 = "#FF7B8E"
+10 = "#A8D389"
+11 = "#F5D08B"
+12 = "#8DA0B0"
+13 = "#D688ED"
+14 = "#D0ECFF"
+15 = "#F4F8FB"
