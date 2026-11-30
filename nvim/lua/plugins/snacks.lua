@@ -14,6 +14,7 @@ return {
             enabled = true,
             sources = {
                 explorer = {
+                    layout = { layout = { position = "right" } },
                     win = {
                         list = {
                             -- Graphite: y h a e = left down up right, like

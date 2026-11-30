@@ -25,6 +25,10 @@ local p = {
 local sep_right = ""
 local sep_left = ""
 
+-- behind the bar's gaps: no colour, so the terminal shows through like in the
+-- editor (icemono.lua is transparent). Use p.ink here for a solid bar.
+local fill = "NONE"
+
 -- name and text colour of the first segment (starship's $os spot)
 local modes = {
 	n = { "NORMAL", p.ice },
@@ -63,7 +67,7 @@ local ft_icons = {
 -- `hi clear`, so the ColorScheme autocmd in setup() empties the cache.
 local made = {}
 local function color(fg, bg)
-	local name = "Sl" .. fg:sub(2) .. bg:sub(2)
+	local name = "Sl" .. fg:gsub("#", "") .. "_" .. bg:gsub("#", "")
 	if not made[name] then
 		vim.api.nvim_set_hl(0, name, { fg = fg, bg = bg })
 		made[name] = true
@@ -161,7 +165,7 @@ end
 local function left(segs)
 	local out = {}
 	for i, s in ipairs(segs) do
-		local next_bg = segs[i + 1] and segs[i + 1].bg or p.ink
+		local next_bg = segs[i + 1] and segs[i + 1].bg or fill
 		out[#out + 1] = color(s.fg, s.bg) .. " " .. s.text .. " " .. color(s.bg, next_bg) .. sep_right
 	end
 	return table.concat(out)
@@ -190,9 +194,9 @@ function M.render()
 	add(p.border, p.sky, diag_segment(buf))
 
 	-- right end like starship's cmd_duration: ice block behind a 
-	local right = color(p.ice, p.ink) .. sep_left .. color(p.charcoal, p.ice) .. " %l:%c  %p%% "
+	local right = color(p.ice, fill) .. sep_left .. color(p.charcoal, p.ice) .. " %l:%c  %p%% "
 
-	return left(segs) .. color(p.sky, p.ink) .. "%=" .. right
+	return left(segs) .. color(p.sky, fill) .. "%=" .. right
 end
 
 function M.setup()

@@ -38,13 +38,20 @@ local c = {
 
 local hl = vim.api.nvim_set_hl
 
+-- Transparent: the editor paints no background of its own, so ghostty's
+-- (same ink, 0.92 opacity + Hyprland blur) shows through and nvim matches the
+-- terminal. Set to false for a solid c.bg. Floats (hover, completion) stay
+-- charcoal so they stand out.
+local transparent = true
+local canvas = transparent and "NONE" or c.bg
+
 -- ===== Base editor =====
-hl(0, "Normal",       { fg = c.fg, bg = c.bg })
+hl(0, "Normal",       { fg = c.fg, bg = canvas })
 hl(0, "NormalFloat",  { fg = c.fg, bg = c.surface })
-hl(0, "NormalNC",     { fg = c.fg, bg = c.bg })
+hl(0, "NormalNC",     { fg = c.fg, bg = canvas })
 hl(0, "FloatBorder",  { fg = c.border, bg = c.surface })
 hl(0, "FloatTitle",   { fg = c.accent, bg = c.surface, bold = true })
-hl(0, "SignColumn",   { bg = c.bg })
+hl(0, "SignColumn",   { bg = canvas })
 hl(0, "LineNr",       { fg = c.muted })
 hl(0, "CursorLineNr", { fg = c.accent, bold = true })
 hl(0, "CursorLine",   { bg = c.surface })
@@ -65,12 +72,12 @@ hl(0, "StatusLineNC", { fg = c.muted, bg = c.surface })
 hl(0, "WinSeparator", { fg = c.border })
 hl(0, "VertSplit",    { fg = c.border })
 hl(0, "TabLine",      { fg = c.muted, bg = c.surface })
-hl(0, "TabLineFill",  { bg = c.bg })
+hl(0, "TabLineFill",  { bg = canvas })
 hl(0, "TabLineSel",   { fg = c.bg, bg = c.accent, bold = true })
 hl(0, "NonText",      { fg = c.inactive })
 hl(0, "Whitespace",   { fg = c.inactive })
 hl(0, "EndOfBuffer",  { fg = c.bg })
-hl(0, "FoldColumn",   { fg = c.muted, bg = c.bg })
+hl(0, "FoldColumn",   { fg = c.muted, bg = canvas })
 hl(0, "Folded",       { fg = c.subtle, bg = c.surface })
 hl(0, "Directory",    { fg = c.subtle, bold = true })
 hl(0, "Title",        { fg = c.accent, bold = true })
@@ -192,8 +199,12 @@ hl(0, "BlinkCmpLabelDetail",   { fg = c.muted })
 hl(0, "BlinkCmpKind",          { fg = c.subtle })
 
 -- ===== snacks.nvim (picker/notifier fall back to sane defaults; a few overrides) =====
-hl(0, "SnacksPickerBorder", { fg = c.border, bg = c.surface })
-hl(0, "SnacksPickerTitle",  { fg = c.accent, bg = c.surface, bold = true })
+-- Pickers and the file tree (<leader>t) sit on the editor background. Every
+-- picker window links to SnacksPicker, which would otherwise be NormalFloat.
+hl(0, "SnacksPicker",       { fg = c.fg, bg = canvas })
+hl(0, "SnacksPickerBorder", { fg = c.border, bg = canvas })
+hl(0, "SnacksPickerTitle",  { fg = c.accent, bg = canvas, bold = true })
+hl(0, "SnacksPickerFooter", { fg = c.muted, bg = canvas })
 hl(0, "SnacksNotifierInfo",  { fg = c.subtle })
 hl(0, "SnacksNotifierWarn",  { fg = c.yellow })
 hl(0, "SnacksNotifierError", { fg = c.error })
