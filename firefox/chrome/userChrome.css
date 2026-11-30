@@ -88,3 +88,10 @@ menupopup :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
   background-color: var(--ice-ice) !important;
   color: var(--ice-ink) !important;
 }
+
+/* JetBrains Mono for the browser UI (tabs, address bar, menus), same name as
+ * in ghostty. Web pages keep their own fonts. Firefox's icons are SVGs, so
+ * changing the font doesn't break them. */
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace !important;
+}
