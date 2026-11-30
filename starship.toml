@@ -1,19 +1,22 @@
+# Starship prompt in the ice_mono palette: a two-line powerline bar
+#   os > user@host > directory > git > language > docker ... duration
+# Started from someone else's preset; comments and colour names are mine.
 format = """
-[╭─](surface0)\
+[╭─](charcoal)\
 $os\
-[ ](bg:lavender fg:surface0)\
+[ ](bg:ice fg:charcoal)\
 $username\
 $hostname\
-[](bg:peach fg:lavender)\
-[  ](bg:peach fg:surface0)\
+[](bg:sky fg:ice)\
+[  ](bg:sky fg:charcoal)\
 $directory\
-[ ](bg:peach)\
-[](bg:green fg:peach)\
+[ ](bg:sky)\
+[](bg:slate fg:sky)\
 $git_branch\
 $git_status\
 $git_commit\
 $git_metrics\
-[](fg:green bg:yellow)\
+[](fg:slate bg:steel)\
 $c\
 $rust\
 $golang\
@@ -23,229 +26,221 @@ $java\
 $kotlin\
 $haskell\
 $python\
-[](fg:yellow bg:sapphire)\
+[](fg:steel bg:border)\
 $docker_context\
 $conda\
-[](fg:sapphire)\
+[](fg:border)\
 $fill\
-[](fg:lavender)\
+[](fg:ice)\
 $cmd_duration\
-[](bg:lavender fg:surface0)\
+[](bg:ice fg:charcoal)\
 $time\
-[─╮](fg:surface0)\
+[─╮](fg:charcoal)\
 $line_break\
-[╰─](surface0)\
+[╰─](charcoal)\
 $character\
 """
 
 right_format = """
-[─╯](surface0)\
+[─╯](charcoal)\
 """
 palette = 'ice_mono'
 
 [palettes.ice_mono]
-# -- Bar gradient: bright bookends, darkening through the middle --
-lavender = "#BCE3FF" # En açık lila (Kullanıcı adı)
-peach = "#E6F0FA"    # Açık Lavanta (Dizin)
-green = "#A3B8CC"    # Canlı Mor (Git)
-yellow = "#6E7A8A"   # Orta Mor (Diller)
-sapphire = "#212830" # Slate Border (Docker)
-
-# -- Frame / text --
-surface0 = "#161B22" # Koyu grimsi mor (Çerçeve/Oklar)
-base = "#090A0F"     # Tam siyah
-crust = "#090A0F"    # Yazıların okunması için siyah (Git branch text)
-
-# -- Alert only --
-red = "#FF7B8E" # Hata rengi (Kırmızımsı)
+# same hex values as nvim/colors/icemono.lua
+ice = "#BCE3FF"      # accent: os/user/time blocks, prompt arrows
+sky = "#E6F0FA"      # main text colour: directory block
+slate = "#A3B8CC"    # git block
+steel = "#6E7A8A"    # language/toolchain block
+border = "#212830"   # docker/conda block
+charcoal = "#161B22" # frame lines, dark text on light blocks
+ink = "#090A0F"      # terminal background, text on mid-tone blocks
+coral = "#FF7B8E"    # errors only
 
 [os]
-format = "[ $symbol]($style)()"
-style = "bg:surface0 fg:lavender"
+format = "[ $symbol]($style)"
+style = "bg:charcoal fg:ice"
 disabled = false
 
 [os.symbols]
 AIX = "AIX "
-Alpaquita = "\uf26a "        # \uf26a  # \ue3a5\ue390 
-AlmaLinux = "\uf31d "        # 
-Alpine = "\uf300 "           # ""
-Amazon = "\uf270 "           # ""
-Android = "\ue70e "          # ""
-Arch = "\uf303 "             # ""
-Artix = "\uf31f "            # 
-CentOS = "\uf304 "           # ""
-Debian = "\uf306 "           # ""
-DragonFly = "\ueef8 "        #    🐉
-Emscripten = "\u26A1 "       # ⚡
-EndeavourOS = "\uf322 "      # "" # 
-Fedora = "\uf30a "           # ""
-FreeBSD = "\uf30c "          # ""
-Garuda = "\uf337 "           # ""
-Gentoo = "\uf30d "           # ""
-HardenedBSD = "\uf132 "      # 
-Illumos = "\uf326 "          # "🐦"
-Kali = "\uf327 "             # 
-Linux = "\uf17c "            # ""
-Mabox = "\uf1b2 "            #  📦
-Macos = "\uf302 "            # ""
-Manjaro = "\uf312 "          # ""
-Mariner = "\ue7ae "          # \ue7ae 
-MidnightBSD = "\ue3e0 "      # 🌘
-Mint = "\uf30e "             # ""
-NetBSD = "\u2691 "           # ⚑
-NixOS = "\uf313 "            # ""
-OpenBSD = "\uf328 "          # ""
-OpenCloudOS = "\uf0c2 "      # 
-openEuler = "\u2208 "        # \u2208 ∈
-openSUSE = "\uf314 "         # ""
-OracleLinux = "\u213A "      # \u213A ℺ # ⊂⊃ \u2282\u2283
-Pop = "\uf32a "              # ""
-Raspbian = "\uf315 "         # ""
-Redhat = "\uf316 "           # "" # 󱄛
-RedHatEnterprise = "\uf316 " # "" # 󱄛
-RockyLinux = "\uf32b "       # 
-Redox = "\uf331 "            #   󰺕
-Solus = "\uf32d "            # "" # " "
-SUSE = "\uef6d "             # ""
-Ubuntu = "\uf31b "           # ""
-Ultramarine = "󱙳 "           # 🔷
-Unknown = "\uf108 "          # ""
-Void = "\uf32e "             #  
-Windows = "\uf17a "          # ""
+Alpaquita = "\uf26a "
+AlmaLinux = "\uf31d "
+Alpine = "\uf300 "
+Amazon = "\uf270 "
+Android = "\ue70e "
+Arch = "\uf303 "
+Artix = "\uf31f "
+CentOS = "\uf304 "
+Debian = "\uf306 "
+DragonFly = "\ueef8 "
+Emscripten = "\u26A1 "
+EndeavourOS = "\uf322 "
+Fedora = "\uf30a "
+FreeBSD = "\uf30c "
+Garuda = "\uf337 "
+Gentoo = "\uf30d "
+HardenedBSD = "\uf132 "
+Illumos = "\uf326 "
+Kali = "\uf327 "
+Linux = "\uf17c "
+Mabox = "\uf1b2 "
+Macos = "\uf302 "
+Manjaro = "\uf312 "
+Mariner = "\ue7ae "
+MidnightBSD = "\ue3e0 "
+Mint = "\uf30e "
+NetBSD = "\u2691 "
+NixOS = "\uf313 "
+OpenBSD = "\uf328 "
+OpenCloudOS = "\uf0c2 "
+openEuler = "\u2208 "
+openSUSE = "\uf314 "
+OracleLinux = "\u213A "
+Pop = "\uf32a "
+Raspbian = "\uf315 "
+Redhat = "\uf316 "
+RedHatEnterprise = "\uf316 "
+RockyLinux = "\uf32b "
+Redox = "\uf331 "
+Solus = "\uf32d "
+SUSE = "\uef6d "
+Ubuntu = "\uf31b "
+Ultramarine = "󱙳 "
+Unknown = "\uf108 "
+Void = "\uf32e "
+Windows = "\uf17a "
 
 [username]
 show_always = true
-style_user = "bg:lavender fg:surface0"
-style_root = "bg:lavender fg:surface0 bold"
+style_user = "bg:ice fg:charcoal"
+style_root = "bg:ice fg:charcoal bold"
 format = '[$user]($style)'
 
 [hostname]
-format = '[@$hostname ](bg:lavender fg:surface0)'
+format = '[@$hostname ](bg:ice fg:charcoal)'
 ssh_only = false
-# ssh_symbol = "@" # \ue36e '' # '⇒' # ' ' # 'ﬁ⇒'
-# trim_at = '.companyname.com'
 disabled = false
 
 [fill]
 symbol = ' '
-style = 'bold surface0'
+style = 'bold charcoal'
 
 [directory]
-style = "bg:peach fg:surface0"
+style = "bg:sky fg:charcoal"
 format = '[$path]($style)[$read_only]($read_only_style)'
 truncation_length = 3
 truncation_symbol = "~/"
 read_only = ' 🔒'
-read_only_style = 'bg:peach'
+read_only_style = 'bg:sky'
 
 [git_branch]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol $branch ](fg:crust bg:green)]($style)'
+style = "bg:slate"
+format = '[[ $symbol $branch ](fg:ink bg:slate)]($style)'
 
 [git_commit]
 format = '[\($hash$tag\)]($style)[ ]()'
-style = 'bg:green'
+style = 'bg:slate'
 commit_hash_length = 8
-tag_symbol = " \uf412 "                 # \uf412 '  ' # '  ''
+tag_symbol = " \uf412 "
 tag_disabled = false
 disabled = false
 
 [git_metrics]
-format = '[\[+$added/]($added_style)[-$deleted\]]($deleted_style)[ ](bg:green)'
-added_style = 'bg:green fg:crust'
-deleted_style = 'bg:green fg:crust'
+format = '[\[+$added/]($added_style)[-$deleted\]]($deleted_style)[ ](bg:slate)'
+added_style = 'bg:slate fg:ink'
+deleted_style = 'bg:slate fg:ink'
 disabled = false
 
 [git_status]
-style = "bg:green"
-format = '[[($all_status$ahead_behind )](fg:crust bg:green)]($style)'
+style = "bg:slate"
+format = '[[($all_status$ahead_behind )](fg:ink bg:slate)]($style)'
 
 [nodejs]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol( $version) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [c]
 symbol = " "
-style = "bg:yellow"
-format = '[[ $symbol( $version) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [rust]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol( $version) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [golang]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol( $version) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [php]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol( $version) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [java]
 symbol = " "
-style = "bg:yellow"
-format = '[[ $symbol( $version) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [kotlin]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol( $version) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [haskell]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol( $version) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [python]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:crust bg:yellow)]($style)'
+style = "bg:steel"
+format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:ink bg:steel)]($style)'
 
 [docker_context]
 symbol = ""
-style = "bg:sapphire"
+style = "bg:border"
 detect_files = ['docker-compose.yml', 'docker-compose.yaml', 'Dockerfile']
 only_with_files = true
-format = '[[ $symbol( $context) ](fg:crust bg:sapphire)]($style)'
+format = '[[ $symbol( $context) ](fg:ink bg:border)]($style)'
 disabled = false
 
 [conda]
 symbol = "  "
-style = "fg:crust bg:sapphire"
+style = "fg:ink bg:border"
 format = '[$symbol$environment ]($style)'
 ignore_base = false
 
 [status]
-format = "[$symbol $status $hex_status( \uf0a2 $signal_number-$signal_name)]($style)" # \uf0a2  , \ueaa2
-#format = "[$symbol $status ]($style)" # \uf0a2  , \ueaa2
-style = 'bg:red fg:surface0'
-success_symbol = ''          # '✔'
-symbol = " \u2717"           # \u2717 \uf467 \uebde  ✘
+format = "[$symbol $status $hex_status( \uf0a2 $signal_number-$signal_name)]($style)"
+style = 'bg:coral fg:charcoal'
+success_symbol = ''
+symbol = " \u2717"
 disabled = false
 map_symbol = false
 
 [time]
 format = "[ $time ]($style)"
-style = 'bg:surface0 fg:lavender'
-disabled = true                   # set to 'false', if you want to see the time
+style = 'bg:charcoal fg:ice'
+disabled = true # off: cmd_duration already fills the right side
 
 [cmd_duration]
 show_milliseconds = true
-format = "[ took [$duration ](bold fg:surface0 bg:lavender)](fg:surface0 bg:lavender)"
+format = "[ took [$duration ](bold fg:charcoal bg:ice)](fg:charcoal bg:ice)"
 disabled = false
 show_notifications = false
 min_time_to_notify = 45000
 
 [character]
 disabled = false
-success_symbol = '[❯](bold fg:green)'
-error_symbol = '[](bold fg:red)'
-vimcmd_symbol = '[❮](bold fg:green)'
-vimcmd_replace_one_symbol = '[❮](bold fg:lavender)'
-vimcmd_replace_symbol = '[❮](bold fg:lavender)'
-vimcmd_visual_symbol = '[❮](bold fg:yellow)'
+success_symbol = '[❯](bold fg:slate)'
+error_symbol = '[](bold fg:coral)'
+vimcmd_symbol = '[❮](bold fg:slate)'
+vimcmd_replace_one_symbol = '[❮](bold fg:ice)'
+vimcmd_replace_symbol = '[❮](bold fg:ice)'
+vimcmd_visual_symbol = '[❮](bold fg:steel)'
