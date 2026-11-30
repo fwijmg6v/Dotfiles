@@ -7,9 +7,21 @@ return {
     keys = {
         -- VS Code style project tree in a sidebar; press again to close
         { "<leader>t", function() Snacks.explorer() end, desc = "File tree" },
+        -- shell in a bottom split, VS Code style; works from inside it too.
+        -- Unlike :!cmd, it's a real terminal, so programs keep their colours.
+        -- (<c-_> is what some terminals send for Ctrl+/)
+        { "<c-/>", function() Snacks.terminal() end, mode = { "n", "t" }, desc = "Terminal" },
+        { "<c-_>", function() Snacks.terminal() end, mode = { "n", "t" }, desc = "Terminal" },
     },
     opts = {
         explorer = { enabled = true },
+        terminal = {
+            win = {
+                -- editor background (transparent in icemono), not the
+                -- charcoal float colour snacks windows use by default
+                wo = { winhighlight = "Normal:Normal,NormalNC:Normal,WinBar:SnacksWinBar,WinBarNC:SnacksWinBarNC" },
+            },
+        },
         picker = {
             enabled = true,
             sources = {
