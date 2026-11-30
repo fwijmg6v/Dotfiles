@@ -1,0 +1,81 @@
+/* GTK4 / libadwaita apps in the ice_mono palette (palette.toml).
+ *
+ * Colours only. Current libadwaita reads the :root CSS variables at the
+ * bottom; the @define-color names are for older libadwaita and adw-gtk3.
+ * Needs the dark style: gsettings set org.gnome.desktop.interface
+ * color-scheme 'prefer-dark'. Keep in step with gtk-3.0/gtk.css.
+ * Variable names: gnome.pages.gitlab.gnome.org/libadwaita/doc/main/css-variables.html
+ */
+
+/* windows and content */
+@define-color window_bg_color #090A0F;   /* ink */
+@define-color window_fg_color #E6F0FA;   /* sky */
+@define-color view_bg_color #090A0F;
+@define-color view_fg_color #E6F0FA;
+
+/* accent: ice with dark text, like the ghostty/eww/firefox menus */
+@define-color accent_bg_color #BCE3FF;
+@define-color accent_fg_color #090A0F;
+
+/* header bars: flat ink, like the firefox toolbar */
+@define-color headerbar_bg_color #090A0F;
+@define-color headerbar_fg_color #E6F0FA;
+@define-color headerbar_backdrop_color #090A0F;
+
+/* raised surfaces: charcoal */
+@define-color popover_bg_color #161B22;
+@define-color popover_fg_color #E6F0FA;
+@define-color dialog_bg_color #161B22;
+@define-color dialog_fg_color #E6F0FA;
+@define-color card_bg_color #161B22;
+@define-color card_fg_color #E6F0FA;
+
+/* sidebars */
+@define-color sidebar_bg_color #161B22;
+@define-color sidebar_fg_color #E6F0FA;
+@define-color sidebar_backdrop_color #161B22;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.36);
+@define-color sidebar_border_color rgba(230, 240, 250, 0.10);
+@define-color secondary_sidebar_bg_color #161B22;
+@define-color secondary_sidebar_fg_color #E6F0FA;
+@define-color secondary_sidebar_backdrop_color #161B22;
+@define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.36);
+@define-color secondary_sidebar_border_color rgba(230, 240, 250, 0.10);
+
+/* status */
+@define-color destructive_bg_color #FF7B8E; /* coral */
+@define-color success_bg_color #98C379;
+@define-color warning_bg_color #E5C07B;
+@define-color error_bg_color #FF7B8E;
+
+:root {
+  --accent-bg-color: @accent_bg_color;
+  --accent-fg-color: @accent_fg_color;
+  --window-bg-color: @window_bg_color;
+  --window-fg-color: @window_fg_color;
+  --view-bg-color: @view_bg_color;
+  --view-fg-color: @view_fg_color;
+  --headerbar-bg-color: @headerbar_bg_color;
+  --headerbar-fg-color: @headerbar_fg_color;
+  --headerbar-backdrop-color: @headerbar_backdrop_color;
+  --popover-bg-color: @popover_bg_color;
+  --popover-fg-color: @popover_fg_color;
+  --dialog-bg-color: @dialog_bg_color;
+  --dialog-fg-color: @dialog_fg_color;
+  --card-bg-color: @card_bg_color;
+  --card-fg-color: @card_fg_color;
+  --sidebar-bg-color: @sidebar_bg_color;
+  --sidebar-fg-color: @sidebar_fg_color;
+  --sidebar-backdrop-color: @sidebar_backdrop_color;
+  --sidebar-shade-color: @sidebar_shade_color;
+  --sidebar-border-color: @sidebar_border_color;
+  --secondary-sidebar-bg-color: @secondary_sidebar_bg_color;
+  --secondary-sidebar-fg-color: @secondary_sidebar_fg_color;
+  --secondary-sidebar-backdrop-color: @secondary_sidebar_backdrop_color;
+  --secondary-sidebar-shade-color: @secondary_sidebar_shade_color;
+  --secondary-sidebar-border-color: @secondary_sidebar_border_color;
+  --destructive-bg-color: @destructive_bg_color;
+  --success-bg-color: @success_bg_color;
+  --warning-bg-color: @warning_bg_color;
+  --error-bg-color: @error_bg_color;
+}
