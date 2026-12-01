@@ -95,3 +95,64 @@ menupopup :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
 * {
   font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace !important;
 }
+
+/* ===== Sidebery =====
+ * From Sidebery's README ("How to hide native tabs", option 2), adapted to
+ * ESR 153 and written flat instead of nested:
+ *  - <sidebar-main> has no id in ESR 153, so it's matched by element name
+ *  - ESR 153 never sets [sidebarcommand] on #sidebar-box, so the README's
+ *    alternative "while Sidebery is open" trigger can't work; this uses the
+ *    title preface instead.
+ * Trigger: in Sidebery's settings set the window title preface to "." .
+ * Sidebery then marks the window (#main-window[titlepreface="."]) and these
+ * rules switch on. Without it Firefox looks normal again.
+ */
+
+/* the "Sidebery" title bar above the sidebar (sidebar.revamp) */
+#sidebar-panel-header {
+  display: none !important;
+}
+
+/* native horizontal tabs */
+#main-window[titlepreface="."] #TabsToolbar > * {
+  display: none !important;
+}
+
+/* no border at the top of the nav bar */
+#main-window[titlepreface="."] #nav-bar {
+  border-color: transparent !important;
+}
+
+/* Firefox's own sidebar strip (native vertical tabs, launcher) */
+#main-window[titlepreface="."] :is(#sidebar-container, sidebar-main, #sidebar-launcher-splitter) {
+  display: none !important;
+}
+
+/* the add-on sidebar itself: flat, no frame */
+#main-window[titlepreface="."] #sidebar-box {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+#main-window[titlepreface="."] #sidebar-box #sidebar {
+  box-shadow: none !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+}
+
+/* thin invisible drag handle between Sidebery and the page */
+#main-window[titlepreface="."] #sidebar-splitter {
+  --splitter-width: 3px !important;
+  min-width: var(--splitter-width) !important;
+  width: var(--splitter-width) !important;
+  padding: 0 !important;
+  margin: 0 calc(-1 * var(--splitter-width) + 1px) 0 0 !important;
+  border: 0 !important;
+  opacity: 0 !important;
+}
+
+/* old sidebar header (sidebar.revamp off) */
+#main-window[titlepreface="."] #sidebar-header {
+  display: none !important;
+}
