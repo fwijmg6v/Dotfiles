@@ -43,6 +43,11 @@ impl Menus {
         matches!(&self.open, Some((m, mon)) if *m == menu && mon == monitor)
     }
 
+    /// Whether any popup is open, on any monitor (the click-away layer is up).
+    pub fn any_open(&self) -> bool {
+        self.open.is_some()
+    }
+
     pub fn go_x(&self) -> i32 {
         self.go_x
     }

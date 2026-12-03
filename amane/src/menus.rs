@@ -1,15 +1,19 @@
 //! The power menu (under the logo, like the Apple menu) and the Go menu
 //! (folders in yazi, like Finder's Go menu); eww `power`, `go`.
 //!
-//! A popup closes when you choose an item, click its bar button again, press
-//! Escape (after clicking into it), or run `amane ipc call close-menus`.
-//! Deliberately NOT: an exclusive keyboard grab or a full-screen click-away
-//! layer. Both turned a popup that showed when it shouldn't into a soft-lock
-//! on the user's PC (no keys reached Hyprland, every click hit the layer).
+//! A popup closes when you choose an item, click its bar button again, click
+//! anywhere outside it (the click-away layer), press Escape (after clicking
+//! into it), or run `amane ipc call close-menus`.
+//!
+//! Soft-lock lessons (2026-12-03, NVIDIA showed "hidden" layers): never an
+//! exclusive keyboard grab; and the click-away layer only exists while a popup
+//! is open. When closed it is an inert 1×1 click-through window like the closed
+//! popups, so a stray map can't block clicks, and while open every click on it
+//! closes the popups, so it can't get stuck.
 
 use amane::{
-    Center, Column, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding,
-    Parent, Rectangle, Service, Start, Vertical, Widget, children,
+    Center, Column, Full, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor,
+    Padding, Parent, Rectangle, Service, Start, Vertical, Widget, children,
 };
 
 use crate::state::{self, Menu, Menus};
@@ -52,6 +56,37 @@ pub fn go(monitor: &Monitor) -> LayerWindow {
     let x = menus.go_x();
     drop(menus);
     dropdown(&monitor.name, "amane-go", GO, x, open)
+}
+
+/// Click-away layer: while any popup is open, a transparent layer fills each
+/// monitor's free area (below Amane's popups, above normal windows) and a click
+/// on it closes the popups. It respects reserved space (Zone::Respect, the
+/// default), so the bar and dock stay clickable as usual: the bar's buttons
+/// still switch between popups. Not frosted (excluded from the blur rule).
+pub fn scrim(_monitor: &Monitor) -> LayerWindow {
+    if !Menus::read().any_open() {
+        let edge = Margin {
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+        };
+        return ui::closed_popup("amane-scrim", Vertical::Top, Horizontal::Left, edge);
+    }
+    LayerWindow::new()
+        .width(Full)
+        .height(Full)
+        .layer(Layer::Top)
+        .keyboard(Keyboard::None)
+        .visible(true)
+        .namespace("amane-scrim")
+        .child(
+            Rectangle::new()
+                .width(Parent)
+                .height(Parent)
+                .fill(ui::CLEAR)
+                .on_click(|_| state::close()),
+        )
 }
 
 /// A dropdown window `x` px from the left, 6 px below the bar.

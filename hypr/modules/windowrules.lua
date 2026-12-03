@@ -39,11 +39,12 @@ hl.layer_rule({
 	ignore_alpha = 0.3,
 })
 
--- Amane's popups (power/Go menus, control center) appear and vanish instantly,
--- like menus: no layersIn/Out animation (it played as a slide from the corner).
+-- Amane's popups (power/Go menus, control center) and their click-away layer
+-- (amane-scrim) appear and vanish instantly, like menus: no layersIn/Out
+-- animation (it played as a slide from the corner).
 hl.layer_rule({
 	name = "amane-popups-instant",
-	match = { namespace = "amane-(power|go|cc)" },
+	match = { namespace = "amane-(power|go|cc|scrim)" },
 	no_anim = true,
 })
 

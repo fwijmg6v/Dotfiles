@@ -27,6 +27,8 @@ fn main() {
         .ipc("close-menus", state::ipc_close)
         .window_per_monitor(bar::view)
         .window_per_monitor(dock::view)
+        // click-away layer (Layer::Top) under the popups (Layer::Overlay)
+        .window_per_monitor(menus::scrim)
         .window_per_monitor(menus::power)
         .window_per_monitor(menus::go)
         .window_per_monitor(cc::view)
