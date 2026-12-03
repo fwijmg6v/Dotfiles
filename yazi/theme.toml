@@ -1,7 +1,7 @@
 # ~/.config/yazi/theme.toml
 # Ice palette from ghostty/config.ghostty (also amane, fuzzel). Keys follow the yazi
 # v26.9.1 preset; anything not set here keeps the stock dark theme.
-#   ink #090A0F   surface #161B22   raised #212830   line #2A313B
+#   ink #06070B   surface #0F1318   raised #171C22   line #1D2229
 #   fg  #E6F0FA   dim #8DA0B0       slate #7D8B99    accent #BCE3FF
 #   red #FF6B7E   green #98C379     yellow #E5C07B   magenta #C678DD
 #   orange #F0A57B  blue #8CC8FF  (icons only, see recolor-icons.pl)
@@ -19,59 +19,59 @@ marker_cut      = { fg = "#FF6B7E", bg = "#FF6B7E" }
 marker_marked   = { fg = "#BCE3FF", bg = "#BCE3FF" }
 marker_selected = { fg = "#E5C07B", bg = "#E5C07B" }
 
-count_copied   = { fg = "#090A0F", bg = "#98C379" }
-count_cut      = { fg = "#090A0F", bg = "#FF6B7E" }
-count_selected = { fg = "#090A0F", bg = "#E5C07B" }
+count_copied   = { fg = "#06070B", bg = "#98C379" }
+count_cut      = { fg = "#06070B", bg = "#FF6B7E" }
+count_selected = { fg = "#06070B", bg = "#E5C07B" }
 
 border_symbol = "│"
-border_style  = { fg = "#2A313B" }
+border_style  = { fg = "#1D2229" }
 
 [tabs]
-active   = { fg = "#090A0F", bg = "#BCE3FF", bold = true }
-inactive = { fg = "#8DA0B0", bg = "#161B22" }
+active   = { fg = "#06070B", bg = "#BCE3FF", bold = true }
+inactive = { fg = "#8DA0B0", bg = "#0F1318" }
 
 [mode]
-normal_main = { fg = "#090A0F", bg = "#BCE3FF", bold = true }
-normal_alt  = { fg = "#BCE3FF", bg = "#161B22" }
-select_main = { fg = "#090A0F", bg = "#E5C07B", bold = true }
-select_alt  = { fg = "#E5C07B", bg = "#161B22" }
-unset_main  = { fg = "#090A0F", bg = "#FF6B7E", bold = true }
-unset_alt   = { fg = "#FF6B7E", bg = "#161B22" }
+normal_main = { fg = "#06070B", bg = "#BCE3FF", bold = true }
+normal_alt  = { fg = "#BCE3FF", bg = "#0F1318" }
+select_main = { fg = "#06070B", bg = "#E5C07B", bold = true }
+select_alt  = { fg = "#E5C07B", bg = "#0F1318" }
+unset_main  = { fg = "#06070B", bg = "#FF6B7E", bold = true }
+unset_alt   = { fg = "#FF6B7E", bg = "#0F1318" }
 
 # Hovered row: same raised surface as the old fuzzel selection, not a reversed block
 [indicator]
-parent  = { fg = "#BCE3FF", bg = "#161B22" }
-current = { fg = "#BCE3FF", bg = "#212830", bold = true }
+parent  = { fg = "#BCE3FF", bg = "#0F1318" }
+current = { fg = "#BCE3FF", bg = "#171C22", bold = true }
 preview = { underline = true }
 
 [status]
-perm_sep   = { fg = "#2A313B" }
+perm_sep   = { fg = "#1D2229" }
 perm_type  = { fg = "#BCE3FF" }
 perm_read  = { fg = "#E5C07B" }
 perm_write = { fg = "#FF6B7E" }
 perm_exec  = { fg = "#98C379" }
 
 progress_label  = { fg = "#E6F0FA", bold = true }
-progress_normal = { fg = "#BCE3FF", bg = "#161B22" }
-progress_error  = { fg = "#FF6B7E", bg = "#161B22" }
+progress_normal = { fg = "#BCE3FF", bg = "#0F1318" }
+progress_error  = { fg = "#FF6B7E", bg = "#0F1318" }
 
 [which]
 border          = { fg = "#BCE3FF" }
 cand            = { fg = "#BCE3FF" }
 rest            = { fg = "#7D8B99" }
 desc            = { fg = "#8DA0B0" }
-separator_style = { fg = "#2A313B" }
+separator_style = { fg = "#1D2229" }
 
 [confirm]
 border  = { fg = "#BCE3FF" }
 title   = { fg = "#BCE3FF", bold = true }
-btn_yes = { fg = "#090A0F", bg = "#BCE3FF", bold = true }
+btn_yes = { fg = "#06070B", bg = "#BCE3FF", bold = true }
 
 [spot]
 border   = { fg = "#BCE3FF" }
 title    = { fg = "#BCE3FF", bold = true }
 tbl_col  = { fg = "#BCE3FF" }
-tbl_cell = { fg = "#BCE3FF", bg = "#212830" }
+tbl_cell = { fg = "#BCE3FF", bg = "#171C22" }
 
 [notify]
 title_info  = { fg = "#98C379" }
@@ -80,26 +80,26 @@ title_error = { fg = "#FF6B7E" }
 
 [pick]
 border = { fg = "#BCE3FF" }
-active = { fg = "#BCE3FF", bg = "#212830", bold = true }
+active = { fg = "#BCE3FF", bg = "#171C22", bold = true }
 
 [input]
 border   = { fg = "#BCE3FF" }
 title    = { fg = "#BCE3FF" }
-selected = { fg = "#090A0F", bg = "#BCE3FF" }
+selected = { fg = "#06070B", bg = "#BCE3FF" }
 
 [cmp]
 border = { fg = "#BCE3FF" }
-active = { fg = "#BCE3FF", bg = "#212830", bold = true }
+active = { fg = "#BCE3FF", bg = "#171C22", bold = true }
 
 [tasks]
 border  = { fg = "#BCE3FF" }
 title   = { fg = "#BCE3FF" }
-hovered = { fg = "#BCE3FF", bg = "#212830", bold = true }
+hovered = { fg = "#BCE3FF", bg = "#171C22", bold = true }
 
 [help]
 border  = { fg = "#BCE3FF" }
 chord   = { fg = "#BCE3FF" }
-hovered = { fg = "#BCE3FF", bg = "#212830", bold = true }
+hovered = { fg = "#BCE3FF", bg = "#171C22", bold = true }
 
 # Replaces the whole stock list, so every rule is restated (first match wins).
 [filetype]

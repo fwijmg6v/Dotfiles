@@ -52,9 +52,9 @@ ice = "#BCE3FF"      # accent: os/user/time blocks, prompt arrows
 sky = "#E6F0FA"      # main text colour: directory block
 slate = "#A3B8CC"    # git block
 steel = "#6E7A8A"    # language/toolchain block
-border = "#212830"   # docker/conda block
-charcoal = "#161B22" # frame lines, dark text on light blocks
-ink = "#090A0F"      # terminal background, text on mid-tone blocks
+border = "#171C22"   # docker/conda block
+charcoal = "#0F1318" # frame lines, dark text on light blocks
+ink = "#06070B"      # terminal background, text on mid-tone blocks
 coral = "#FF7B8E"    # errors only
 
 [os]

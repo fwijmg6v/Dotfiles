@@ -3,15 +3,15 @@
 # ==========================================
 
 # Saturated Ink Black background & Soft Sky Blue foreground
-background = #090A0F
+background = #06070B
 foreground = #E6F0FA
 cursor-color = #BCE3FF
-cursor-text  = #090A0F
-selection-background = #161B22
+cursor-text  = #06070B
+selection-background = #0F1318
 selection-foreground = #BCE3FF
 
 # Normal Colors
-palette = 0=#090A0F
+palette = 0=#06070B
 palette = 1=#FF6B7E
 palette = 2=#98C379
 palette = 3=#E5C07B
@@ -21,7 +21,7 @@ palette = 6=#BCE3FF
 palette = 7=#E6F0FA
 
 # Bright Colors
-palette = 8=#161B22
+palette = 8=#0F1318
 palette = 9=#FF7B8E
 palette = 10=#A8D389
 palette = 11=#F5D08B
@@ -90,9 +90,9 @@ window-theme = ghostty
 gtk-custom-css = custom.css
 # search matches: dim blue for the others, accent for the current one
 search-background = #8DA0B0
-search-foreground = #090A0F
+search-foreground = #06070B
 search-selected-background = #BCE3FF
-search-selected-foreground = #090A0F
+search-selected-foreground = #06070B
 
 
 # ==========================================

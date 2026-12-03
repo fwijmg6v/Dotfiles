@@ -7,12 +7,12 @@
 
 # Greys/blues, darkest to lightest
 [base]
-ink = "#090A0F"       # background (terminal, editor, bar)
-deep = "#0E1118"      # Ghostty popovers and dialogs
-charcoal = "#161B22"  # raised surfaces: panels, cursorline, selection
-border = "#212830"    # borders, dividers
-line = "#2A313B"      # yazi borders and separators
-inactive = "#30363D"  # inactive borders and selections
+ink = "#06070B"       # background (terminal, editor, bar)
+deep = "#0A0C11"      # Ghostty popovers and dialogs
+charcoal = "#0F1318"  # raised surfaces: panels, cursorline, selection
+border = "#171C22"    # borders, dividers
+line = "#1D2229"      # yazi borders and separators
+inactive = "#22262B"  # inactive borders and selections
 steel = "#6E7A8A"     # muted text, comments
 slate = "#A3B8CC"     # secondary text, identifiers, directories
 secondary = "#C2D4E5" # active parameters, secondary highlights
@@ -36,7 +36,7 @@ orange = "#F0A57B"       # yazi file icons
 
 # Terminal ANSI colours as set in ghostty/config.ghostty (0-7 normal, 8-15 bright)
 [ansi]
-0 = "#090A0F"
+0 = "#06070B"
 1 = "#FF6B7E"
 2 = "#98C379"
 3 = "#E5C07B"
@@ -44,7 +44,7 @@ orange = "#F0A57B"       # yazi file icons
 5 = "#C678DD"
 6 = "#BCE3FF"
 7 = "#E6F0FA"
-8 = "#161B22"
+8 = "#0F1318"
 9 = "#FF7B8E"
 10 = "#A8D389"
 11 = "#F5D08B"

@@ -13,9 +13,9 @@ vim.o.termguicolors = true
 vim.g.colors_name = "icemono"
 
 local c = {
-    bg        = "#090A0F", -- Ink Black
-    surface   = "#161B22", -- Dark Charcoal
-    border    = "#212830", -- Slate Border
+    bg        = "#06070B", -- Ink Black
+    surface   = "#0F1318", -- Dark Charcoal
+    border    = "#171C22", -- Slate Border
     muted     = "#6E7A8A", -- Muted Slate      -- comments
     subtle    = "#A3B8CC", -- High-Vis Slate   -- identifiers/vars/dirs (ANSI blue)
     fg        = "#E6F0FA", -- Soft Sky Blue    -- primary text
@@ -26,7 +26,7 @@ local c = {
     yellow    = "#E5C07B", -- warnings / constants / types (ANSI yellow)
     magenta   = "#C678DD", -- keywords / control statements (ANSI magenta)
 
-    inactive  = "#30363D", -- bright black -- subtle borders, inactive selections
+    inactive  = "#22262B", -- bright black -- subtle borders, inactive selections
     soft_err  = "#FFA0AD", -- bright red
     soft_ok   = "#B5E096", -- bright green
     soft_warn = "#F5D08B", -- bright yellow

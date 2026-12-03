@@ -16,9 +16,9 @@ local p = {
 	sky = "#E6F0FA",
 	slate = "#A3B8CC",
 	steel = "#6E7A8A",
-	border = "#212830",
-	charcoal = "#161B22",
-	ink = "#090A0F",
+	border = "#171C22",
+	charcoal = "#0F1318",
+	ink = "#06070B",
 	coral = "#FF7B8E",
 }
 

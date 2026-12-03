@@ -39,14 +39,14 @@ set -g fish_color_redirection E6F0FA
 
 # Interactive Selections & Autocompletions
 set -g fish_color_autosuggestion 6E7A8A
-set -g fish_color_selection --background=161B22 BCE3FF
-set -g fish_color_search_match --background=161B22 BCE3FF
+set -g fish_color_selection --background=0F1318 BCE3FF
+set -g fish_color_search_match --background=0F1318 BCE3FF
 
 # Completion Pager Colors
 set -g fish_pager_color_prefix BCE3FF --bold
 set -g fish_pager_color_completion E6F0FA
 set -g fish_pager_color_description A3B8CC
-set -g fish_pager_color_progress 7D8B99 --background=090A0F
+set -g fish_pager_color_progress 7D8B99 --background=06070B
 
 # Errors & Statements
 set -g fish_color_error FF6B7E
