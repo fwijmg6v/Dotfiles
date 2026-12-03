@@ -90,6 +90,14 @@ hl.window_rule({
 	opacity = "1.0 override 1.0 override",
 })
 
+-- Firefox (ESR) more solid than the global 0.86/0.76, so pages stay readable:
+-- 0.95 focused, 0.80 unfocused.
+hl.window_rule({
+	name = "firefox-opacity",
+	match = { class = "^firefox(-esr)?$" },
+	opacity = "0.95 override 0.80 override",
+})
+
 -- yazi file picker from xdg-desktop-portal-termfilechooser (class set in its config)
 hl.window_rule({
 	name = "filechooser",
