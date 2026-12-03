@@ -24,7 +24,9 @@ type Card = (Rectangle, f32);
 
 pub fn view(monitor: &Monitor) -> LayerWindow {
     let mon = monitor.name.as_str();
-    let open = Menus::read().is_open(Menu::Cc, mon);
+    if !Menus::read().is_open(Menu::Cc, mon) {
+        return ui::closed_popup("amane-cc");
+    }
 
     let mut cards = vec![connections(mon)];
     cards.extend(display());
@@ -58,7 +60,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
                 state::close();
             }
         })
-        .visible(open)
+        .visible(true) // closed returned early (ui::closed_popup)
         .namespace("amane-cc")
         .child(
             Rectangle::new()

@@ -62,6 +62,10 @@ fn dropdown(
     x: i32,
     open: bool,
 ) -> LayerWindow {
+    if !open {
+        return ui::closed_popup(namespace);
+    }
+
     let items: Vec<Box<dyn Widget>> = entries
         .iter()
         .map(|entry| match entry {
@@ -92,7 +96,7 @@ fn dropdown(
                 state::close();
             }
         })
-        .visible(open)
+        .visible(true) // closed returned early (ui::closed_popup)
         .namespace(namespace)
         .child(
             // `.menu { margin: 4px }`: the window is 200 wide, the box inside 192

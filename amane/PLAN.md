@@ -71,6 +71,16 @@ No tray, no extras.
   surface when its view is visible (layer.rs create, update.rs, redraw.rs). Suspect: the
   PC's GPU path (GL/EGL present, Amane commit 2bbd8e9) committing hidden surfaces, or a
   Hyprland difference; needs the user's details (GPU, what exactly showed).
+- 2026-12-03 later: the user (RTX 3060 Ti, NVIDIA) confirmed all popups showed and stayed
+  even with nothing open; killed with `pkill -x amane-shell` from a TTY. Amane gives every
+  window (hidden ones too) a wgpu surface at creation (graphics/gpu.rs Gpu::new), so the
+  NVIDIA present path is the prime suspect. Defence in depth (commit "inert popups"): a
+  closed popup now returns `ui::closed_popup` = 1×1, transparent, click_through,
+  Keyboard::None, visible(false); even if a driver maps it there's nothing to see or hit.
+  Next: user tests `WGPU_BACKEND=vulkan amane dev` vs `WGPU_BACKEND=gl amane dev`
+  (InstanceDescriptor::new_with_display_handle_from_env honours it) to find the trigger.
+  Hyprland now (user's call): no bar autostarted (eww launch commented out, Amane not added),
+  blur rules for both eww-.* and amane-(bar|dock|power|go|cc).
 - RULE from now on: Amane is only tried with `amane dev` in a terminal (Ctrl+C /
   `pkill amane-shell` always gets out), never from autostart, until the user signs off.
 - (resolved 2026-12-03: the build-permission blocker; the user allowed `cargo *`,

@@ -2,7 +2,10 @@
 
 use std::path::PathBuf;
 
-use amane::{Button, Center, Color, Image, Rectangle, Start, Text, Weight, Widget};
+use amane::{
+    Button, Center, Color, Image, Keyboard, Layer, LayerWindow, Parent, Rectangle, Start, Text,
+    Weight, Widget,
+};
 
 use crate::{hover, theme};
 
@@ -116,6 +119,23 @@ pub fn mix(from: &str, to: &str, t: f32) -> Color {
 
 /// Fully transparent (the "no hover" end of fades).
 pub const CLEAR: &str = "#00000000";
+
+/// What a closed popup (menu, control center) returns instead of its content.
+/// `visible(false)` alone should unmap it, but on the user's NVIDIA PC hidden
+/// popups were shown anyway (2026-12-03); so a closed popup is also 1×1 px,
+/// transparent, click-through and without keyboard: even if a driver maps it,
+/// there is nothing to see, click or type into.
+pub fn closed_popup(namespace: &'static str) -> LayerWindow {
+    LayerWindow::new()
+        .width(1.0)
+        .height(1.0)
+        .layer(Layer::Overlay)
+        .keyboard(Keyboard::None)
+        .click_through()
+        .visible(false)
+        .namespace(namespace)
+        .child(Rectangle::new().width(Parent).height(Parent).fill(CLEAR))
+}
 
 /// Text in the UI colour.
 pub fn label(text: &str, size: f32) -> Text {

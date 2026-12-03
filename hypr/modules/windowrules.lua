@@ -39,6 +39,15 @@ hl.layer_rule({
 	ignore_alpha = 0.3,
 })
 
+-- The same frosted glass behind the Amane shell (amane/src sets the amane-bar,
+-- amane-dock, amane-power, amane-go and amane-cc namespaces).
+hl.layer_rule({
+	name = "amane-blur",
+	match = { namespace = "amane-(bar|dock|power|go|cc)" },
+	blur = true,
+	ignore_alpha = 0.3,
+})
+
 -- Same frosted glass behind fuzzel (its layer namespace is "launcher").
 hl.layer_rule({
 	name = "fuzzel-blur",
