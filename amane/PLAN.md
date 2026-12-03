@@ -41,7 +41,7 @@ No tray, no extras.
   3 headless outputs, screenshots each, cleans up (trap, timeout, no stray processes).
 - [x] 1. Theme + empty windows: theme.rs, module skeleton, translucent bar (36px, top,
   reserve) and dock (bottom pill, margin 8, reserve) per monitor, namespaces `amane-*`.
-- [ ] 2. Bar left: logo, focused-app service (socket2 via `amane::lines`, initial
+- [x] 2. Bar left: logo, focused-app service (socket2 via `amane::lines`, initial
   `hyprctl activewindow`), Go button, clock service.
 - [ ] 3. Bar right: Mullvad / Tailscale / ethernet services + parsers, volume glyph
   (`Audio`), control-center button icon.
@@ -97,3 +97,15 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   PC check: (`amane dev` with eww killed) a frosted 36px bar on all 3 monitors; windows tile
   below it; a small empty frosted pill bottom-centre on each monitor, ~8px above the edge.
   Blur needs the M8 layer-rule change (`amane-.*`), so until then the bar is plain translucent.
+- 2026-12-03 M2 (bar left + clock): `parse.rs` (app_name like eww, socket2
+  `activewindow>>` and `hyprctl activewindow` parsers; tested), `hover.rs` (one hover slot
+  (monitor, item) as a Service; `is()` + `track()` handler that only clears its own item),
+  `ui.rs` (`text_width` = chars × 0.6 em, since JetBrains Mono is monospace and Amane has no
+  public text measuring; `pill_button` = eww `.item`), `services/clock.rs` (date, 5s),
+  `services/focus.rs` (`hyprctl activewindow` once, then `amane::lines(socat socket2)`;
+  falls back to "Desktop" outside Hyprland). Bar = three Parent thirds (docs' three-part
+  bar). Logo/Go clicks are no-ops until M5. Rectangles need explicit sizes, hence the
+  computed widths. Snap: logo, "Desktop", "Go", clock "Thu 3 Dec  07:54".
+  PC check: the focused app name follows focus changes instantly (Ghostty → "Ghostty",
+  Nautilus → "Nautilus", empty workspace → "Desktop"); logo and Go get a faint pill on
+  hover; the clock matches eww's format and ticks over on the minute (5s poll).

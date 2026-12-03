@@ -29,6 +29,27 @@ pub const INACTIVE_BORDER: &str = "#161B22"; // Hyprland inactive_border (charco
 
 /// Bar height in pixels.
 pub const BAR_HEIGHT: f32 = 36.0;
+/// Hover pill corner radius (eww `.item`).
+pub const ITEM_RADIUS: f32 = 6.0;
+
+/// Bar contents (eww `.menubar`, `.item`, `.logo`, `.app`, `.go-button`, `.clock`).
+pub mod bar {
+    /// `.menubar { padding: 0 10px }`
+    pub const PAD_X: f32 = 10.0;
+    /// `.item { padding: 4px 10px; margin: 4px 0 }`: 36 - 2×4 margin
+    pub const ITEM_HEIGHT: f32 = 28.0;
+    pub const ITEM_PAD_X: f32 = 10.0;
+    /// `.logo { padding: 0 12px; margin: 2px 0 }`: 36 - 2×2
+    pub const LOGO_HEIGHT: f32 = 32.0;
+    pub const LOGO_PAD_X: f32 = 12.0;
+    /// Arch logo (nf-linux-archlinux), as in eww.yuck
+    pub const LOGO: &str = "\u{f303}";
+    /// `.app` and `.go-button` both have `margin-left: 6px`
+    pub const GAP: f32 = 6.0;
+    /// `.clock { padding: 0 10px 0 6px }`
+    pub const CLOCK_PAD_LEFT: f32 = 6.0;
+    pub const CLOCK_PAD_RIGHT: f32 = 10.0;
+}
 
 /// Dock: a pill on the bottom edge (eww `.dock-pill`).
 pub mod dock {

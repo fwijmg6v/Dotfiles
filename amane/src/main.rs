@@ -4,7 +4,11 @@
 
 mod bar;
 mod dock;
+mod hover;
+mod parse;
+mod services;
 mod theme;
+mod ui;
 
 use amane::App;
 
