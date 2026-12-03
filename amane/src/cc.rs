@@ -1,7 +1,8 @@
 //! Control center (eww `cc` window): connection toggles, per-monitor DDC
 //! brightness, sound and now playing, as cards in a frosted panel at the top
 //! right. Opens from the bar's control-center button or `amane ipc call
-//! toggle-cc`; closes like the menus (click outside, Escape, button again).
+//! toggle-cc`; closes like the menus (button again, Escape after clicking into
+//! it, `amane ipc call close-menus`).
 //!
 //! Rectangles need explicit heights in Amane, so every card returns its height
 //! (built from measured text line heights) and the window is exactly that tall.
@@ -50,7 +51,8 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
             left: 0,
         })
         .layer(Layer::Overlay)
-        .keyboard(Keyboard::Exclusive)
+        // keys only after a click into the panel, never a grab (see menus.rs)
+        .keyboard(Keyboard::OnDemand)
         .on_key(|key| {
             if key == Key::Escape {
                 state::close();

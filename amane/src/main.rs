@@ -27,8 +27,6 @@ fn main() {
         .ipc("close-menus", state::ipc_close)
         .window_per_monitor(bar::view)
         .window_per_monitor(dock::view)
-        // the scrim opens before the popups so they stack above it
-        .window_per_monitor(menus::scrim)
         .window_per_monitor(menus::power)
         .window_per_monitor(menus::go)
         .window_per_monitor(cc::view)

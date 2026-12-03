@@ -1,6 +1,6 @@
 //! Which popup is open, and on which monitor. Changed by bar clicks, IPC calls
-//! (`amane ipc call toggle-cc`), the click-away scrim and Escape; read by the
-//! menu, control-center and scrim views.
+//! (`amane ipc call toggle-cc` / `close-menus`), menu items and Escape; read by
+//! the menu and control-center views.
 
 use std::time::Duration;
 
@@ -41,11 +41,6 @@ impl Menus {
     /// Whether `menu` is open on `monitor`.
     pub fn is_open(&self, menu: Menu, monitor: &str) -> bool {
         matches!(&self.open, Some((m, mon)) if *m == menu && mon == monitor)
-    }
-
-    /// Whether any popup is open anywhere (the scrim is up on every monitor then).
-    pub fn any_open(&self) -> bool {
-        self.open.is_some()
     }
 
     pub fn go_x(&self) -> i32 {

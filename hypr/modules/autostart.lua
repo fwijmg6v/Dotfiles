@@ -8,12 +8,8 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd(Programs.terminal)
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd('awww img ~/Pictures/Wallpapers/"Radial Blue.png"') -- quoted: the name has a space
-	-- Amane shell (amane/, stowed to ~/.config/amane): bar + workspace dock on every
-	-- monitor, power/Go menus, control center. `amane run` starts the build that
-	-- `amane compile` saved; full path since ~/.cargo/bin may not be on Hyprland's PATH.
-	hl.exec_cmd("~/.cargo/bin/amane run")
-	-- eww, kept until the Amane shell is signed off (amane/PLAN.md, M10):
-	-- hl.exec_cmd("~/.config/eww/scripts/launch")
+	-- eww bar + workspace dock on every monitor (also starts the eww daemon)
+	hl.exec_cmd("~/.config/eww/scripts/launch")
 	hl.exec_cmd("kanata --cfg ~/Documents/Graphite.kbd")
 	-- KDE Connect (phone clipboard, files, notifications). Hyprland skips the
 	-- package's /etc/xdg/autostart entry. Phones on the LAN are only reachable

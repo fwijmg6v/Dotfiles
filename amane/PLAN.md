@@ -52,16 +52,29 @@ No tray, no extras.
 - [x] 6. Control center: panel and cards, connection rows + toggles, Slider widget, Sound,
   DDC Display (scripts/brightness, coalescing kept), Now Playing.
 - [x] 7. Polish to eww.scss: spacing, radii, hover/colour animations, icon sizes.
-- [x] 8. Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
+- [ ] 8. (REVERTED 2026-12-03, see Blockers) Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
   files kept.
 - [x] 9. Self-review against rust-skills + Amane docs; fix; log.
 - [ ] 10. Cutover, ONLY after the user OKs it on their PC: delete `eww/` on `testing`, push.
   The user merges into `main`.
 
 ## Blockers
-(none: the 2026-12-02 build-permission blocker was resolved on 2026-12-03, when the user
-allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2 in
-`~/.claude/settings.json`)
+- 2026-12-03 SOFT-LOCK on the user's PC (Hyprland, real GPU): after M8 autostarted
+  `amane run`, the popups were on screen from the start and couldn't be closed; the user
+  had to switch to a TTY, edit autostart.lua and reboot. What made it a lock was my design:
+  popups had `Keyboard::Exclusive` (no keys reached Hyprland) and the full-screen
+  click-away scrim (every click hit it). Fixed (commit "fix softlock"): popups/CC use
+  `Keyboard::OnDemand`, the scrim is gone, and M8 is reverted (hypr/ == main again: eww
+  autostart + eww blur rule). STILL UNKNOWN: why the hidden popups were shown at all. In
+  the box (headless sway, lavapipe Vulkan) they start hidden and open/close correctly
+  (snapped: default, opened, opened→close-menus). Amane's source only commits a layer
+  surface when its view is visible (layer.rs create, update.rs, redraw.rs). Suspect: the
+  PC's GPU path (GL/EGL present, Amane commit 2bbd8e9) committing hidden surfaces, or a
+  Hyprland difference; needs the user's details (GPU, what exactly showed).
+- RULE from now on: Amane is only tried with `amane dev` in a terminal (Ctrl+C /
+  `pkill amane-shell` always gets out), never from autostart, until the user signs off.
+- (resolved 2026-12-03: the build-permission blocker; the user allowed `cargo *`,
+  `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2 in ~/.claude/settings.json)
 
 ## Log
 - 2026-12-02 M0 (partial): apt dev headers installed; Amane cloned to /workspace/amane-src

@@ -29,13 +29,12 @@ hl.window_rule({
 	no_focus = true,
 })
 
--- Frosted glass behind the Amane shell's windows (amane/src sets the amane-bar,
--- amane-dock, amane-power, amane-go and amane-cc namespaces). Listed one by one so
--- the invisible click-away layer (amane-scrim) is never blurred. ignore_alpha skips
--- the fully transparent margins around the dock pill and the popups.
+-- Frosted glass behind the eww windows (eww/eww.yuck sets the eww-bar, eww-dock,
+-- eww-cc, eww-power and eww-go namespaces). ignore_alpha skips the fully transparent
+-- margins and shadows around the dock pill and the popups.
 hl.layer_rule({
-	name = "amane-blur",
-	match = { namespace = "amane-(bar|dock|power|go|cc)" }, -- rule regexes must match the whole name
+	name = "eww-blur",
+	match = { namespace = "eww-.*" }, -- rule regexes must match the whole name
 	blur = true,
 	ignore_alpha = 0.3,
 })

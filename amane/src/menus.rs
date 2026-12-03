@@ -1,13 +1,15 @@
-//! The power menu (under the logo, like the Apple menu), the Go menu (folders in
-//! yazi, like Finder's Go menu) and the click-away scrim (eww `power`, `go`).
+//! The power menu (under the logo, like the Apple menu) and the Go menu
+//! (folders in yazi, like Finder's Go menu); eww `power`, `go`.
 //!
-//! Amane has no "focus lost" event, so instead of eww's :unfocus-close every
-//! monitor gets a transparent full-screen layer while a popup is open; clicking
-//! it closes the popup. Escape closes it too (the open popup takes the keyboard).
+//! A popup closes when you choose an item, click its bar button again, press
+//! Escape (after clicking into it), or run `amane ipc call close-menus`.
+//! Deliberately NOT: an exclusive keyboard grab or a full-screen click-away
+//! layer. Both turned a popup that showed when it shouldn't into a soft-lock
+//! on the user's PC (no keys reached Hyprland, every click hit the layer).
 
 use amane::{
-    Center, Column, Full, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding,
-    Parent, Rectangle, Service, Start, Vertical, Widget, Zone, children,
+    Center, Column, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding,
+    Parent, Rectangle, Service, Start, Vertical, Widget, children,
 };
 
 use crate::state::{self, Menu, Menus};
@@ -52,27 +54,6 @@ pub fn go(monitor: &Monitor) -> LayerWindow {
     dropdown(&monitor.name, "amane-go", GO, x, open)
 }
 
-/// Transparent full-screen layer under the popups, on every monitor while any
-/// popup is open: a click anywhere outside the popup lands here and closes it.
-/// Its alpha is 0, below the blur rule's `ignore_alpha`, so it isn't frosted.
-pub fn scrim(_monitor: &Monitor) -> LayerWindow {
-    let up = Menus::read().any_open();
-    LayerWindow::new()
-        .width(Full)
-        .height(Full)
-        .layer(Layer::Top) // under the popups (Overlay), over normal windows
-        .space(Zone::Ignore) // covers the bar too: clicking the bar closes the popup
-        .visible(up)
-        .namespace("amane-scrim")
-        .child(
-            Rectangle::new()
-                .width(Parent)
-                .height(Parent)
-                .fill("#00000000")
-                .on_click(|_| state::close()),
-        )
-}
-
 /// A dropdown window `x` px from the left, 6 px below the bar.
 fn dropdown(
     monitor: &str,
@@ -103,7 +84,9 @@ fn dropdown(
             left: x,
         })
         .layer(Layer::Overlay)
-        .keyboard(Keyboard::Exclusive)
+        // keys only after a click into the popup (eww :focusable "ondemand"); never
+        // a grab, so Hyprland's own binds always work even if a popup gets stuck
+        .keyboard(Keyboard::OnDemand)
         .on_key(|key| {
             if key == Key::Escape {
                 state::close();
