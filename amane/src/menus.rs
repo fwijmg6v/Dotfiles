@@ -133,8 +133,9 @@ fn dropdown(
 /// eww `menu-item`: closes its menu first, then runs the command in the background.
 fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -> Rectangle {
     let key = format!("{menu}-{label}");
-    let hovered = hover::is(monitor, &key);
-    let text = if hovered {
+    let amount = hover::amount(monitor, &key);
+    // the ice fades in; the text flips to dark halfway, once it reads on ice
+    let text = if amount > 0.5 {
         ui::label(label, theme::TEXT_SIZE).color(amane::Color::from(theme::INK))
     } else {
         ui::label(label, theme::TEXT_SIZE)
@@ -142,7 +143,7 @@ fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -
     Rectangle::new()
         .width(Parent)
         .height(m::ITEM_HEIGHT)
-        .fill(if hovered { theme::ACCENT } else { "#00000000" })
+        .fill(ui::mix(ui::CLEAR, theme::ACCENT, amount))
         .radius(m::ITEM_RADIUS)
         .padding(Padding {
             top: 0.0,

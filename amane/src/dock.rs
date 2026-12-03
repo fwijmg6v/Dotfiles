@@ -9,8 +9,8 @@ use amane::{
     Service, Vertical, Widget, Workspaces, Zone,
 };
 
-use crate::hover;
 use crate::services::dock_anim::DockAnim;
+use crate::{hover, ui};
 use crate::theme::{self, dock as d};
 
 /// One dot: workspace id, whether it's shown on this monitor, current width.
@@ -81,11 +81,9 @@ fn dots(monitor: &str) -> Vec<Dot> {
 fn button(monitor: &str, dot: &Dot) -> Rectangle {
     let key = format!("ws-{}", dot.id);
     let fill = if dot.active {
-        theme::ACCENT
-    } else if hover::is(monitor, &key) {
-        d::DOT_HOVER
+        amane::Color::from(theme::ACCENT)
     } else {
-        d::DOT_FILL
+        ui::mix(d::DOT_FILL, d::DOT_HOVER, hover::amount(monitor, &key))
     };
     let id = dot.id;
     Rectangle::new()

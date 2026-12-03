@@ -1,18 +1,26 @@
 //! Hover state for every hoverable item in the shell. Amane needs state for
-//! hover effects; there's one pointer, so one slot is enough: which item on
-//! which monitor the pointer is over. Items are named ("logo", "ws-3", ...).
+//! hover effects, and animations may only be started outside views, so the
+//! `on_hover` handler starts a 0 → 1 fade per item (eww:
+//! `transition: background-color 120ms`) and views mix colours by `amount()`.
+//! Items are named per monitor ("logo", "ws-3", "cc-mullvad", ...).
 
+use std::collections::HashMap;
 use std::time::Duration;
 
-use amane::Service;
+use amane::{Animation, Service};
+
+/// eww's `.item` / `.row` hover transition.
+const FADE: Duration = Duration::from_millis(120);
 
 pub struct Hover {
-    over: Option<(String, String)>,
+    fades: HashMap<(String, String), Animation>,
 }
 
 impl Service for Hover {
     fn new() -> Self {
-        Self { over: None }
+        Self {
+            fades: HashMap::new(),
+        }
     }
 
     // changes only through on_hover, never by polling
@@ -21,24 +29,26 @@ impl Service for Hover {
     }
 }
 
-/// Whether the pointer is over `item` on `monitor`. Call it from a view (it
-/// subscribes the window, so the window redraws when the hover changes).
-pub fn is(monitor: &str, item: &str) -> bool {
-    matches!(&Hover::read().over, Some((m, i)) if m == monitor && i == item)
+/// How far `item` on `monitor` is faded in: 0 (not hovered) to 1 (hovered).
+/// Call it from a view: it subscribes the window, and while the fade runs it
+/// keeps frames coming.
+pub fn amount(monitor: &str, item: &str) -> f32 {
+    Hover::read()
+        .fades
+        .get(&(monitor.to_owned(), item.to_owned()))
+        .map_or(0.0, Animation::value)
 }
 
-/// An `on_hover` handler that records `item` on `monitor` as hovered, and clears
-/// it on leave (only if it's still the hovered one, so a fast move into a
-/// neighbour isn't undone by the late leave event).
+/// An `on_hover` handler that fades `item` on `monitor` in on enter and out on
+/// leave.
 pub fn track(monitor: &str, item: impl Into<String>) -> impl Fn(bool) + 'static {
-    let monitor = monitor.to_owned();
-    let item = item.into();
+    let key = (monitor.to_owned(), item.into());
     move |inside| {
         let mut hover = Hover::write();
-        if inside {
-            hover.over = Some((monitor.clone(), item.clone()));
-        } else if matches!(&hover.over, Some((m, i)) if *m == monitor && *i == item) {
-            hover.over = None;
-        }
+        let fade = hover
+            .fades
+            .entry(key.clone())
+            .or_insert_with(|| Animation::new(0.0).duration(FADE));
+        fade.to(if inside { 1.0 } else { 0.0 });
     }
 }

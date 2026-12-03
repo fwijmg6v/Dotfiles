@@ -152,7 +152,7 @@ fn conn_row(mon: &str, icon: &str, title: &str, sub: &str, on: bool, command: St
         .align_child(Center, Center)
         .child(ui::icon(&icon_name, theme::bar::STATUS_ICON));
     let text = Column::new(children![ui::bold(title, theme::TEXT_SIZE), dim(sub)]);
-    let fill = if hover::is(mon, &key) { theme::HOVER } else { "#00000000" };
+    let fill = ui::mix(ui::CLEAR, theme::HOVER, hover::amount(mon, &key));
     let row = Rectangle::new()
         .width(c::CARD_INNER)
         .height(height)
@@ -290,4 +290,5 @@ fn media_button(mon: &str, key: &str, glyph: &str, height: f32, action: fn()) ->
         height,
         move |_| action(),
     )
+    .radius(c::MEDIA_RADIUS) // `.media { border-radius: 8px }`
 }

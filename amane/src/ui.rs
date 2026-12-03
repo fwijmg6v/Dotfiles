@@ -85,6 +85,31 @@ pub fn text_width(text: &str, size: f32) -> f32 {
     text.chars().count() as f32 * 0.6 * size
 }
 
+/// `#rrggbb` / `#rrggbbaa` → (r, g, b, a); `None` for anything else.
+fn rgba(hex: &str) -> Option<[u8; 4]> {
+    let digits = hex.strip_prefix('#')?;
+    if !matches!(digits.len(), 6 | 8) {
+        return None;
+    }
+    let channel = |i: usize| u8::from_str_radix(digits.get(i..i + 2)?, 16).ok();
+    let alpha = if digits.len() == 8 { channel(6)? } else { 255 };
+    Some([channel(0)?, channel(2)?, channel(4)?, alpha])
+}
+
+/// `from` and `to` (hex) mixed by `t` (0 = from, 1 = to), per channel, alpha
+/// included: how hover fades blend e.g. transparent into the hover tint.
+pub fn mix(from: &str, to: &str, t: f32) -> Color {
+    let (Some(a), Some(b)) = (rgba(from), rgba(to)) else {
+        return Color::from(to);
+    };
+    let t = t.clamp(0.0, 1.0);
+    let lerp = |i: usize| (f32::from(a[i]) + (f32::from(b[i]) - f32::from(a[i])) * t).round() as u8;
+    Color::rgba(lerp(0), lerp(1), lerp(2), lerp(3))
+}
+
+/// Fully transparent (the "no hover" end of fades).
+pub const CLEAR: &str = "#00000000";
+
 /// Text in the UI colour.
 pub fn label(text: &str, size: f32) -> Text {
     Text::new(text).size(size).color(Color::from(theme::FG))
@@ -107,7 +132,7 @@ pub fn pill_button(
     height: f32,
     on_click: impl Fn(Button) + 'static,
 ) -> Rectangle {
-    let fill = if hover::is(monitor, key) { theme::HOVER } else { "#00000000" };
+    let fill = mix(CLEAR, theme::HOVER, hover::amount(monitor, key));
     Rectangle::new()
         .width(content_width + 2.0 * pad_x)
         .height(height)
@@ -121,7 +146,27 @@ pub fn pill_button(
 
 #[cfg(test)]
 mod tests {
-    use super::{fraction, icons_dir, scripts_dir, text_width};
+    use super::{fraction, icons_dir, rgba, scripts_dir, text_width};
+
+    #[test]
+    fn hex_colours() {
+        assert_eq!(rgba("#E6F0FA1F"), Some([0xE6, 0xF0, 0xFA, 0x1F]));
+        assert_eq!(rgba("#BCE3FF"), Some([0xBC, 0xE3, 0xFF, 0xFF]));
+        assert_eq!(rgba("E6F0FA"), None);
+        assert_eq!(rgba("#12345"), None);
+        assert_eq!(rgba("#zz0000"), None);
+    }
+
+    #[test]
+    fn mixing_ends_and_middle() {
+        use super::mix;
+        let c = mix("#00000000", "#E6F0FA1F", 0.0);
+        assert_eq!(c.alpha(), 0);
+        let c = mix("#00000000", "#E6F0FA1F", 1.0);
+        assert_eq!(c.alpha(), 0x1F);
+        let c = mix("#00000000", "#E6F0FA20", 0.5);
+        assert_eq!(c.alpha(), 0x10);
+    }
 
     #[test]
     fn icons_and_scripts_next_to_src() {

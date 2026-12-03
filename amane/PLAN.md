@@ -51,7 +51,7 @@ No tray, no extras.
   (click-away), Escape, power and Go menus with eww's exact actions.
 - [x] 6. Control center: panel and cards, connection rows + toggles, Slider widget, Sound,
   DDC Display (scripts/brightness, coalescing kept), Now Playing.
-- [ ] 7. Polish to eww.scss: spacing, radii, hover/colour animations, icon sizes.
+- [x] 7. Polish to eww.scss: spacing, radii, hover/colour animations, icon sizes.
 - [ ] 8. Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
   files kept.
 - [ ] 9. Self-review against rust-skills + Amane docs; fix; log.
@@ -178,3 +178,15 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   slow, the script coalesces drags); the sound slider and mute button work and stay in sync
   with keys/wpctl; Now Playing appears while something plays and its buttons work; click
   outside / Escape closes it.
+- 2026-12-03 M7 (polish): hover now fades like eww's `transition: background-color 120ms`.
+  `hover.rs` keeps one `Animation` (0→1, 120 ms) per (monitor, item); `track()` retargets it
+  from on_hover (allowed: a handler, not a view); `amount()` reads it in views and keeps
+  frames coming only while it moves. `ui::mix(from, to, t)` blends #rrggbb(aa) per channel
+  incl. alpha (Color has no channel getters, so it parses the theme's hex; tested). Used by
+  pill buttons, CC rows, dock dots (rest .35 ↔ hover .6) and menu items (clear → ice; text
+  flips to ink past halfway). Media buttons get eww's 8px radius. `hover::is` removed.
+  Resting look unchanged (snap matches M6). Polling stays at eww's intervals; the only
+  faster one is DockAnim's 50 ms memory read (no command).
+  PC check: hovering bar items, CC rows, media buttons and dock dots fades in/out smoothly
+  (~0.12 s), menu items fade to ice; `AMANE_FRAMES=1 amane dev` prints frames while
+  hovering/animating and goes quiet when you leave the shell alone (no idle redraws).
