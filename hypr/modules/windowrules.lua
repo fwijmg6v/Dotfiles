@@ -88,6 +88,16 @@ hl.window_rule({
 	immediate = true,
 })
 
+-- Ghostty sets its own transparency (background-opacity 0.92, terminal area only),
+-- so it skips the global active/inactive_opacity, which would also make the solid
+-- tab header see-through (and since GTK 4.24, unblurred: Hyprland only blurs what
+-- GTK announces, which for Ghostty is just the terminal area).
+hl.window_rule({
+	name = "ghostty-own-opacity",
+	match = { class = "com\\.mitchellh\\.ghostty" },
+	opacity = "1.0 override 1.0 override",
+})
+
 -- yazi file picker from xdg-desktop-portal-termfilechooser (class set in its config)
 hl.window_rule({
 	name = "filechooser",
