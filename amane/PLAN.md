@@ -52,7 +52,7 @@ No tray, no extras.
 - [x] 6. Control center: panel and cards, connection rows + toggles, Slider widget, Sound,
   DDC Display (scripts/brightness, coalescing kept), Now Playing.
 - [x] 7. Polish to eww.scss: spacing, radii, hover/colour animations, icon sizes.
-- [ ] 8. Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
+- [x] 8. Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
   files kept.
 - [ ] 9. Self-review against rust-skills + Amane docs; fix; log.
 - [ ] 10. Cutover, ONLY after the user OKs it on their PC: delete `eww/` on `testing`, push.
@@ -190,3 +190,20 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   PC check: hovering bar items, CC rows, media buttons and dock dots fades in/out smoothly
   (~0.12 s), menu items fade to ice; `AMANE_FRAMES=1 amane dev` prints frames while
   hovering/animating and goes quiet when you leave the shell alone (no idle redraws).
+- 2026-12-03 M8 (Hyprland switch, `testing` only): `hypr/modules/autostart.lua` starts
+  `~/.cargo/bin/amane run` (full path: ~/.cargo/bin may not be on Hyprland's PATH); the eww
+  launch line stays as a comment. `hypr/modules/windowrules.lua`: layer rule `amane-blur`
+  for `amane-(bar|dock|power|go|cc)` (named, so `amane-scrim` is never blurred), same
+  ignore_alpha 0.3. eww files untouched. No shell code changed (M7 checks stand). No Lua
+  interpreter in the box: edits are string/comment changes only.
+  PC setup (one time):
+    1. Amane CLI from the SAME pin as the box (main @ 544cbfc, not the v0.1.2 tag, which
+       lacks Hyprland Lua dispatch): `git clone https://github.com/MystiaFin/amane ~/src/amane
+       && cd ~/src/amane && git checkout 544cbfc && ./install.sh` (pacman deps + cargo install)
+    2. `cd ~/Dotfiles && git fetch && git switch testing && git pull && stow .`
+       (`amane/` lands at ~/.config/amane, Amane's default folder; no `amane target` needed)
+    3. `amane compile` (first build: several minutes)
+    4. `eww kill; amane run` (or log out and in: autostart now starts Amane)
+    Back to eww: `pkill amane-shell; ~/.config/eww/scripts/launch`, or `git switch main`.
+  PC check: after `hyprctl reload` the bar, dock and popups are frosted (blur), the clicks-away
+  layer is not; all earlier PC-check lists (M1-M7) now apply to the real session.
