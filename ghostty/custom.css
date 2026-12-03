@@ -75,10 +75,13 @@ label.resize-overlay,
   border-radius: 10px;
 }
 
-/* tab bar: see-through like the terminal, so Hyprland's blur shows behind it.
- * window-theme = ghostty paints it with an opaque --headerbar-bg-color; user
- * CSS wins over that. Alpha 0.92 = background-opacity in config.ghostty. */
-:root {
+/* tab bar: see-through like the terminal, so Hyprland's blur shows behind it,
+ * the whole strip uniformly. Alpha 0.92 = background-opacity in config.ghostty.
+ * window-theme = ghostty paints it with an opaque --headerbar-bg-color, and so
+ * does the GTK theme (~/.config/gtk-4.0/gtk.css, :root, same user priority as
+ * this file): `window:root` is more specific than `:root`, so this wins in
+ * Ghostty while every other GTK4 app keeps the solid theme colour. */
+window:root {
   --headerbar-bg-color: rgba(9, 10, 15, 0.92);
   --headerbar-backdrop-color: rgba(9, 10, 15, 0.92);
 }
