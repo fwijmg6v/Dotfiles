@@ -1,8 +1,32 @@
 //! Small building blocks shared by the bar, menus and control center.
 
-use amane::{Button, Center, Color, Rectangle, Text, Weight};
+use std::path::PathBuf;
+
+use amane::{Button, Center, Color, Image, Rectangle, Text, Weight, Widget};
 
 use crate::{hover, theme};
+
+/// `amane/icons/`, found from this source file's path. The generated Cargo
+/// project compiles `src/` in place with absolute paths, so `file!()` is
+/// absolute: `~/.config/amane/src/ui.rs` on the PC → `~/.config/amane/icons`.
+/// (Amane needs absolute image paths and doesn't expand `~`.)
+pub fn icons_dir() -> PathBuf {
+    let src_file = PathBuf::from(file!());
+    src_file
+        .parent()
+        .and_then(|src| src.parent())
+        .map(|amane| amane.join("icons"))
+        .unwrap_or_default()
+}
+
+/// A coloured SVG from `amane/icons/` (`name` = "mullvad", "control-ink", ...),
+/// `size` px square.
+pub fn icon(name: &str, size: f32) -> Rectangle {
+    Rectangle::new()
+        .width(size)
+        .height(size)
+        .fill(Image::contain(icons_dir().join(format!("{name}.svg"))))
+}
 
 /// Width of `text` at `size` px in the UI font. JetBrains Mono is monospace with
 /// a 0.6 em advance (600 of 1000 units), and Amane has no public text measuring,
@@ -27,7 +51,7 @@ pub fn bold(text: &str, size: f32) -> Text {
 pub fn pill_button(
     monitor: &str,
     key: &'static str,
-    content: Text,
+    content: impl Widget + 'static,
     content_width: f32,
     pad_x: f32,
     height: f32,
@@ -47,7 +71,14 @@ pub fn pill_button(
 
 #[cfg(test)]
 mod tests {
-    use super::text_width;
+    use super::{icons_dir, text_width};
+
+    #[test]
+    fn icons_next_to_src() {
+        let dir = icons_dir();
+        assert!(dir.is_absolute(), "{dir:?}");
+        assert!(dir.join("mullvad.svg").is_file(), "{dir:?}");
+    }
 
     fn close(a: f32, b: f32) -> bool {
         (a - b).abs() < 1e-4

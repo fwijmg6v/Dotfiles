@@ -43,7 +43,7 @@ No tray, no extras.
   reserve) and dock (bottom pill, margin 8, reserve) per monitor, namespaces `amane-*`.
 - [x] 2. Bar left: logo, focused-app service (socket2 via `amane::lines`, initial
   `hyprctl activewindow`), Go button, clock service.
-- [ ] 3. Bar right: Mullvad / Tailscale / ethernet services + parsers, volume glyph
+- [x] 3. Bar right: Mullvad / Tailscale / ethernet services + parsers, volume glyph
   (`Audio`), control-center button icon.
 - [ ] 4. Dock: workspace dots from `Workspaces` (own monitor only), animated active pill,
   hover, click focus.
@@ -109,3 +109,16 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   PC check: the focused app name follows focus changes instantly (Ghostty → "Ghostty",
   Nautilus → "Nautilus", empty workspace → "Desktop"); logo and Go get a faint pill on
   hover; the clock matches eww's format and ticks over on the minute (5s poll).
+- 2026-12-03 M3 (bar right): `amane/icons/` = eww's 4 symbolic SVGs recoloured
+  (`fill` on the root `<svg>`): `NAME.svg` sky #E6F0FA for the bar, `NAME-ink.svg` #090A0F
+  for M6's lit bubbles. `ui::icons_dir()` comes from `file!()`: the generated project
+  compiles src/ in place with absolute paths, so icons resolve to `~/.config/amane/icons`
+  on the PC and to the worktree here (tested). `services/net.rs`: Mullvad (`mullvad status`
+  first word, 3s), Tailscale (eww's `tailscale status --json | jq -r .BackendState`, 5s),
+  Wired (nmcli -t first ethernet with `\:` unescaping, 5s); parsers tested. Volume glyph
+  from Amane's `Audio` (f026/f027/f028 like eww). `pill_button` takes any widget. Snap
+  (box: no mullvad/tailscale/nmcli/pulse): dim ethernet, volume-off glyph, control icon,
+  clock.
+  PC check: the Mullvad and Tailscale icons appear within ~3-5s of connecting and disappear
+  on disconnect; ethernet is bright when connected; the volume glyph follows wpctl/keys
+  instantly (Audio listens, no poll); the control-center button gets a hover pill.

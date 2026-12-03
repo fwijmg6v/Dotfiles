@@ -49,6 +49,13 @@ pub mod bar {
     /// `.clock { padding: 0 10px 0 6px }`
     pub const CLOCK_PAD_LEFT: f32 = 6.0;
     pub const CLOCK_PAD_RIGHT: f32 = 10.0;
+    /// status icons: GTK "menu" icon size
+    pub const STATUS_ICON: f32 = 16.0;
+    /// `.status { margin: 0 6px }`, `:spacing 14`
+    pub const STATUS_MARGIN: f32 = 6.0;
+    pub const STATUS_GAP: f32 = 14.0;
+    /// `.off { opacity: 0.35 }`: disconnected ethernet
+    pub const OFF_OPACITY: f32 = 0.35;
 }
 
 /// Dock: a pill on the bottom edge (eww `.dock-pill`).

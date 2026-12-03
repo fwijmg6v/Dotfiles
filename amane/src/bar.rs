@@ -2,12 +2,14 @@
 //! button on the left; status, control-center button and clock on the right.
 
 use amane::{
-    Center, End, Full, Layer, LayerWindow, Monitor, Padding, Parent, Rectangle, Row, Service,
-    Start, Vertical, Widget, Zone, children,
+    Audio, Center, End, Full, Layer, LayerWindow, Monitor, Padding, Parent, Rectangle, Row,
+    Service, Start, Vertical, Widget, Zone, children,
 };
 
+use crate::parse;
 use crate::services::clock::Clock;
 use crate::services::focus::Focus;
+use crate::services::net::{Mullvad, Tailscale, Wired};
 use crate::theme::{self, bar as b};
 use crate::ui;
 
@@ -33,7 +35,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
                 .child(Row::new(children![
                     section(left(&monitor.name), Start),
                     section(Row::new(children![]), Center),
-                    section(right(), End),
+                    section(right(&monitor.name), End),
                 ])),
         )
 }
@@ -72,7 +74,42 @@ fn left(monitor: &str) -> Row {
         .align(Center)
 }
 
-fn right() -> Rectangle {
+/// Status icons, the control-center button and the clock.
+fn right(monitor: &str) -> Row {
+    let cc = ui::pill_button(
+        monitor,
+        "cc",
+        ui::icon("control", b::STATUS_ICON),
+        b::STATUS_ICON,
+        b::ITEM_PAD_X,
+        b::ITEM_HEIGHT,
+        |_| {}, // M5: toggles the control center
+    );
+    // `.status { margin: 0 6px }`: the 6px between the status row and the button
+    let margin = Rectangle::new().width(b::STATUS_MARGIN).height(1.0);
+    Row::new(children![status(), margin, cc, clock()]).align(Center)
+}
+
+/// Status indicators, not clickable: VPNs only while connected, ethernet dim
+/// while disconnected, then the volume glyph.
+fn status() -> Row {
+    let mut items: Vec<Box<dyn Widget>> = Vec::new();
+    if Mullvad::read().state == "connected" {
+        items.push(Box::new(ui::icon("mullvad", b::STATUS_ICON)));
+    }
+    if Tailscale::read().state == "Running" {
+        items.push(Box::new(ui::icon("tailscale", b::STATUS_ICON)));
+    }
+    let eth_on = Wired::read().eth.on;
+    let eth = ui::icon("ethernet", b::STATUS_ICON);
+    items.push(Box::new(if eth_on { eth } else { eth.opacity(b::OFF_OPACITY) }));
+    let audio = Audio::read();
+    let glyph = parse::volume_glyph(audio.volume(), audio.muted());
+    items.push(Box::new(ui::label(glyph, theme::ICON_SIZE)));
+    Row::new(items).gap(b::STATUS_GAP).align(Center)
+}
+
+fn clock() -> Rectangle {
     let clock = Clock::read().text.clone();
     let width = ui::text_width(&clock, theme::TEXT_SIZE);
     // `.clock { padding: 0 10px 0 6px }`

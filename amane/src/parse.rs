@@ -32,9 +32,133 @@ pub fn hyprctl_class(output: &str) -> &str {
         .unwrap_or("")
 }
 
+/// Mullvad tunnel state from `mullvad status` (plain text): the first word of
+/// the first line, lower-cased. "Connected", "Connecting to ...",
+/// "Disconnected", "Blocked: ..." → "connected", "connecting", ...
+/// Empty output (no daemon, no mullvad) → "disconnected".
+pub fn mullvad_state(output: &str) -> String {
+    output
+        .lines()
+        .next()
+        .and_then(|line| line.split_whitespace().next())
+        .map(|word| word.trim_end_matches(':').to_lowercase())
+        .unwrap_or_else(|| String::from("disconnected"))
+}
+
+/// Tailscale backend state (`Running`, `Stopped`, `NeedsLogin`, ...) from
+/// `tailscale status --json | jq -r .BackendState`; anything empty → `Stopped`.
+pub fn tailscale_state(output: &str) -> String {
+    match output.trim() {
+        "" | "null" => String::from("Stopped"),
+        state => state.to_owned(),
+    }
+}
+
+/// The first ethernet device in `nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Ethernet {
+    /// Interface name, empty when there's no ethernet adapter.
+    pub dev: String,
+    /// Whether the device is connected.
+    pub on: bool,
+    /// Connection profile name ("Wired connection 1").
+    pub conn: String,
+}
+
+pub fn ethernet(output: &str) -> Ethernet {
+    output
+        .lines()
+        .map(nmcli_fields)
+        .find(|fields| fields.get(1).map(String::as_str) == Some("ethernet"))
+        .map(|fields| Ethernet {
+            dev: fields.first().cloned().unwrap_or_default(),
+            on: fields.get(2).map(String::as_str) == Some("connected"),
+            conn: fields.get(3).cloned().unwrap_or_default(),
+        })
+        .unwrap_or_default()
+}
+
+/// Splits one `nmcli -t` line on `:`, undoing its `\:` and `\\` escapes.
+fn nmcli_fields(line: &str) -> Vec<String> {
+    let mut fields = vec![String::new()];
+    let mut chars = line.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => {
+                if let (Some(field), Some(next)) = (fields.last_mut(), chars.next()) {
+                    field.push(next);
+                }
+            }
+            ':' => fields.push(String::new()),
+            _ => {
+                if let Some(field) = fields.last_mut() {
+                    field.push(c);
+                }
+            }
+        }
+    }
+    fields
+}
+
+/// Speaker glyph like eww: muted or 0 → off, below 50 → low, else high.
+pub fn volume_glyph(volume: u8, muted: bool) -> &'static str {
+    if muted || volume == 0 {
+        "\u{f026}"
+    } else if volume < 50 {
+        "\u{f027}"
+    } else {
+        "\u{f028}"
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mullvad_states() {
+        let connected = "Connected\n    Relay:                  ch-zrh-wg-501\n";
+        assert_eq!(mullvad_state(connected), "connected");
+        assert_eq!(mullvad_state("Connecting to ch-zrh-wg-501\n"), "connecting");
+        assert_eq!(mullvad_state("Disconnected\n"), "disconnected");
+        assert_eq!(mullvad_state("Blocked: This device is offline\n"), "blocked");
+        assert_eq!(mullvad_state(""), "disconnected");
+    }
+
+    #[test]
+    fn tailscale_states() {
+        assert_eq!(tailscale_state("Running\n"), "Running");
+        assert_eq!(tailscale_state("NeedsLogin\n"), "NeedsLogin");
+        assert_eq!(tailscale_state(""), "Stopped");
+        assert_eq!(tailscale_state("null\n"), "Stopped");
+    }
+
+    #[test]
+    fn nmcli_ethernet() {
+        let out = "enp42s0:ethernet:connected:Wired connection 1\n\
+                   tailscale0:tun:connected (externally):tailscale0\n\
+                   lo:loopback:connected (externally):lo\n";
+        assert_eq!(
+            ethernet(out),
+            Ethernet { dev: "enp42s0".into(), on: true, conn: "Wired connection 1".into() }
+        );
+        let off = "wlan0:wifi:unavailable:\nenp9s0:ethernet:unavailable:\n";
+        assert_eq!(ethernet(off), Ethernet { dev: "enp9s0".into(), on: false, conn: String::new() });
+        assert_eq!(ethernet(""), Ethernet::default());
+    }
+
+    #[test]
+    fn nmcli_escapes() {
+        assert_eq!(nmcli_fields(r"eth0:ethernet:connected:Home\: LAN \\ 2"), vec!["eth0", "ethernet", "connected", r"Home: LAN \ 2"]);
+    }
+
+    #[test]
+    fn volume_glyphs() {
+        assert_eq!(volume_glyph(0, false), "\u{f026}");
+        assert_eq!(volume_glyph(80, true), "\u{f026}");
+        assert_eq!(volume_glyph(49, false), "\u{f027}");
+        assert_eq!(volume_glyph(50, false), "\u{f028}");
+    }
 
     #[test]
     fn app_names_like_eww() {
