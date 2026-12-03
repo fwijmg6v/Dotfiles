@@ -36,7 +36,7 @@ No tray, no extras.
 - [x] 0. Setup: build deps, Amane source pinned, `testing` worktree + scaffold + PLAN.md,
   `amane` CLI installed, `amane target` → the worktree's `amane/`, headless compile, tests and
   clippy all work (commands under Log).
-- [ ] 0b. Visual check harness: sway (headless, pixman), grim, mesa-vulkan-drivers (lavapipe),
+- [x] 0b. Visual check harness: sway (headless, pixman), grim, mesa-vulkan-drivers (lavapipe),
   JetBrainsMono Nerd Font Mono; `/workspace/amane-src/tools/snap` runs the compiled shell on
   3 headless outputs, screenshots each, cleans up (trap, timeout, no stray processes).
 - [ ] 1. Theme + empty windows: theme.rs, module skeleton, translucent bar (36px, top,
@@ -77,3 +77,13 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   Memory: available never went below ~12.8 GiB with 2 jobs (15.5 GiB total), so 2 jobs is safe.
   Amane writes an editor `Cargo.toml` into `amane/` (gitignored, as intended).
   PC check: nothing yet (the starter bar is Amane's blue "hello world").
+- 2026-12-03 M0b (snap harness): apt sway, grim, mesa-vulkan-drivers, fonts-jetbrains-mono;
+  JetBrainsMono Nerd Font (Mono) from the nerd-fonts release into ~/.local/share/fonts.
+  `/workspace/amane-src/tools/snap [-t SECONDS] [-c "ipc-name args"]...`: headless sway
+  (pixman), outputs HEADLESS-1 2560x1600 + HEADLESS-2/3 2560x1440 side by side, background
+  #4a6a8a so translucency shows. The shell runs on lavapipe ("drawing with llvmpipe ... Cpu").
+  Writes `snaps/HEADLESS-N.png` plus 120 px `-top`/`-bottom` strips (bar/dock) and
+  sway/shell logs. Refuses below 5 GiB available or if sway/amane-shell is already running;
+  timeouts + trap cleanup, no strays left. No PIL/ImageMagick, so crops come from grim -g.
+  Verified: the starter bar renders on HEADLESS-1. Sway has no blur, so the Hyprland
+  frosting can only be checked on the PC.
