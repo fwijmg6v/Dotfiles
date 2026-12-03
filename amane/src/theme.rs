@@ -69,4 +69,9 @@ pub mod dock {
     pub const DOT: f32 = 8.0;
     pub const DOT_ACTIVE: f32 = 24.0;
     pub const GAP: f32 = 6.0;
+    /// `.ws { transition: all 150ms }`
+    pub const ANIM_MS: u64 = 150;
+    /// dot fills: rgba(230,240,250,.35), hover .6, active = ice accent
+    pub const DOT_FILL: &str = "#E6F0FA59";
+    pub const DOT_HOVER: &str = "#E6F0FA99";
 }

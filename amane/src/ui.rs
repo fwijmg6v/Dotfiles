@@ -50,7 +50,7 @@ pub fn bold(text: &str, size: f32) -> Text {
 /// `height` the pill height.
 pub fn pill_button(
     monitor: &str,
-    key: &'static str,
+    key: &str,
     content: impl Widget + 'static,
     content_width: f32,
     pad_x: f32,

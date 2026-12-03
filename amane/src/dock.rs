@@ -1,17 +1,33 @@
-//! Workspace dock: a pill on the bottom edge of each monitor (eww `dock` window).
-//! The window is exactly as big as the pill and is resized when the number of
-//! workspaces changes (Amane sends size changes to the compositor on redraw).
+//! Workspace dock: a pill on the bottom edge of each monitor with that
+//! monitor's workspaces as dots (eww `dock` window). The active dot stretches
+//! into a short ice pill; clicking a dot switches to it. The window is exactly
+//! as big as the pill and follows its width while the dots animate (Amane
+//! sends size changes to the compositor on redraw).
 
 use amane::{
-    Horizontal, Layer, LayerWindow, Margin, Monitor, Padding, Parent, Rectangle, Vertical, Zone,
+    Center, Horizontal, Layer, LayerWindow, Margin, Monitor, Padding, Parent, Rectangle, Row,
+    Service, Vertical, Widget, Workspaces, Zone,
 };
 
+use crate::hover;
+use crate::services::dock_anim::DockAnim;
 use crate::theme::{self, dock as d};
 
-pub fn view(_monitor: &Monitor) -> LayerWindow {
-    // M4 fills in this monitor's workspaces; until then the pill is empty.
-    let dots: &[bool] = &[];
-    let (width, height) = pill_size(dots);
+/// One dot: workspace id, whether it's shown on this monitor, current width.
+struct Dot {
+    id: i64,
+    active: bool,
+    width: f32,
+}
+
+pub fn view(monitor: &Monitor) -> LayerWindow {
+    let dots = dots(&monitor.name);
+    let widths: Vec<f32> = dots.iter().map(|dot| dot.width).collect();
+    let (width, height) = pill_size(&widths);
+    let buttons: Vec<Box<dyn Widget>> = dots
+        .iter()
+        .map(|dot| Box::new(button(&monitor.name, dot)) as Box<dyn Widget>)
+        .collect();
 
     LayerWindow::new()
         .width(width)
@@ -39,18 +55,53 @@ pub fn view(_monitor: &Monitor) -> LayerWindow {
                     right: d::PAD_X,
                     bottom: d::PAD_Y,
                     left: d::PAD_X,
-                }),
+                })
+                .align_child(Center, Center)
+                .child(Row::new(buttons).gap(d::GAP).align(Center)),
         )
 }
 
-/// Outer size of the pill for these dots (`true` = the active workspace):
-/// border + padding + dots (8 wide, the active one 24) with 6 px gaps.
-pub fn pill_size(dots: &[bool]) -> (f32, f32) {
-    let content: f32 = dots
+/// This monitor's regular workspaces (positive ids, like eww), in order.
+fn dots(monitor: &str) -> Vec<Dot> {
+    let anim = DockAnim::read();
+    Workspaces::read()
+        .list()
         .iter()
-        .map(|&active| if active { d::DOT_ACTIVE } else { d::DOT })
-        .sum::<f32>()
-        + d::GAP * dots.len().saturating_sub(1) as f32;
+        .filter(|w| w.id() > 0 && w.output() == Some(monitor))
+        .map(|w| Dot {
+            id: w.id(),
+            active: w.active(),
+            width: anim.width(w.id(), w.active()),
+        })
+        .collect()
+}
+
+/// A workspace dot (eww `.ws`): 8 px round dot, ice pill when active, lighter on
+/// hover, click focuses the workspace.
+fn button(monitor: &str, dot: &Dot) -> Rectangle {
+    let key = format!("ws-{}", dot.id);
+    let fill = if dot.active {
+        theme::ACCENT
+    } else if hover::is(monitor, &key) {
+        d::DOT_HOVER
+    } else {
+        d::DOT_FILL
+    };
+    let id = dot.id;
+    Rectangle::new()
+        .width(dot.width)
+        .height(d::DOT)
+        .fill(fill)
+        .radius(d::DOT / 2.0)
+        .on_hover(hover::track(monitor, key))
+        .on_click(move |_| Workspaces::focus(id))
+}
+
+/// Outer size of the pill for dots of these widths: border + padding + dots
+/// with 6 px gaps.
+pub fn pill_size(widths: &[f32]) -> (f32, f32) {
+    let content: f32 =
+        widths.iter().sum::<f32>() + d::GAP * widths.len().saturating_sub(1) as f32;
     let width = 2.0 * (d::BORDER + d::PAD_X) + content;
     let height = 2.0 * (d::BORDER + d::PAD_Y) + d::DOT;
     (width, height)
@@ -68,7 +119,7 @@ mod tests {
     #[test]
     fn dots_gaps_and_active_pill() {
         // 8 + 6 + 24 + 6 + 8 = 52 content, + 32 frame
-        assert_eq!(pill_size(&[false, true, false]), (84.0, 30.0));
-        assert_eq!(pill_size(&[true]), (56.0, 30.0));
+        assert_eq!(pill_size(&[8.0, 24.0, 8.0]), (84.0, 30.0));
+        assert_eq!(pill_size(&[24.0]), (56.0, 30.0));
     }
 }

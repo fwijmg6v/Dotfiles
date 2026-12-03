@@ -45,7 +45,7 @@ No tray, no extras.
   `hyprctl activewindow`), Go button, clock service.
 - [x] 3. Bar right: Mullvad / Tailscale / ethernet services + parsers, volume glyph
   (`Audio`), control-center button icon.
-- [ ] 4. Dock: workspace dots from `Workspaces` (own monitor only), animated active pill,
+- [x] 4. Dock: workspace dots from `Workspaces` (own monitor only), animated active pill,
   hover, click focus.
 - [ ] 5. Menus: Menus service + IPC (`toggle-power`, `toggle-go`, `toggle-cc`), scrim window
   (click-away), Escape, power and Go menus with eww's exact actions.
@@ -122,3 +122,17 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   PC check: the Mullvad and Tailscale icons appear within ~3-5s of connecting and disappear
   on disconnect; ethernet is bright when connected; the volume glyph follows wpctl/keys
   instantly (Audio listens, no poll); the control-center button gets a hover pill.
+- 2026-12-03 M4 (dock): dots = `Workspaces` filtered to `output() == monitor` and id > 0
+  (eww's select(.id > 0)). `services/dock_anim.rs`: Animation targets may only change outside
+  views and `Workspaces` has no change hook, so it reads `Workspaces` every 50 ms (memory read,
+  no command) and calls `.to(8|24)` with 150 ms (eww transition) when a dot's active state
+  flips; frames only run while moving. The dock window width = `pill_size(widths)` from the
+  animated widths, so the pill grows/shrinks smoothly. Hover keys are now Strings ("ws-ID").
+  Click = `Workspaces::focus(id)` (Hyprland Lua dispatch at the pinned main). Eww's
+  "Workspace N" tooltip is dropped (Amane has no tooltips). Snap: sway keeps one workspace
+  per output, so each pill shows a single active ice pill (56 px frame); dots/hover/switch
+  animation need the PC.
+  PC check: each monitor's pill lists only its own workspaces; switching (keys or clicks)
+  slides the active pill to the new dot within ~0.2 s and the pill resizes smoothly when
+  workspaces are created or destroyed; hovering a dot lightens it; clicking switches. A
+  special workspace (Super+R scratchpad) doesn't appear as a dot.
