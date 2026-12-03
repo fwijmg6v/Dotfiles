@@ -33,10 +33,9 @@ No tray, no extras.
   continue with something independent.
 
 ## Milestones
-- [ ] 0. Setup: build deps (done), Amane source pinned (done), `testing` worktree + scaffold +
-  PLAN.md (done). Left: install the `amane` CLI (`cargo install --path cli --locked`), point
-  `amane target` at the scaffold, prove `amane compile` builds headless, find how to run
-  `cargo test` / `cargo clippy` on `~/.cache/amane/project`.
+- [x] 0. Setup: build deps, Amane source pinned, `testing` worktree + scaffold + PLAN.md,
+  `amane` CLI installed, `amane target` → the worktree's `amane/`, headless compile, tests and
+  clippy all work (commands under Log).
 - [ ] 0b. Visual check harness: sway (headless, pixman), grim, mesa-vulkan-drivers (lavapipe),
   JetBrainsMono Nerd Font Mono; `/workspace/amane-src/tools/snap` runs the compiled shell on
   3 headless outputs, screenshots each, cleans up (trap, timeout, no stray processes).
@@ -60,13 +59,21 @@ No tray, no extras.
   The user merges into `main`.
 
 ## Blockers
-- 2026-12-02: building third-party code is not permitted yet. `cargo install --path cli`
-  (and so every `amane compile`) was denied by the permission check. Needs the user to
-  allow it, e.g. a Bash allow rule for `cargo install --path cli --locked` and
-  `amane compile` / `cargo test` / `cargo clippy` in `~/.cache/amane/project`, or to run
-  the builds themselves.
+(none: the 2026-12-02 build-permission blocker was resolved on 2026-12-03, when the user
+allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2 in
+`~/.claude/settings.json`)
 
 ## Log
 - 2026-12-02 M0 (partial): apt dev headers installed; Amane cloned to /workspace/amane-src
   and pinned to main 544cbfc (see Ground truth for why not the tag); local `testing`
   fast-forwarded to main 45f2d4e; scaffold = the CLI's starter `main.rs` + `.gitignore`.
+- 2026-12-03 M0 (done): `cargo install -j 2 --locked --path /workspace/amane-src/cli`
+  (5m21s; this compiles the whole library, wgpu and vello included).
+  `amane target /workspace/Dotfiles/.claude/worktrees/testing/amane`. The generated project
+  `~/.cache/amane/project/Cargo.toml` builds our `amane/src/main.rs` in place, so:
+  - build: `amane compile` (first 7m52s; output `~/.cache/amane/amane-shell`)
+  - tests: `nice -n 10 cargo test -j 2 --manifest-path ~/.cache/amane/project/Cargo.toml`
+  - lint: `nice -n 10 cargo clippy -j 2 --manifest-path ~/.cache/amane/project/Cargo.toml -- -D warnings`
+  Memory: available never went below ~12.8 GiB with 2 jobs (15.5 GiB total), so 2 jobs is safe.
+  Amane writes an editor `Cargo.toml` into `amane/` (gitignored, as intended).
+  PC check: nothing yet (the starter bar is Amane's blue "hello world").
