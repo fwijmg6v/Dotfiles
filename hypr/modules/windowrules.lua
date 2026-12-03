@@ -48,6 +48,14 @@ hl.layer_rule({
 	ignore_alpha = 0.3,
 })
 
+-- Amane's popups (power/Go menus, control center) appear and vanish instantly,
+-- like menus: no layersIn/Out animation (it played as a slide from the corner).
+hl.layer_rule({
+	name = "amane-popups-instant",
+	match = { namespace = "amane-(power|go|cc)" },
+	no_anim = true,
+})
+
 -- Same frosted glass behind fuzzel (its layer namespace is "launcher").
 hl.layer_rule({
 	name = "fuzzel-blur",
