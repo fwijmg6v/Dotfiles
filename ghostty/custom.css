@@ -21,6 +21,15 @@
   --border-color: rgba(230, 240, 250, 0.10);
 }
 
+/* UI text (tab titles, right-click menu, dialogs, toasts) in the terminal's font,
+ * like the amane bar. The terminal text itself is drawn by Ghostty's renderer and
+ * keeps font-family from config.ghostty. Popovers are listed too in case they
+ * don't inherit from the window. */
+window,
+popover {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+}
+
 /* right-click menu: like the amane power/go menus */
 popover > contents {
   padding: 5px;
