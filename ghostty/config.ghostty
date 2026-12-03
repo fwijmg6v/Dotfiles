@@ -36,7 +36,7 @@ palette = 15=#F4F8FB
 # ==========================================
 
 # Opacity aligned with Hyprland active_opacity (0.92)
-background-opacity = 0.92
+background-opacity = 0.66
 # Enables compositor background blur pass
 background-blur = true
 

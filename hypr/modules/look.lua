@@ -35,8 +35,8 @@ hl.config({
 		rounding_power = 2, -- float, flattens the curve into a squircle (2 = perfect circle)
 
 		-- Change transparency of focused and unfocused windows
-		active_opacity = 0.96,
-		inactive_opacity = 0.86,
+		active_opacity = 0.86,
+		inactive_opacity = 0.76,
 
 		shadow = {
 			enabled = true,
