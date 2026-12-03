@@ -39,7 +39,7 @@ No tray, no extras.
 - [x] 0b. Visual check harness: sway (headless, pixman), grim, mesa-vulkan-drivers (lavapipe),
   JetBrainsMono Nerd Font Mono; `/workspace/amane-src/tools/snap` runs the compiled shell on
   3 headless outputs, screenshots each, cleans up (trap, timeout, no stray processes).
-- [ ] 1. Theme + empty windows: theme.rs, module skeleton, translucent bar (36px, top,
+- [x] 1. Theme + empty windows: theme.rs, module skeleton, translucent bar (36px, top,
   reserve) and dock (bottom pill, margin 8, reserve) per monitor, namespaces `amane-*`.
 - [ ] 2. Bar left: logo, focused-app service (socket2 via `amane::lines`, initial
   `hyprctl activewindow`), Go button, clock service.
@@ -87,3 +87,13 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   timeouts + trap cleanup, no strays left. No PIL/ImageMagick, so crops come from grim -g.
   Verified: the starter bar renders on HEADLESS-1. Sway has no blur, so the Hyprland
   frosting can only be checked on the PC.
+- 2026-12-03 M1 (theme + windows): `theme.rs` (palette + eww.scss values as `#rrggbbaa`;
+  `#![allow(dead_code)]` until the rest is used, to be removed in M9), `bar.rs` (Full × 36,
+  top, Layer::Top, Zone::Reserve, ns `amane-bar`), `dock.rs` (window = pill size from
+  `pill_size(&[bool])`, tested; bottom-middle, margin 8, Reserve, radius 14, 2px charcoal
+  border, padding 9/14, ns `amane-dock`). Layer windows can be resized from the view (Amane
+  diffs the settings), so the dock grows with its dots. Snap: bar strip and empty 32×30 pill
+  on every output.
+  PC check: (`amane dev` with eww killed) a frosted 36px bar on all 3 monitors; windows tile
+  below it; a small empty frosted pill bottom-centre on each monitor, ~8px above the edge.
+  Blur needs the M8 layer-rule change (`amane-.*`), so until then the bar is plain translucent.

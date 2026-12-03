@@ -1,20 +1,17 @@
-use amane::{App, Color, Full, Layer, LayerWindow, Parent, Rectangle, Text, Vertical};
+//! Desktop shell for Hyprland, replacing the eww setup in `eww/` one-to-one:
+//! a top bar and a workspace dock on every monitor, power and Go menus, and a
+//! control center. Built and run by the `amane` CLI (see PLAN.md).
+
+mod bar;
+mod dock;
+mod theme;
+
+use amane::App;
 
 fn main() {
-    App::new().window(view).run();
-}
-
-fn view() -> LayerWindow {
-    LayerWindow::new()
-        .width(Full)
-        .height(30.0)
-        .anchor_vertical(Vertical::Top)
-        .layer(Layer::Top)
-        .child(
-            Rectangle::new()
-                .width(Parent)
-                .height(Parent)
-                .fill(Color::BLUE)
-                .child(Text::new("hello world").size(20.0).color(Color::WHITE)),
-        )
+    App::new()
+        .font(theme::FONT)
+        .window_per_monitor(bar::view)
+        .window_per_monitor(dock::view)
+        .run();
 }
