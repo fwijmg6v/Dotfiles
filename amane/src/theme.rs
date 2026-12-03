@@ -58,6 +58,26 @@ pub mod bar {
     pub const OFF_OPACITY: f32 = 0.35;
 }
 
+/// Power and Go dropdowns (eww `.menu`, `.menu-item`, `.separator`).
+pub mod menu {
+    /// window: `:geometry (geometry :x "8px" :y "6px" :width "200px")`
+    pub const WIDTH: f32 = 200.0;
+    pub const X: i32 = 8;
+    pub const Y: i32 = 6;
+    /// `.menu { margin: 4px; padding: 5px; border-radius: 10px; border: 1px }`
+    pub const MARGIN: f32 = 4.0;
+    pub const PAD: f32 = 5.0;
+    pub const RADIUS: f32 = 10.0;
+    pub const BORDER: f32 = 1.0;
+    /// `.menu-item { padding: 4px 10px; border-radius: 5px }` around a 13px label
+    pub const ITEM_HEIGHT: f32 = 26.0;
+    pub const ITEM_PAD_X: f32 = 10.0;
+    pub const ITEM_RADIUS: f32 = 5.0;
+    /// `.separator { min-height: 1px; margin: 5px 10px }`
+    pub const SEP_MARGIN_Y: f32 = 5.0;
+    pub const SEP_MARGIN_X: f32 = 10.0;
+}
+
 /// Dock: a pill on the bottom edge (eww `.dock-pill`).
 pub mod dock {
     pub const MARGIN_BOTTOM: i32 = 8;

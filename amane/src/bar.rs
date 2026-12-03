@@ -7,6 +7,7 @@ use amane::{
 };
 
 use crate::parse;
+use crate::state::{self, Menu};
 use crate::services::clock::Clock;
 use crate::services::focus::Focus;
 use crate::services::net::{Mullvad, Tailscale, Wired};
@@ -58,7 +59,7 @@ fn left(monitor: &str) -> Row {
         ui::text_width(b::LOGO, theme::ICON_SIZE),
         b::LOGO_PAD_X,
         b::LOGO_HEIGHT,
-        |_| {}, // M5: toggles the power menu
+        toggle(Menu::Power, monitor),
     );
     let go = ui::pill_button(
         monitor,
@@ -67,11 +68,27 @@ fn left(monitor: &str) -> Row {
         ui::text_width("Go", theme::TEXT_SIZE),
         b::ITEM_PAD_X,
         b::ITEM_HEIGHT,
-        |_| {}, // M5: toggles the Go menu
+        toggle(Menu::Go, monitor),
     );
     Row::new(children![logo, ui::bold(&app, theme::TEXT_SIZE), go])
         .gap(b::GAP)
         .align(Center)
+}
+
+/// A click handler that toggles `menu` on `monitor`.
+fn toggle(menu: Menu, monitor: &str) -> impl Fn(amane::Button) + 'static {
+    let monitor = monitor.to_owned();
+    move |_| state::toggle(menu, &monitor)
+}
+
+/// Left edge of the Go menu window: under the Go button, which sits after the
+/// logo and the app name (all widths are known: monospace font). Like eww, 2 px
+/// left of the button so the menu box lines up as the power menu does under the
+/// logo (window x 8 + 4 margin = 12, logo at 10).
+pub fn go_menu_x(app: &str) -> i32 {
+    let logo = ui::text_width(b::LOGO, theme::ICON_SIZE) + 2.0 * b::LOGO_PAD_X;
+    let go_left = b::PAD_X + logo + b::GAP + ui::text_width(app, theme::TEXT_SIZE) + b::GAP;
+    (go_left - 2.0).round() as i32
 }
 
 /// Status icons, the control-center button and the clock.
@@ -83,7 +100,7 @@ fn right(monitor: &str) -> Row {
         b::STATUS_ICON,
         b::ITEM_PAD_X,
         b::ITEM_HEIGHT,
-        |_| {}, // M5: toggles the control center
+        toggle(Menu::Cc, monitor),
     );
     // `.status { margin: 0 6px }`: the 6px between the status row and the button
     let margin = Rectangle::new().width(b::STATUS_MARGIN).height(1.0);
@@ -124,4 +141,18 @@ fn clock() -> Rectangle {
         })
         .align_child(Start, Center)
         .child(ui::label(&clock, theme::TEXT_SIZE))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::go_menu_x;
+
+    #[test]
+    fn go_menu_under_go_button() {
+        // 10 + (13.2 + 24) + 6 + 7 × 7.8 + 6 - 2 = 111.8
+        assert_eq!(go_menu_x("Desktop"), 112);
+        // eww's formula was 57 + 8 × len: close, with 7.8 px letters instead of 8
+        assert_eq!(go_menu_x("Ghostty"), 112);
+        assert_eq!(go_menu_x(""), 57);
+    }
 }

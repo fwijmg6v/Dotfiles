@@ -47,7 +47,7 @@ No tray, no extras.
   (`Audio`), control-center button icon.
 - [x] 4. Dock: workspace dots from `Workspaces` (own monitor only), animated active pill,
   hover, click focus.
-- [ ] 5. Menus: Menus service + IPC (`toggle-power`, `toggle-go`, `toggle-cc`), scrim window
+- [x] 5. Menus: Menus service + IPC (`toggle-power`, `toggle-go`, `toggle-cc`), scrim window
   (click-away), Escape, power and Go menus with eww's exact actions.
 - [ ] 6. Control center: panel and cards, connection rows + toggles, Slider widget, Sound,
   DDC Display (scripts/brightness, coalescing kept), Now Playing.
@@ -136,3 +136,23 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   slides the active pill to the new dot within ~0.2 s and the pill resizes smoothly when
   workspaces are created or destroyed; hovering a dot lightens it; clicking switches. A
   special workspace (Super+R scratchpad) doesn't appear as a dot.
+- 2026-12-03 M5 (menus): `state.rs` Menus service (open = (Menu, monitor), go_x set on open;
+  toggle closes others like eww's single focused popup) + IPC `toggle-power|toggle-go|
+  toggle-cc [MONITOR]` (default: monitor of the focused workspace) and `close-menus`.
+  `menus.rs`: power + Go dropdowns as data (`Entry::Item(label, cmd) | Separator`, heights
+  tested), Layer::Overlay, Keyboard::Exclusive + Escape closes. Checked in Amane's source that
+  `visible(false)` detaches the buffer (unmaps), so a hidden menu can't hold the keyboard.
+  Items close the menu, then `amane::spawn` the eww command; hover = ice with ink text.
+  Click-away: `scrim` = Full×Full transparent layer (Layer::Top, Zone::Ignore, ns
+  `amane-scrim`), visible on every monitor while any popup is open; its click closes it
+  (replaces eww :unfocus-close; Amane has no focus-lost event). `bar::go_menu_x(app)`
+  replaces eww's 57 + 8·len with real widths (tested). The bar's logo/Go/CC toggle.
+  Window registration order: scrim before popups. snap gained `-r "x,y WxH"` region crops.
+  Snap: power menu under the logo and Go menu under "Go" (via IPC), layout as eww.
+  M8 note: keep the scrim out of the blur rule (regex `amane-(bar|dock|power|go|cc)`).
+  PC check: clicking the logo or Go opens its menu under the button and again closes it;
+  clicking anywhere else (other monitor, desktop, a window, the bar) closes it; Escape
+  closes it; hovering an item turns it ice with dark text; each item works (Sleep, Restart,
+  Shut Down, Log Out; Projects/Downloads/Documents open yazi in Ghostty);
+  `amane ipc call toggle-power` toggles on the focused monitor. Opening a menu takes the
+  keyboard until it closes (by design, like eww menus).
