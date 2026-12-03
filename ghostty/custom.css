@@ -81,6 +81,16 @@ label.resize-overlay,
  * does the GTK theme (~/.config/gtk-4.0/gtk.css, :root, same user priority as
  * this file): `window:root` is more specific than `:root`, so this wins in
  * Ghostty while every other GTK4 app keeps the solid theme colour. */
+/* Since GTK 4.24, GTK tells the compositor which part of a window to blur
+ * (ext-background-effect-v1) and Hyprland blurs only that. Ghostty only asks for
+ * the terminal area, so the tab header above it stayed see-through without blur.
+ * A backdrop-filter on the window makes GTK announce the whole window, tabs
+ * included; the strength comes from Hyprland's decoration:blur settings.
+ * (hyprwm/Hyprland discussion #15231, omacom/omarchy issue #15924) */
+window {
+  backdrop-filter: blur(20px);
+}
+
 window:root {
   --headerbar-bg-color: rgba(9, 10, 15, 0.92);
   --headerbar-backdrop-color: rgba(9, 10, 15, 0.92);
