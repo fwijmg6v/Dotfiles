@@ -3,8 +3,8 @@
 use std::path::PathBuf;
 
 use amane::{
-    Button, Center, Color, Image, Keyboard, Layer, LayerWindow, Parent, Rectangle, Start, Text,
-    Weight, Widget,
+    Button, Center, Color, Horizontal, Image, Keyboard, Layer, LayerWindow, Margin, Parent,
+    Rectangle, Start, Text, Vertical, Weight, Widget,
 };
 
 use crate::{hover, theme};
@@ -124,11 +124,22 @@ pub const CLEAR: &str = "#00000000";
 /// `visible(false)` alone should unmap it, but on the user's NVIDIA PC hidden
 /// popups were shown anyway (2026-12-03); so a closed popup is also 1×1 px,
 /// transparent, click-through and without keyboard: even if a driver maps it,
-/// there is nothing to see, click or type into.
-pub fn closed_popup(namespace: &'static str) -> LayerWindow {
+/// there is nothing to see, click or type into. It keeps the open popup's corner
+/// and margins (`vertical`, `horizontal`, `margin`): with no anchor it sat in
+/// the screen centre, and Hyprland animated each opening as a slide across the
+/// screen to the popup's real place.
+pub fn closed_popup(
+    namespace: &'static str,
+    vertical: Vertical,
+    horizontal: Horizontal,
+    margin: Margin,
+) -> LayerWindow {
     LayerWindow::new()
         .width(1.0)
         .height(1.0)
+        .anchor_vertical(vertical)
+        .anchor_horizontal(horizontal)
+        .margin(margin)
         .layer(Layer::Overlay)
         .keyboard(Keyboard::None)
         .click_through()

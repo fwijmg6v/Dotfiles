@@ -62,8 +62,15 @@ fn dropdown(
     x: i32,
     open: bool,
 ) -> LayerWindow {
+    // 6 px below the bar, x from the left; the closed popup keeps the same spot
+    let margin = Margin {
+        top: m::Y,
+        right: 0,
+        bottom: 0,
+        left: x,
+    };
     if !open {
-        return ui::closed_popup(namespace);
+        return ui::closed_popup(namespace, Vertical::Top, Horizontal::Left, margin);
     }
 
     let items: Vec<Box<dyn Widget>> = entries
@@ -81,12 +88,7 @@ fn dropdown(
         .height(height(entries))
         .anchor_vertical(Vertical::Top)
         .anchor_horizontal(Horizontal::Left)
-        .margin(Margin {
-            top: m::Y,
-            right: 0,
-            bottom: 0,
-            left: x,
-        })
+        .margin(margin)
         .layer(Layer::Overlay)
         // keys only after a click into the popup (eww :focusable "ondemand"); never
         // a grab, so Hyprland's own binds always work even if a popup gets stuck

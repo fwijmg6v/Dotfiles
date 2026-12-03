@@ -24,8 +24,15 @@ type Card = (Rectangle, f32);
 
 pub fn view(monitor: &Monitor) -> LayerWindow {
     let mon = monitor.name.as_str();
+    // top right, 6 px below the bar; the closed popup keeps the same spot
+    let margin = Margin {
+        top: c::Y,
+        right: c::X,
+        bottom: 0,
+        left: 0,
+    };
     if !Menus::read().is_open(Menu::Cc, mon) {
-        return ui::closed_popup("amane-cc");
+        return ui::closed_popup("amane-cc", Vertical::Top, Horizontal::Right, margin);
     }
 
     let mut cards = vec![connections(mon)];
@@ -46,12 +53,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .height(height)
         .anchor_vertical(Vertical::Top)
         .anchor_horizontal(Horizontal::Right)
-        .margin(Margin {
-            top: c::Y,
-            right: c::X,
-            bottom: 0,
-            left: 0,
-        })
+        .margin(margin)
         .layer(Layer::Overlay)
         // keys only after a click into the panel, never a grab (see menus.rs)
         .keyboard(Keyboard::OnDemand)
