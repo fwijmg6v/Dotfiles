@@ -1,6 +1,6 @@
 /* Firefox ESR 153 in the ice_mono palette (palette.toml).
  *
- * Colours plus rounded menus to match eww and ghostty. Nothing is hidden or
+ * Colours plus rounded menus to match amane and ghostty. Nothing is hidden or
  * moved. Use it with the built-in Dark theme (about:addons > Themes), so the
  * pages and dialogs this file doesn't reach are dark too. Needs
  * toolkit.legacyUserProfileCustomizations.stylesheets = true (set in
@@ -83,7 +83,7 @@ panel {
 }
 
 /* Menu item hover uses system colours, not a variable: ice block, dark text,
- * like the ghostty and eww menus. */
+ * like the ghostty and amane menus. */
 menupopup :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
   background-color: var(--ice-ice) !important;
   color: var(--ice-ink) !important;

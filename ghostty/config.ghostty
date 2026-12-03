@@ -81,7 +81,7 @@ clipboard-paste-protection = false
 
 
 # ==========================================
-# 6. POPUPS & GTK CHROME (ice palette, like eww)
+# 6. POPUPS & GTK CHROME (ice palette, like amane)
 # ==========================================
 
 # menus, dialogs and toasts take background/foreground from above

@@ -52,10 +52,10 @@ No tray, no extras.
 - [x] 6. Control center: panel and cards, connection rows + toggles, Slider widget, Sound,
   DDC Display (scripts/brightness, coalescing kept), Now Playing.
 - [x] 7. Polish to eww.scss: spacing, radii, hover/colour animations, icon sizes.
-- [ ] 8. (REVERTED 2026-12-03, see Blockers) Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
+- [x] 8. (reverted 2026-12-03 after the soft-lock, redone at the cutover) Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
   files kept.
 - [x] 9. Self-review against rust-skills + Amane docs; fix; log.
-- [ ] 10. Cutover, ONLY after the user OKs it on their PC: delete `eww/` on `testing`, push.
+- [x] 10. Cutover, ONLY after the user OKs it on their PC: delete `eww/` on `testing`, push.
   The user merges into `main`.
 
 ## Blockers
@@ -246,3 +246,9 @@ No tray, no extras.
   DDC/audio/media/VPN data can't be exercised headless. Service `new()`s for clock / focus
   / mullvad / tailscale / nmcli run one short command on the draw thread at first use
   (startup only; ddc deliberately doesn't).
+- 2026-12-03 M10 (cutover; the user tested on the PC and asked for it): after the soft-lock
+  fixes ("fix softlock", "inert popups", "anchor closed popups", Hyprland `no_anim` rule for
+  the popups) it worked on the user's RTX 3060 Ti. Autostart = `~/.cargo/bin/amane run`
+  (escape: `pkill -x amane-shell`); `eww/` deleted, the eww blur rule removed, and comments
+  elsewhere that named eww point to amane now. `testing` fast-forwarded into `main` at the
+  user's request. Still open: why hidden popups mapped on NVIDIA (WGPU_BACKEND test not run).

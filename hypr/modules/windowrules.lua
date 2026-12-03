@@ -29,18 +29,9 @@ hl.window_rule({
 	no_focus = true,
 })
 
--- Frosted glass behind the eww windows (eww/eww.yuck sets the eww-bar, eww-dock,
--- eww-cc, eww-power and eww-go namespaces). ignore_alpha skips the fully transparent
--- margins and shadows around the dock pill and the popups.
-hl.layer_rule({
-	name = "eww-blur",
-	match = { namespace = "eww-.*" }, -- rule regexes must match the whole name
-	blur = true,
-	ignore_alpha = 0.3,
-})
-
--- The same frosted glass behind the Amane shell (amane/src sets the amane-bar,
--- amane-dock, amane-power, amane-go and amane-cc namespaces).
+-- Frosted glass behind the Amane shell (amane/src sets the amane-bar, amane-dock,
+-- amane-power, amane-go and amane-cc namespaces). ignore_alpha skips the fully
+-- transparent margins around the dock pill and the popups.
 hl.layer_rule({
 	name = "amane-blur",
 	match = { namespace = "amane-(bar|dock|power|go|cc)" },

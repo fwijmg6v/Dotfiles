@@ -12,7 +12,7 @@ hl.config({ xwayland = { force_zero_scaling = true } })
 hl.env("GDK_SCALE", "1.6")
 hl.env("STEAM_FORCE_DESKTOPUI_SCALING", "1.6") -- doesn't work
 
--- Workspaces pinned to monitors and always present (the eww dock shows a dot
+-- Workspaces pinned to monitors and always present (the amane dock shows a dot
 -- for each). The first of each range is that monitor's default workspace.
 local workspacesPerMonitor = {
 	{ monitor = "DP-2", from = 1, to = 4 },

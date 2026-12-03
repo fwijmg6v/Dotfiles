@@ -1,5 +1,5 @@
 # ~/.config/yazi/theme.toml
-# Ice palette from ghostty/config.ghostty (also eww, fuzzel). Keys follow the yazi
+# Ice palette from ghostty/config.ghostty (also amane, fuzzel). Keys follow the yazi
 # v26.9.1 preset; anything not set here keeps the stock dark theme.
 #   ink #090A0F   surface #161B22   raised #212830   line #2A313B
 #   fg  #E6F0FA   dim #8DA0B0       slate #7D8B99    accent #BCE3FF

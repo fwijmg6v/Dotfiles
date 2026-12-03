@@ -1,5 +1,5 @@
-//! Colours and sizes, taken from `palette.toml` and `eww/eww.scss` so the Amane
-//! shell looks like the eww one it replaces. Alpha is the last hex pair
+//! Colours and sizes, taken from `palette.toml` and the eww config this shell
+//! replaced (`eww/eww.scss`, removed; see git history before "remove eww"). Alpha is the last hex pair
 //! (`#rrggbbaa`): eww's `rgba(9, 10, 15, 0.45)` is `#090A0F73` (0.45 × 255 ≈ 0x73).
 
 /// UI font (monospace, so text widths are predictable for the Go menu position).

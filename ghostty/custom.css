@@ -1,4 +1,4 @@
-/* Ghostty's GTK chrome in the ice palette (same colours as eww/eww.scss):
+/* Ghostty's GTK chrome in the ice palette (same colours as amane/src/theme.rs):
  * right-click menu, dialogs, toasts, command palette and the small overlays.
  * Loaded by gtk-custom-css in config.ghostty. Tweak live with
  *   GTK_DEBUG=interactive ghostty
@@ -21,7 +21,7 @@
   --border-color: rgba(230, 240, 250, 0.10);
 }
 
-/* right-click menu: like the eww power/go menus */
+/* right-click menu: like the amane power/go menus */
 popover > contents {
   padding: 5px;
   border-radius: 10px;

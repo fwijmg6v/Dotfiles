@@ -1,7 +1,7 @@
 # ice_mono: the colour palette behind these dotfiles.
 #
 # Reference only. Ghostty, starship, nvim (colors/icemono.lua and the
-# statusline), eww, fuzzel and yazi each write the hex values out themselves,
+# statusline), amane (src/theme.rs), fuzzel and yazi each write the hex values out themselves,
 # so after changing a colour here, change it there too. Not stowed (.stowrc).
 
 # Greys/blues, darkest to lightest
