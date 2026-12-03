@@ -100,6 +100,36 @@ fn nmcli_fields(line: &str) -> Vec<String> {
     fields
 }
 
+/// A monitor that answers DDC/CI, from `scripts/brightness get`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Display {
+    /// Connector ("DP-1").
+    pub name: String,
+    /// I²C bus ddcutil talks to it on.
+    pub bus: u32,
+    pub model: String,
+    /// Brightness (VCP 10) and its maximum.
+    pub value: u32,
+    pub max: u32,
+}
+
+/// `NAME BUS MODEL VALUE MAX` per line; malformed lines are skipped.
+pub fn displays(output: &str) -> Vec<Display> {
+    output
+        .lines()
+        .filter_map(|line| {
+            let mut field = line.split_whitespace();
+            Some(Display {
+                name: field.next()?.to_owned(),
+                bus: field.next()?.parse().ok()?,
+                model: field.next()?.to_owned(),
+                value: field.next()?.parse().ok()?,
+                max: field.next()?.parse().ok().filter(|&max| max > 0)?,
+            })
+        })
+        .collect()
+}
+
 /// Speaker glyph like eww: muted or 0 → off, below 50 → low, else high.
 pub fn volume_glyph(volume: u8, muted: bool) -> &'static str {
     if muted || volume == 0 {
@@ -150,6 +180,19 @@ mod tests {
     #[test]
     fn nmcli_escapes() {
         assert_eq!(nmcli_fields(r"eth0:ethernet:connected:Home\: LAN \\ 2"), vec!["eth0", "ethernet", "connected", r"Home: LAN \ 2"]);
+    }
+
+    #[test]
+    fn ddc_displays() {
+        let out = "HDMI-A-1 5 MB16QHG 70 100\nDP-1 6 PG27QRT1B 40 100\nbroken line\nDP-2 8 PA278CV 30 0\n";
+        let displays = displays(out);
+        assert_eq!(displays.len(), 2, "{displays:?}");
+        assert_eq!(
+            displays[0],
+            Display { name: "HDMI-A-1".into(), bus: 5, model: "MB16QHG".into(), value: 70, max: 100 }
+        );
+        assert_eq!(displays[1].bus, 6);
+        assert!(super::displays("").is_empty());
     }
 
     #[test]

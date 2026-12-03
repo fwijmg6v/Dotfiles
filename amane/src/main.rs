@@ -6,6 +6,7 @@
 //! and `amane ipc call close-menus`.
 
 mod bar;
+mod cc;
 mod dock;
 mod hover;
 mod menus;
@@ -30,5 +31,6 @@ fn main() {
         .window_per_monitor(menus::scrim)
         .window_per_monitor(menus::power)
         .window_per_monitor(menus::go)
+        .window_per_monitor(cc::view)
         .run();
 }

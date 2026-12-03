@@ -78,6 +78,64 @@ pub mod menu {
     pub const SEP_MARGIN_X: f32 = 10.0;
 }
 
+/// Sliders (eww `.level`): thick rounded track, sky fill, no knob.
+pub mod slider {
+    pub const TRACK: f32 = 10.0;
+    /// hit area around the track, so it's easy to grab
+    pub const HEIGHT: f32 = 22.0;
+    /// rgba(230,240,250,.15)
+    pub const TRACK_BG: &str = "#E6F0FA26";
+}
+
+/// Control center (eww `cc` window, `.panel`, `.card`, `.row`, `.bubble`).
+pub mod cc {
+    /// `:geometry (geometry :x "8px" :y "6px" :width "320px" :anchor "top right")`
+    pub const WIDTH: f32 = 320.0;
+    pub const X: i32 = 8;
+    pub const Y: i32 = 6;
+    /// `.panel { margin: 4px; padding: 12px; border-radius: 16px; border: 1px }`
+    pub const MARGIN: f32 = 4.0;
+    pub const PAD: f32 = 12.0;
+    pub const RADIUS: f32 = 16.0;
+    pub const BORDER: f32 = 1.0;
+    /// `:spacing 10` between cards
+    pub const CARD_GAP: f32 = 10.0;
+    /// `.card { padding: 10px; border-radius: 12px }`
+    pub const CARD_PAD: f32 = 10.0;
+    pub const CARD_RADIUS: f32 = 12.0;
+    /// `.row { padding: 4px 6px; border-radius: 10px }`, rows `:spacing 4`
+    pub const ROW_PAD_Y: f32 = 4.0;
+    pub const ROW_PAD_X: f32 = 6.0;
+    pub const ROW_RADIUS: f32 = 10.0;
+    pub const ROW_GAP: f32 = 4.0;
+    /// `.bubble { min-width: 30px; min-height: 30px; border-radius: 15px }`, rgba(.14)
+    pub const BUBBLE: f32 = 30.0;
+    pub const BUBBLE_BG: &str = "#E6F0FA24";
+    /// `.row-sub, .song { font-size: 12px }`
+    pub const SMALL: f32 = 12.0;
+    /// spacing inside a row / slider line / media row
+    pub const INNER_GAP: f32 = 10.0;
+    /// `:spacing 6` in the Display card, `:spacing 8` in Sound / Now Playing
+    pub const DISPLAY_GAP: f32 = 6.0;
+    pub const SECTION_GAP: f32 = 8.0;
+    pub const MEDIA_GAP: f32 = 28.0;
+    /// `.media { padding: 4px 8px; border-radius: 8px }`
+    pub const MEDIA_PAD_Y: f32 = 4.0;
+    pub const MEDIA_PAD_X: f32 = 8.0;
+    pub const MEDIA_RADIUS: f32 = 8.0;
+    /// brightness glyph (nf-md-brightness_6), media glyphs
+    pub const BRIGHTNESS: &str = "\u{f00e0}";
+    pub const PREV: &str = "\u{f048}";
+    pub const PLAY: &str = "\u{f04b}";
+    pub const PAUSE: &str = "\u{f04c}";
+    pub const NEXT: &str = "\u{f051}";
+
+    /// Width inside the panel (window − margin, border, padding).
+    pub const INNER: f32 = WIDTH - 2.0 * (MARGIN + BORDER + PAD);
+    /// Width inside a card.
+    pub const CARD_INNER: f32 = INNER - 2.0 * CARD_PAD;
+}
+
 /// Dock: a pill on the bottom edge (eww `.dock-pill`).
 pub mod dock {
     pub const MARGIN_BOTTOM: i32 = 8;

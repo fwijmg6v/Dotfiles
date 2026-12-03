@@ -49,7 +49,7 @@ No tray, no extras.
   hover, click focus.
 - [x] 5. Menus: Menus service + IPC (`toggle-power`, `toggle-go`, `toggle-cc`), scrim window
   (click-away), Escape, power and Go menus with eww's exact actions.
-- [ ] 6. Control center: panel and cards, connection rows + toggles, Slider widget, Sound,
+- [x] 6. Control center: panel and cards, connection rows + toggles, Slider widget, Sound,
   DDC Display (scripts/brightness, coalescing kept), Now Playing.
 - [ ] 7. Polish to eww.scss: spacing, radii, hover/colour animations, icon sizes.
 - [ ] 8. Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
@@ -156,3 +156,25 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
   Shut Down, Log Out; Projects/Downloads/Documents open yazi in Ghostty);
   `amane ipc call toggle-power` toggles on the focused monitor. Opening a menu takes the
   keyboard until it closes (by design, like eww menus).
+- 2026-12-03 M6 (control center; loop restarted 18:45 after a session restart had dropped
+  the 08:08 wake-up): `cc.rs` = panel (320 wide, top-right, margin 6/8, Overlay, Exclusive +
+  Escape, ns `amane-cc`) of cards that each return their height (from `ui::line_height`,
+  i.e. `Text::height_in` with the UI font), so the window is exactly as tall as its cards.
+  Connections card: eww conn-rows (bubble ice + `*-ink.svg` when on; nmcli / mullvad /
+  tailscale toggles via `amane::spawn`). Display card: `services/ddc.rs` (`new()` = the
+  hardcoded 3 monitors at 50% like eww's :initial, because new() runs on the draw thread and
+  ddcutil takes seconds; `listen()` queries right away, then every 60s; `ddc::set` updates at
+  once and spawns `scripts/brightness set`). `amane/scripts/brightness` = eww's script with
+  `get` printing `NAME BUS MODEL VALUE MAX` lines (parser tested), lock dir `amane-ddc`.
+  Sound card: mute button (`Audio::toggle_mute`) + slider (`Audio::set_volume`). Now Playing
+  (`Media`): "artist - title" elided, prev / play-pause / next; hidden without a title.
+  `ui::slider`: 10px track, sky fill, no knob; `on_drag` fires on press and keeps reporting
+  after leaving, so click and drag set value = x / width (clamped, tested). This replaces the
+  eww 0–98 slider hack (no GTK scale, no clamp bug). Snap (fake ddcutil on PATH, 70/100):
+  connection rows, 3 brightness sliders at 70%, Sound card; panel height fits the cards.
+  PC check: the CC button / `amane ipc call toggle-cc` opens it top-right; Ethernet, Mullvad
+  and Tailscale rows show the right state, turn ice when on, and a click toggles them (state
+  follows within 3-5 s); brightness sliders move smoothly and the monitors follow (DDC is
+  slow, the script coalesces drags); the sound slider and mute button work and stay in sync
+  with keys/wpctl; Now Playing appears while something plays and its buttons work; click
+  outside / Escape closes it.

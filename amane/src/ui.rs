@@ -2,21 +2,71 @@
 
 use std::path::PathBuf;
 
-use amane::{Button, Center, Color, Image, Rectangle, Text, Weight, Widget};
+use amane::{Button, Center, Color, Image, Rectangle, Start, Text, Weight, Widget};
 
 use crate::{hover, theme};
 
-/// `amane/icons/`, found from this source file's path. The generated Cargo
-/// project compiles `src/` in place with absolute paths, so `file!()` is
-/// absolute: `~/.config/amane/src/ui.rs` on the PC → `~/.config/amane/icons`.
-/// (Amane needs absolute image paths and doesn't expand `~`.)
-pub fn icons_dir() -> PathBuf {
+/// The shell's folder (`amane/`), found from this source file's path. The
+/// generated Cargo project compiles `src/` in place with absolute paths, so
+/// `file!()` is absolute: `~/.config/amane/src/ui.rs` on the PC →
+/// `~/.config/amane`. (Amane needs absolute paths and doesn't expand `~`.)
+fn amane_dir() -> PathBuf {
     let src_file = PathBuf::from(file!());
     src_file
         .parent()
         .and_then(|src| src.parent())
-        .map(|amane| amane.join("icons"))
+        .map(PathBuf::from)
         .unwrap_or_default()
+}
+
+/// `amane/icons/`: the recoloured SVGs.
+pub fn icons_dir() -> PathBuf {
+    amane_dir().join("icons")
+}
+
+/// `amane/scripts/`: helper scripts (brightness).
+pub fn scripts_dir() -> PathBuf {
+    amane_dir().join("scripts")
+}
+
+/// Height of one line of text at `size` px in the UI font (bold or not).
+/// Rectangles need explicit heights, so card heights are built from this.
+pub fn line_height(size: f32, bold: bool) -> f32 {
+    let text = Text::new("Ag").size(size).font(theme::FONT);
+    let text = if bold { text.weight(Weight::Bold) } else { text };
+    text.height_in(10_000.0)
+}
+
+/// A slider like eww's `.level` scale: a 10 px rounded track with a sky fill and
+/// no knob. Clicking or dragging anywhere on it sets the value: `on_change` gets
+/// the fraction 0..=1 under the pointer (a press already counts as a drag in
+/// Amane, and the drag keeps reporting after the pointer leaves the slider).
+pub fn slider(width: f32, value: f32, on_change: impl Fn(f32) + 'static) -> Rectangle {
+    let value = value.clamp(0.0, 1.0);
+    let track = Rectangle::new()
+        .width(width)
+        .height(theme::slider::TRACK)
+        .fill(theme::slider::TRACK_BG)
+        .radius(theme::slider::TRACK / 2.0)
+        .align_child(Start, Center)
+        .child(
+            Rectangle::new()
+                .width(width * value)
+                .height(theme::slider::TRACK)
+                .fill(theme::FG)
+                .radius(theme::slider::TRACK / 2.0),
+        );
+    Rectangle::new()
+        .width(width)
+        .height(theme::slider::HEIGHT)
+        .align_child(Start, Center)
+        .on_drag(move |point| on_change(fraction(point.x, width)))
+        .child(track)
+}
+
+/// Where `x` falls along a slider `width` wide, clamped to 0..=1.
+fn fraction(x: f32, width: f32) -> f32 {
+    if width <= 0.0 { 0.0 } else { (x / width).clamp(0.0, 1.0) }
 }
 
 /// A coloured SVG from `amane/icons/` (`name` = "mullvad", "control-ink", ...),
@@ -71,13 +121,22 @@ pub fn pill_button(
 
 #[cfg(test)]
 mod tests {
-    use super::{icons_dir, text_width};
+    use super::{fraction, icons_dir, scripts_dir, text_width};
 
     #[test]
-    fn icons_next_to_src() {
+    fn icons_and_scripts_next_to_src() {
         let dir = icons_dir();
         assert!(dir.is_absolute(), "{dir:?}");
         assert!(dir.join("mullvad.svg").is_file(), "{dir:?}");
+        assert!(scripts_dir().join("brightness").is_file());
+    }
+
+    #[test]
+    fn slider_fraction_clamps() {
+        assert!(close(fraction(121.4, 242.8), 0.5));
+        assert!(close(fraction(-20.0, 242.8), 0.0));
+        assert!(close(fraction(400.0, 242.8), 1.0));
+        assert!(close(fraction(5.0, 0.0), 0.0));
     }
 
     fn close(a: f32, b: f32) -> bool {
