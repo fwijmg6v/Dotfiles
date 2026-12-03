@@ -25,7 +25,10 @@ pub struct Menus {
 
 impl Service for Menus {
     fn new() -> Self {
-        Self { open: None, go_x: 0 }
+        Self {
+            open: None,
+            go_x: 0,
+        }
     }
 
     // changes only through clicks and IPC

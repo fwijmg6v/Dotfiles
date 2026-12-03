@@ -42,8 +42,7 @@ impl DockAnim {
     pub fn width(&self, id: i64, active: bool) -> f32 {
         self.widths
             .get(&id)
-            .map(Animation::value)
-            .unwrap_or_else(|| target(active))
+            .map_or_else(|| target(active), Animation::value)
     }
 
     /// Points each dot at its target width; true when any target changed.
@@ -64,8 +63,10 @@ impl DockAnim {
         }
         // forget workspaces that are gone
         let before = self.targets.len();
-        self.targets.retain(|id, _| dots.iter().any(|&(dot, _)| dot == *id));
-        self.widths.retain(|id, _| dots.iter().any(|&(dot, _)| dot == *id));
+        self.targets
+            .retain(|id, _| dots.iter().any(|&(dot, _)| dot == *id));
+        self.widths
+            .retain(|id, _| dots.iter().any(|&(dot, _)| dot == *id));
         changed || self.targets.len() != before
     }
 }

@@ -6,11 +6,11 @@ use amane::{
     Service, Start, Vertical, Widget, Zone, children,
 };
 
-use crate::parse;
-use crate::state::{self, Menu};
+use crate::parse::{self, Tailnet, Vpn};
 use crate::services::clock::Clock;
 use crate::services::focus::Focus;
 use crate::services::net::{Mullvad, Tailscale, Wired};
+use crate::state::{self, Menu};
 use crate::theme::{self, bar as b};
 use crate::ui;
 
@@ -111,15 +111,19 @@ fn right(monitor: &str) -> Row {
 /// while disconnected, then the volume glyph.
 fn status() -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
-    if Mullvad::read().state == "connected" {
+    if Mullvad::read().state == Vpn::Connected {
         items.push(Box::new(ui::icon("mullvad", b::STATUS_ICON)));
     }
-    if Tailscale::read().state == "Running" {
+    if Tailscale::read().state == Tailnet::Running {
         items.push(Box::new(ui::icon("tailscale", b::STATUS_ICON)));
     }
     let eth_on = Wired::read().eth.on;
     let eth = ui::icon("ethernet", b::STATUS_ICON);
-    items.push(Box::new(if eth_on { eth } else { eth.opacity(b::OFF_OPACITY) }));
+    items.push(Box::new(if eth_on {
+        eth
+    } else {
+        eth.opacity(b::OFF_OPACITY)
+    }));
     let audio = Audio::read();
     let glyph = parse::volume_glyph(audio.volume(), audio.muted());
     items.push(Box::new(ui::label(glyph, theme::ICON_SIZE)));

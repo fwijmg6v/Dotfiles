@@ -10,8 +10,8 @@ use amane::{
 };
 
 use crate::services::dock_anim::DockAnim;
-use crate::{hover, ui};
 use crate::theme::{self, dock as d};
+use crate::{hover, ui};
 
 /// One dot: workspace id, whether it's shown on this monitor, current width.
 struct Dot {
@@ -98,8 +98,7 @@ fn button(monitor: &str, dot: &Dot) -> Rectangle {
 /// Outer size of the pill for dots of these widths: border + padding + dots
 /// with 6 px gaps.
 pub fn pill_size(widths: &[f32]) -> (f32, f32) {
-    let content: f32 =
-        widths.iter().sum::<f32>() + d::GAP * widths.len().saturating_sub(1) as f32;
+    let content: f32 = widths.iter().sum::<f32>() + d::GAP * widths.len().saturating_sub(1) as f32;
     let width = 2.0 * (d::BORDER + d::PAD_X) + content;
     let height = 2.0 * (d::BORDER + d::PAD_Y) + d::DOT;
     (width, height)

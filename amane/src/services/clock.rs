@@ -12,9 +12,7 @@ pub struct Clock {
 
 impl Service for Clock {
     fn new() -> Self {
-        Self {
-            text: now(),
-        }
+        Self { text: now() }
     }
 
     fn interval() -> Duration {

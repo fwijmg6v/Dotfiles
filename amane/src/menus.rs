@@ -6,8 +6,8 @@
 //! it closes the popup. Escape closes it too (the open popup takes the keyboard).
 
 use amane::{
-    Center, Column, Full, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor,
-    Padding, Parent, Rectangle, Service, Start, Vertical, Widget, Zone, children,
+    Center, Column, Full, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding,
+    Parent, Rectangle, Service, Start, Vertical, Widget, Zone, children,
 };
 
 use crate::state::{self, Menu, Menus};
@@ -54,7 +54,7 @@ pub fn go(monitor: &Monitor) -> LayerWindow {
 
 /// Transparent full-screen layer under the popups, on every monitor while any
 /// popup is open: a click anywhere outside the popup lands here and closes it.
-/// Its alpha is 0, below the blur rule's ignore_alpha, so it isn't frosted.
+/// Its alpha is 0, below the blur rule's `ignore_alpha`, so it isn't frosted.
 pub fn scrim(_monitor: &Monitor) -> LayerWindow {
     let up = Menus::read().any_open();
     LayerWindow::new()

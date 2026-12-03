@@ -2,10 +2,6 @@
 //! shell looks like the eww one it replaces. Alpha is the last hex pair
 //! (`#rrggbbaa`): eww's `rgba(9, 10, 15, 0.45)` is `#090A0F73` (0.45 × 255 ≈ 0x73).
 
-// The full palette is defined up front; later milestones (bar items, menus,
-// control center) use the rest. M9 removes this allow.
-#![allow(dead_code)]
-
 /// UI font (monospace, so text widths are predictable for the Go menu position).
 pub const FONT: &str = "JetBrainsMono Nerd Font Mono";
 /// Body text size in pixels.

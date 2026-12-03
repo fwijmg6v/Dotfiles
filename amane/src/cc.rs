@@ -11,6 +11,7 @@ use amane::{
     Monitor, Padding, Parent, Rectangle, Row, Service, Start, Vertical, Widget, children,
 };
 
+use crate::parse::{Tailnet, Vpn};
 use crate::services::ddc::{self, Ddc};
 use crate::services::net::{Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
@@ -96,8 +97,8 @@ fn dim(text: &str) -> amane::Text {
 
 fn connections(mon: &str) -> Card {
     let eth = Wired::read().eth.clone();
-    let vpn = Mullvad::read().state.clone();
-    let ts = Tailscale::read().state.clone();
+    let vpn = Mullvad::read().state;
+    let ts = Tailscale::read().state;
 
     let eth_sub = if eth.on {
         eth.conn.clone()
@@ -106,28 +107,43 @@ fn connections(mon: &str) -> Card {
     } else {
         String::from("Not connected")
     };
-    let eth_cmd = format!(
-        "nmcli device {} '{}'",
-        if eth.on { "disconnect" } else { "connect" },
-        eth.dev
-    );
-    let vpn_sub = match vpn.as_str() {
-        "connected" => "Connected",
-        "connecting" => "Connecting…",
-        _ => "Off",
+    // no adapter: nothing to toggle (eww ran `nmcli device connect ''`)
+    let eth_cmd = if eth.dev.is_empty() {
+        String::from("true")
+    } else {
+        format!(
+            "nmcli device {} '{}'",
+            if eth.on { "disconnect" } else { "connect" },
+            eth.dev
+        )
     };
-    let vpn_cmd = if vpn == "connected" { "mullvad disconnect" } else { "mullvad connect" };
-    let ts_sub = match ts.as_str() {
-        "Running" => "Connected",
-        "NeedsLogin" => "Needs login",
-        _ => "Off",
+    let vpn_on = vpn == Vpn::Connected;
+    let vpn_sub = match vpn {
+        Vpn::Connected => "Connected",
+        Vpn::Connecting => "Connecting…",
+        Vpn::Off => "Off",
     };
-    let ts_cmd = if ts == "Running" { "tailscale down" } else { "tailscale up" };
+    let vpn_cmd = if vpn_on {
+        "mullvad disconnect"
+    } else {
+        "mullvad connect"
+    };
+    let ts_on = ts == Tailnet::Running;
+    let ts_sub = match ts {
+        Tailnet::Running => "Connected",
+        Tailnet::NeedsLogin => "Needs login",
+        Tailnet::Off => "Off",
+    };
+    let ts_cmd = if ts_on {
+        "tailscale down"
+    } else {
+        "tailscale up"
+    };
 
     let rows = [
         conn_row(mon, "ethernet", "Ethernet", &eth_sub, eth.on, eth_cmd),
-        conn_row(mon, "mullvad", "Mullvad", vpn_sub, vpn == "connected", vpn_cmd.into()),
-        conn_row(mon, "tailscale", "Tailscale", ts_sub, ts == "Running", ts_cmd.into()),
+        conn_row(mon, "mullvad", "Mullvad", vpn_sub, vpn_on, vpn_cmd.into()),
+        conn_row(mon, "tailscale", "Tailscale", ts_sub, ts_on, ts_cmd.into()),
     ];
     let height = rows.iter().map(|(_, h)| h).sum::<f32>() + c::ROW_GAP * 2.0;
     let column: Vec<Box<dyn Widget>> = rows
@@ -141,9 +157,13 @@ fn connections(mon: &str) -> Card {
 /// status; a click runs `command` (toggle). eww `conn-row`.
 fn conn_row(mon: &str, icon: &str, title: &str, sub: &str, on: bool, command: String) -> Card {
     let key = format!("cc-{icon}");
-    let height =
-        2.0 * c::ROW_PAD_Y + c::BUBBLE.max(ui::line_height(theme::TEXT_SIZE, true) + ui::line_height(c::SMALL, false));
-    let icon_name = if on { format!("{icon}-ink") } else { icon.to_owned() };
+    let height = 2.0 * c::ROW_PAD_Y
+        + c::BUBBLE.max(ui::line_height(theme::TEXT_SIZE, true) + ui::line_height(c::SMALL, false));
+    let icon_name = if on {
+        format!("{icon}-ink")
+    } else {
+        icon.to_owned()
+    };
     let bubble = Rectangle::new()
         .width(c::BUBBLE)
         .height(c::BUBBLE)
@@ -167,7 +187,11 @@ fn conn_row(mon: &str, icon: &str, title: &str, sub: &str, on: bool, command: St
         .align_child(Start, Center)
         .on_hover(hover::track(mon, key))
         .on_click(move |_| amane::spawn(&command))
-        .child(Row::new(children![bubble, text]).gap(c::INNER_GAP).align(Center));
+        .child(
+            Row::new(children![bubble, text])
+                .gap(c::INNER_GAP)
+                .align(Center),
+        );
     (row, height)
 }
 
@@ -193,10 +217,15 @@ fn display() -> Option<Card> {
             format!("{} ({})", d.model, d.name)
         };
         let bus = d.bus;
-        let slider = ui::slider(slider_w, d.value as f32 / d.max as f32, move |f| ddc::set(bus, f));
-        let line = Row::new(children![ui::label(c::BRIGHTNESS, theme::ICON_SIZE), slider])
-            .gap(c::INNER_GAP)
-            .align(Center);
+        let slider = ui::slider(slider_w, d.value as f32 / d.max as f32, move |f| {
+            ddc::set(bus, f)
+        });
+        let line = Row::new(children![
+            ui::label(c::BRIGHTNESS, theme::ICON_SIZE),
+            slider
+        ])
+        .gap(c::INNER_GAP)
+        .align(Center);
         items.push(Box::new(Column::new(children![dim(&label), line]).gap(2.0)));
     }
     let height = title_h + displays.len() as f32 * (c::DISPLAY_GAP + display_h);
@@ -227,7 +256,9 @@ fn sound(mon: &str) -> Card {
         f32::from(volume) / 100.0,
         |f| Audio::set_volume((f * 100.0).round() as u8),
     );
-    let line = Row::new(children![mute, slider]).gap(c::INNER_GAP).align(Center);
+    let line = Row::new(children![mute, slider])
+        .gap(c::INNER_GAP)
+        .align(Center);
     let height = ui::line_height(theme::TEXT_SIZE, true) + c::SECTION_GAP + line_h;
     card(
         Column::new(children![ui::bold("Sound", theme::TEXT_SIZE), line]).gap(c::SECTION_GAP),
@@ -240,12 +271,20 @@ fn sound(mon: &str) -> Card {
 /// Song and prev / play-pause / next, only while a player has something.
 fn now_playing(mon: &str) -> Option<Card> {
     let media = Media::read();
-    let (title, artist, playing) = (media.title().to_owned(), media.artist().to_owned(), media.playing());
+    let (title, artist, playing) = (
+        media.title().to_owned(),
+        media.artist().to_owned(),
+        media.playing(),
+    );
     drop(media);
     if title.is_empty() {
         return None;
     }
-    let song = if artist.is_empty() { title } else { format!("{artist} - {title}") };
+    let song = if artist.is_empty() {
+        title
+    } else {
+        format!("{artist} - {title}")
+    };
 
     let small_h = ui::line_height(c::SMALL, false);
     let button_h = ui::line_height(theme::ICON_SIZE, false) + 2.0 * c::MEDIA_PAD_Y;
@@ -272,10 +311,15 @@ fn now_playing(mon: &str) -> Option<Card> {
         .align_child(Center, Center)
         .child(buttons);
 
-    let height = ui::line_height(theme::TEXT_SIZE, true) + small_h + button_h + 2.0 * c::SECTION_GAP;
+    let height =
+        ui::line_height(theme::TEXT_SIZE, true) + small_h + button_h + 2.0 * c::SECTION_GAP;
     Some(card(
-        Column::new(children![ui::bold("Now Playing", theme::TEXT_SIZE), song_line, controls])
-            .gap(c::SECTION_GAP),
+        Column::new(children![
+            ui::bold("Now Playing", theme::TEXT_SIZE),
+            song_line,
+            controls
+        ])
+        .gap(c::SECTION_GAP),
         height,
     ))
 }

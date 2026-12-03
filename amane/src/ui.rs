@@ -15,8 +15,7 @@ fn amane_dir() -> PathBuf {
     src_file
         .parent()
         .and_then(|src| src.parent())
-        .map(PathBuf::from)
-        .unwrap_or_default()
+        .map_or_default(PathBuf::from)
 }
 
 /// `amane/icons/`: the recoloured SVGs.
@@ -33,7 +32,11 @@ pub fn scripts_dir() -> PathBuf {
 /// Rectangles need explicit heights, so card heights are built from this.
 pub fn line_height(size: f32, bold: bool) -> f32 {
     let text = Text::new("Ag").size(size).font(theme::FONT);
-    let text = if bold { text.weight(Weight::Bold) } else { text };
+    let text = if bold {
+        text.weight(Weight::Bold)
+    } else {
+        text
+    };
     text.height_in(10_000.0)
 }
 
@@ -66,7 +69,11 @@ pub fn slider(width: f32, value: f32, on_change: impl Fn(f32) + 'static) -> Rect
 
 /// Where `x` falls along a slider `width` wide, clamped to 0..=1.
 fn fraction(x: f32, width: f32) -> f32 {
-    if width <= 0.0 { 0.0 } else { (x / width).clamp(0.0, 1.0) }
+    if width <= 0.0 {
+        0.0
+    } else {
+        (x / width).clamp(0.0, 1.0)
+    }
 }
 
 /// A coloured SVG from `amane/icons/` (`name` = "mullvad", "control-ink", ...),
@@ -78,7 +85,7 @@ pub fn icon(name: &str, size: f32) -> Rectangle {
         .fill(Image::contain(icons_dir().join(format!("{name}.svg"))))
 }
 
-/// Width of `text` at `size` px in the UI font. JetBrains Mono is monospace with
+/// Width of `text` at `size` px in the UI font. `JetBrains` Mono is monospace with
 /// a 0.6 em advance (600 of 1000 units), and Amane has no public text measuring,
 /// so sizes that depend on text (pill buttons, the Go menu position) use this.
 pub fn text_width(text: &str, size: f32) -> f32 {

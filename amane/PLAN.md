@@ -54,7 +54,7 @@ No tray, no extras.
 - [x] 7. Polish to eww.scss: spacing, radii, hover/colour animations, icon sizes.
 - [x] 8. Hyprland switch (on `testing`): autostart `amane run`, blur rule `amane-.*`; eww
   files kept.
-- [ ] 9. Self-review against rust-skills + Amane docs; fix; log.
+- [x] 9. Self-review against rust-skills + Amane docs; fix; log.
 - [ ] 10. Cutover, ONLY after the user OKs it on their PC: delete `eww/` on `testing`, push.
   The user merges into `main`.
 
@@ -207,3 +207,19 @@ allowed `cargo *`, `nice -n 10 cargo *` and `amane *` and set CARGO_BUILD_JOBS=2
     Back to eww: `pkill amane-shell; ~/.config/eww/scripts/launch`, or `git switch main`.
   PC check: after `hyprctl reload` the bar, dock and popups are frosted (blur), the clicks-away
   layer is not; all earlier PC-check lists (M1-M7) now apply to the real session.
+- 2026-12-03 M9 (self-review, no subagents): removed theme.rs' `#![allow(dead_code)]`
+  (nothing was unused). rust-skills `anti-stringly-typed`: Mullvad / Tailscale states are
+  now enums `parse::Vpn {Connected, Connecting, Off}` / `parse::Tailnet {Running,
+  NeedsLogin, Off}` instead of strings compared in 3 files (tests updated). Bug fix: with
+  no ethernet adapter the Ethernet row no longer runs `nmcli device connect ''` (eww did).
+  `lint-pedantic-selective`: one pedantic pass gave 20 lints; applied map_unwrap_or (4) and
+  doc_markdown (2) via `clippy --fix`; left 14 cast lints (usize/u32 → f32 counts, f32 →
+  u8/u32/i32 after clamp/round on bounded values: no precision or sign loss possible).
+  rustfmt over all shell sources. Reviewed lock use: views only read services and drop
+  guards before calling into others (dots: DockAnim then Workspaces, same order as the
+  DockAnim thread); handlers only write. 18 tests + clippy -D warnings green; regression
+  snaps (CC, power menu) identical to M6/M5.
+  Known limits, all on the PC-check lists: blur, hover fades, workspace switching, real
+  DDC/audio/media/VPN data can't be exercised headless. Service `new()`s for clock / focus
+  / mullvad / tailscale / nmcli run one short command on the draw thread at first use
+  (startup only; ddc deliberately doesn't).

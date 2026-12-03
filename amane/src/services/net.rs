@@ -5,11 +5,11 @@ use std::time::Duration;
 
 use amane::Service;
 
-use crate::parse::{self, Ethernet};
+use crate::parse::{self, Ethernet, Tailnet, Vpn};
 
-/// Mullvad tunnel state: "connected", "connecting", "disconnected", ...
+/// Mullvad tunnel state.
 pub struct Mullvad {
-    pub state: String,
+    pub state: Vpn,
 }
 
 impl Service for Mullvad {
@@ -26,9 +26,9 @@ impl Service for Mullvad {
     }
 }
 
-/// Tailscale backend state: "Running", "Stopped", "NeedsLogin", ...
+/// Tailscale backend state.
 pub struct Tailscale {
-    pub state: String,
+    pub state: Tailnet,
 }
 
 impl Service for Tailscale {
@@ -64,11 +64,11 @@ impl Service for Wired {
     }
 }
 
-fn mullvad() -> String {
+fn mullvad() -> Vpn {
     parse::mullvad_state(&amane::output("mullvad status 2>/dev/null"))
 }
 
-fn tailscale() -> String {
+fn tailscale() -> Tailnet {
     parse::tailscale_state(&amane::output(
         "tailscale status --json 2>/dev/null | jq -r '.BackendState // \"Stopped\"' 2>/dev/null",
     ))

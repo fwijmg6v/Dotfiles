@@ -28,29 +28,50 @@ pub fn hyprctl_class(output: &str) -> &str {
     output
         .lines()
         .find_map(|line| line.trim_start().strip_prefix("class: "))
-        .map(str::trim)
-        .unwrap_or("")
+        .map_or("", str::trim)
 }
 
-/// Mullvad tunnel state from `mullvad status` (plain text): the first word of
-/// the first line, lower-cased. "Connected", "Connecting to ...",
-/// "Disconnected", "Blocked: ..." → "connected", "connecting", ...
-/// Empty output (no daemon, no mullvad) → "disconnected".
-pub fn mullvad_state(output: &str) -> String {
-    output
+/// Mullvad tunnel state, as far as the bar and control center care.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Vpn {
+    Connected,
+    Connecting,
+    /// Disconnected, blocked, disconnecting, or no daemon.
+    Off,
+}
+
+/// Mullvad state from `mullvad status` (plain text): the first word of the
+/// first line. "Connected", "Connecting to ...", "Disconnected",
+/// "Blocked: ..."; empty output (no daemon, no mullvad) is Off.
+pub fn mullvad_state(output: &str) -> Vpn {
+    let word = output
         .lines()
         .next()
         .and_then(|line| line.split_whitespace().next())
-        .map(|word| word.trim_end_matches(':').to_lowercase())
-        .unwrap_or_else(|| String::from("disconnected"))
+        .map(|word| word.trim_end_matches(':').to_lowercase());
+    match word.as_deref() {
+        Some("connected") => Vpn::Connected,
+        Some("connecting") => Vpn::Connecting,
+        _ => Vpn::Off,
+    }
 }
 
-/// Tailscale backend state (`Running`, `Stopped`, `NeedsLogin`, ...) from
-/// `tailscale status --json | jq -r .BackendState`; anything empty → `Stopped`.
-pub fn tailscale_state(output: &str) -> String {
+/// Tailscale backend state, as far as the bar and control center care.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tailnet {
+    Running,
+    NeedsLogin,
+    /// Stopped, starting, or no tailscale.
+    Off,
+}
+
+/// Tailscale state from `tailscale status --json | jq -r .BackendState`
+/// (`Running`, `NeedsLogin`, `Stopped`, ...; empty when tailscale is missing).
+pub fn tailscale_state(output: &str) -> Tailnet {
     match output.trim() {
-        "" | "null" => String::from("Stopped"),
-        state => state.to_owned(),
+        "Running" => Tailnet::Running,
+        "NeedsLogin" => Tailnet::NeedsLogin,
+        _ => Tailnet::Off,
     }
 }
 
@@ -70,12 +91,11 @@ pub fn ethernet(output: &str) -> Ethernet {
         .lines()
         .map(nmcli_fields)
         .find(|fields| fields.get(1).map(String::as_str) == Some("ethernet"))
-        .map(|fields| Ethernet {
+        .map_or_default(|fields| Ethernet {
             dev: fields.first().cloned().unwrap_or_default(),
             on: fields.get(2).map(String::as_str) == Some("connected"),
             conn: fields.get(3).cloned().unwrap_or_default(),
         })
-        .unwrap_or_default()
 }
 
 /// Splits one `nmcli -t` line on `:`, undoing its `\:` and `\\` escapes.
@@ -148,19 +168,23 @@ mod tests {
     #[test]
     fn mullvad_states() {
         let connected = "Connected\n    Relay:                  ch-zrh-wg-501\n";
-        assert_eq!(mullvad_state(connected), "connected");
-        assert_eq!(mullvad_state("Connecting to ch-zrh-wg-501\n"), "connecting");
-        assert_eq!(mullvad_state("Disconnected\n"), "disconnected");
-        assert_eq!(mullvad_state("Blocked: This device is offline\n"), "blocked");
-        assert_eq!(mullvad_state(""), "disconnected");
+        assert_eq!(mullvad_state(connected), Vpn::Connected);
+        assert_eq!(
+            mullvad_state("Connecting to ch-zrh-wg-501\n"),
+            Vpn::Connecting
+        );
+        assert_eq!(mullvad_state("Disconnected\n"), Vpn::Off);
+        assert_eq!(mullvad_state("Blocked: This device is offline\n"), Vpn::Off);
+        assert_eq!(mullvad_state(""), Vpn::Off);
     }
 
     #[test]
     fn tailscale_states() {
-        assert_eq!(tailscale_state("Running\n"), "Running");
-        assert_eq!(tailscale_state("NeedsLogin\n"), "NeedsLogin");
-        assert_eq!(tailscale_state(""), "Stopped");
-        assert_eq!(tailscale_state("null\n"), "Stopped");
+        assert_eq!(tailscale_state("Running\n"), Tailnet::Running);
+        assert_eq!(tailscale_state("NeedsLogin\n"), Tailnet::NeedsLogin);
+        assert_eq!(tailscale_state("Stopped\n"), Tailnet::Off);
+        assert_eq!(tailscale_state(""), Tailnet::Off);
+        assert_eq!(tailscale_state("null\n"), Tailnet::Off);
     }
 
     #[test]
@@ -170,16 +194,30 @@ mod tests {
                    lo:loopback:connected (externally):lo\n";
         assert_eq!(
             ethernet(out),
-            Ethernet { dev: "enp42s0".into(), on: true, conn: "Wired connection 1".into() }
+            Ethernet {
+                dev: "enp42s0".into(),
+                on: true,
+                conn: "Wired connection 1".into()
+            }
         );
         let off = "wlan0:wifi:unavailable:\nenp9s0:ethernet:unavailable:\n";
-        assert_eq!(ethernet(off), Ethernet { dev: "enp9s0".into(), on: false, conn: String::new() });
+        assert_eq!(
+            ethernet(off),
+            Ethernet {
+                dev: "enp9s0".into(),
+                on: false,
+                conn: String::new()
+            }
+        );
         assert_eq!(ethernet(""), Ethernet::default());
     }
 
     #[test]
     fn nmcli_escapes() {
-        assert_eq!(nmcli_fields(r"eth0:ethernet:connected:Home\: LAN \\ 2"), vec!["eth0", "ethernet", "connected", r"Home: LAN \ 2"]);
+        assert_eq!(
+            nmcli_fields(r"eth0:ethernet:connected:Home\: LAN \\ 2"),
+            vec!["eth0", "ethernet", "connected", r"Home: LAN \ 2"]
+        );
     }
 
     #[test]
@@ -189,7 +227,13 @@ mod tests {
         assert_eq!(displays.len(), 2, "{displays:?}");
         assert_eq!(
             displays[0],
-            Display { name: "HDMI-A-1".into(), bus: 5, model: "MB16QHG".into(), value: 70, max: 100 }
+            Display {
+                name: "HDMI-A-1".into(),
+                bus: 5,
+                model: "MB16QHG".into(),
+                value: 70,
+                max: 100
+            }
         );
         assert_eq!(displays[1].bus, 6);
         assert!(super::displays("").is_empty());
