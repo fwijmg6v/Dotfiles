@@ -1,0 +1,163 @@
+#!/usr/bin/env perl
+# palette-apply: push palette.toml changes into every config in this repo.
+#
+#   nvim palette.toml      # change a colour, e.g. ice = "#C0E0FF"
+#   ./palette-apply -n     # dry run: what would change, and where
+#   ./palette-apply        # rewrite the configs, then reload what it lists
+#
+# It works by value. palette.toml is compared with .palette-applied.toml (the palette
+# as last applied); each changed colour's old value is replaced with the new one in
+# every text file of the repo, in each spelling the configs use (case kept, alpha kept):
+#   #BCE3FF  #BCE3FF1F  match=BCE3FFff (fuzzel)  rgba(BCE3FFff) (Hyprland)
+#   fish_color_quote BCE3FF (fish)  rgba(188, 227, 255, 0.10) (CSS, comments)
+# So entries with the same value are one colour (ansi.6 = ice): change one and the
+# others follow, in palette.toml too. Giving them different new values is an error.
+# Hex is matched right after '#', '(' or '=', or after a space when it has a letter
+# (as fish writes it), so plain numbers like 100000 are never touched.
+use strict;
+use warnings;
+use Cwd qw(abs_path);
+use File::Basename qw(dirname);
+use File::Copy qw(copy);
+use File::Find qw(find);
+
+my $dry = grep { $_ eq '-n' } @ARGV;
+chdir dirname(abs_path($0)) or die "palette-apply: can't cd to the repo: $!\n";
+
+my $PALETTE = 'palette.toml';
+my $APPLIED = '.palette-applied.toml';
+
+if (!-e $APPLIED) {
+	copy($PALETTE, $APPLIED) or die "palette-apply: can't write $APPLIED: $!\n";
+	print "No $APPLIED yet: saved the current palette as the baseline. Edit $PALETTE, then run me again.\n";
+	exit;
+}
+
+my %was = read_palette($APPLIED);
+my %now = read_palette($PALETTE);
+
+# old value => new value, and which entries moved it
+my (%map, %by);
+for my $key (sort keys %now) {
+	my ($old, $new) = ($was{$key}, $now{$key});
+	next if !defined $old || $old eq $new;
+	if (defined $map{$old} && $map{$old} ne $new) {
+		die "palette-apply: $key and $by{$old}[0] were both #$old; one says #$new, the other #$map{$old}.\n"
+		  . "Entries with the same value are one colour in the configs, so give them the same new value.\n";
+	}
+	$map{$old} = $new;
+	push @{ $by{$old} }, $key;
+}
+if (!%map) {
+	print "Nothing changed since the last apply.\n";
+	exit;
+}
+
+for my $old (sort { $by{$a}[0] cmp $by{$b}[0] } keys %map) {
+	my $new = $map{$old};
+	my @follow = grep { $was{$_} eq $old && $now{$_} eq $old } sort keys %was;
+	my @merge  = grep { $now{$_} eq $new && $was{$_} ne $old } sort keys %now;
+	printf "%-14s #%s -> #%s\n", join(', ', @{ $by{$old} }), $old, $new;
+	print "               follows (same value): ", join(', ', @follow), "\n" if @follow;
+	print "               now the same value as ", join(', ', @merge),
+	  ": from here on they change together\n" if @merge;
+}
+
+my $olds = join '|', keys %map;
+my $lettered = join('|', grep { /[A-F]/ } keys %map) || '(?!)';
+my $hex = qr/(?:(?<=[#(=])($olds)|(?<=\s)($lettered))(?=(?:[0-9A-Fa-f]{2})?(?![0-9A-Fa-f]))/i;
+my $dec  = qr/(rgba?\(\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(?=\s*[,)])/;
+
+my (%count, %top);
+for my $file (text_files()) {
+	open my $in, '<:raw', $file or die "palette-apply: $file: $!\n";
+	my $text = do { local $/; <$in> };
+	close $in;
+	my $n = 0;
+	$text =~ s/$hex/my $m = $1 \/\/ $2; $n++; same_case($m, $map{uc $m})/ge;
+	$text =~ s/$dec/swap_rgb($1, $2, $3, $4, $5, $6, \$n)/ge;
+	next if !$n;
+	$count{$file} = $n;
+	$top{ (split m{/}, $file)[0] } = 1;
+	next if $dry;
+	open my $out, '>:raw', $file or die "palette-apply: $file: $!\n";
+	print $out $text;
+	close $out;
+}
+
+print "\n";
+printf "  %-40s %d\n", $_, $count{$_} for sort keys %count;
+if ($dry) {
+	print "\nDry run: nothing written.\n";
+	exit;
+}
+copy($PALETTE, $APPLIED) or die "palette-apply: can't write $APPLIED: $!\n";
+
+my %reload = (
+	amane     => 'amane compile, then restart amane (pkill -x amane-shell; amane run &)',
+	firefox   => 'Firefox: restart (copy firefox/chrome into the profile if it is not linked)',
+	fuzzel    => 'fuzzel: next launch',
+	ghostty   => 'Ghostty: reload config',
+	'gtk-3.0' => 'GTK apps: restart them',
+	'gtk-4.0' => 'GTK apps: restart them',
+	hypr      => 'Hyprland: reloads on save (or hyprctl reload)',
+	nvim      => 'nvim: restart, or :colorscheme icemono',
+	yazi      => 'yazi: restart',
+);
+my %seen;
+my @todo = grep { !$seen{$_}++ } map { $reload{$_} // () } sort keys %top;
+print "\nReload:\n", map { "  $_\n" } @todo if @todo;
+
+# "section.key" => "RRGGBB" for every `key = "#RRGGBB"` line
+sub read_palette {
+	my ($path) = @_;
+	open my $fh, '<', $path or die "palette-apply: $path: $!\n";
+	my ($section, %colours) = ('');
+	while (my $line = <$fh>) {
+		$line =~ s/\s+#\s.*//;    # trailing comment (a colour's '#' has no space after it)
+		if ($line =~ /^\s*\[([^\]]+)\]/) {
+			$section = "$1.";
+		}
+		elsif ($line =~ /^\s*([\w-]+)\s*=\s*"(.*)"/) {
+			my ($key, $value) = ($1, $2);
+			$value =~ /^#([0-9A-Fa-f]{6})$/
+			  or die "palette-apply: $path: $section$key = \"$value\" isn't a #RRGGBB colour\n";
+			$colours{"$section$key"} = uc $1;
+		}
+	}
+	return %colours;
+}
+
+# Text files of the repo, minus dot-dirs (.git, .claude) and build output.
+sub text_files {
+	my @files;
+	find({
+		no_chdir => 1,
+		wanted   => sub {
+			if (-d $_) {
+				$File::Find::prune = 1 if $_ ne '.' && m{/(\.[^/]+|target)$};
+				return;
+			}
+			my $rel = s{^\./}{}r;
+			return if -l $_ || !-f _ || $rel eq $APPLIED || $rel eq "palette-apply" || -B $_;
+			push @files, $rel;
+		},
+	}, '.');
+	return sort @files;
+}
+
+# new hex in the case of the one it replaces
+sub same_case {
+	my ($matched, $new) = @_;
+	return $matched =~ /[a-f]/ && $matched !~ /[A-F]/ ? lc $new : $new;
+}
+
+# rgba(r, g, b, a) with a changed colour: new r, g, b, same spacing and alpha
+sub swap_rgb {
+	my ($open, $r, $s1, $g, $s2, $b, $n) = @_;
+	my $old = sprintf '%02X%02X%02X', $r, $g, $b;
+	return "$open$r$s1$g$s2$b" if $r > 255 || $g > 255 || $b > 255 || !defined $map{$old};
+	$$n++;
+	my @new = map { hex } unpack '(A2)3', $map{$old};
+	return "$open$new[0]$s1$new[1]$s2$new[2]";
+}
