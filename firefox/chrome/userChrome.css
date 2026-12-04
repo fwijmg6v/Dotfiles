@@ -13,13 +13,13 @@
 
 :root {
   /* palette.toml */
-  --ice-ink: #06070B;
-  --ice-charcoal: #0F1318;
-  --ice-border: #171C22;
-  --ice-steel: #6E7A8A;
-  --ice-sky: #E6F0FA;
-  --ice-ice: #BCE3FF;
-  --ice-line: rgba(230, 240, 250, 0.10); /* same hairline as ghostty/custom.css */
+  --ice-ink: #05080B;
+  --ice-charcoal: #0F151A;
+  --ice-border: #161D23;
+  --ice-steel: #6C7D8B;
+  --ice-sky: #E6F0F9;
+  --ice-ice: #BDE1FF;
+  --ice-line: rgba(230, 240, 249, 0.10); /* same hairline as ghostty/custom.css */
 
   /* window frame and tab strip */
   --lwt-accent-color: var(--ice-ink) !important;

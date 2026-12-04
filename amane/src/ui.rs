@@ -188,9 +188,10 @@ mod tests {
 
     #[test]
     fn hex_colours() {
-        assert_eq!(rgba("#E6F0FA1F"), Some([0xE6, 0xF0, 0xFA, 0x1F]));
-        assert_eq!(rgba("#BCE3FF"), Some([0xBC, 0xE3, 0xFF, 0xFF]));
-        assert_eq!(rgba("E6F0FA"), None);
+        // not palette colours: palette-apply would rewrite those but not the byte arrays
+        assert_eq!(rgba("#1234561F"), Some([0x12, 0x34, 0x56, 0x1F]));
+        assert_eq!(rgba("#abcdef"), Some([0xAB, 0xCD, 0xEF, 0xFF]));
+        assert_eq!(rgba("123456"), None);
         assert_eq!(rgba("#12345"), None);
         assert_eq!(rgba("#zz0000"), None);
     }
@@ -198,11 +199,11 @@ mod tests {
     #[test]
     fn mixing_ends_and_middle() {
         use super::mix;
-        let c = mix("#00000000", "#E6F0FA1F", 0.0);
+        let c = mix("#00000000", "#E6F0F91F", 0.0);
         assert_eq!(c.alpha(), 0);
-        let c = mix("#00000000", "#E6F0FA1F", 1.0);
+        let c = mix("#00000000", "#E6F0F91F", 1.0);
         assert_eq!(c.alpha(), 0x1F);
-        let c = mix("#00000000", "#E6F0FA20", 0.5);
+        let c = mix("#00000000", "#E6F0F920", 0.5);
         assert_eq!(c.alpha(), 0x10);
     }
 

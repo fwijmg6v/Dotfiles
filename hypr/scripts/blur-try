@@ -31,5 +31,5 @@ if [ "$out" != "ok" ]; then
   exit 1
 fi
 echo "$i" > "$state"
-hyprctl notify -1 2500 "rgb(BCE3FF)" "blur: $v ($((i + 1))/$n)" > /dev/null
+hyprctl notify -1 2500 "rgb(BDE1FF)" "blur: $v ($((i + 1))/$n)" > /dev/null
 echo "$v ($((i + 1))/$n)"

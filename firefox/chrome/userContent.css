@@ -13,30 +13,30 @@
 /* new tab and home page */
 @-moz-document url("about:newtab"), url("about:home") {
   :root {
-    --newtab-background-color: #06070B !important;           /* ink */
-    --newtab-background-color-secondary: #0F1318 !important; /* charcoal: cards, search box */
-    --newtab-text-primary-color: #E6F0FA !important;         /* sky */
-    --newtab-text-secondary-color: #A3B8CC !important;       /* slate */
-    --newtab-primary-action-background: #BCE3FF !important; /* ice */
-    --newtab-element-hover-color: #171C22 !important;        /* border */
+    --newtab-background-color: #05080B !important;           /* ink */
+    --newtab-background-color-secondary: #0F151A !important; /* charcoal: cards, search box */
+    --newtab-text-primary-color: #E6F0F9 !important;         /* sky */
+    --newtab-text-secondary-color: #A4B9CB !important;       /* slate */
+    --newtab-primary-action-background: #BDE1FF !important; /* ice */
+    --newtab-element-hover-color: #161D23 !important;        /* border */
   }
 }
 
 /* settings, add-ons and the other about: pages (shared design tokens) */
 @-moz-document url-prefix("about:") {
   :root {
-    --background-color-canvas: #06070B !important;
-    --background-color-box: #0F1318 !important;
-    --background-color-list-item-hover: #171C22 !important;
-    --text-color: #E6F0FA !important;
-    --text-color-deemphasized: #A3B8CC !important;
-    --border-color: #171C22 !important;
-    --color-accent-primary: #BCE3FF !important;
-    --color-accent-primary-hover: #E0F2FF !important;
-    --color-accent-primary-active: #A3B8CC !important;
-    --link-color: #BCE3FF !important;
-    --link-color-hover: #E0F2FF !important;
-    --focus-outline-color: #BCE3FF !important;
+    --background-color-canvas: #05080B !important;
+    --background-color-box: #0F151A !important;
+    --background-color-list-item-hover: #161D23 !important;
+    --text-color: #E6F0F9 !important;
+    --text-color-deemphasized: #A4B9CB !important;
+    --border-color: #161D23 !important;
+    --color-accent-primary: #BDE1FF !important;
+    --color-accent-primary-hover: #E0F1FF !important;
+    --color-accent-primary-active: #A4B9CB !important;
+    --link-color: #BDE1FF !important;
+    --link-color-hover: #E0F1FF !important;
+    --focus-outline-color: #BDE1FF !important;
   }
 
   /* same font as the browser UI */

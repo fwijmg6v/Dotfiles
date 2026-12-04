@@ -7,18 +7,18 @@
 
 /* libadwaita colours: accent, popovers, dialogs, cards */
 :root {
-  --accent-color: #BCE3FF;
-  --accent-bg-color: #BCE3FF;
-  --accent-fg-color: #06070B;
-  --destructive-color: #FF6B7E;
-  --destructive-bg-color: #FF6B7E;
-  --destructive-fg-color: #06070B;
-  --popover-bg-color: #0A0C11;
-  --popover-fg-color: #E6F0FA;
-  --dialog-bg-color: #0A0C11;
-  --dialog-fg-color: #E6F0FA;
-  --card-bg-color: rgba(230, 240, 250, 0.07);
-  --border-color: rgba(230, 240, 250, 0.10);
+  --accent-color: #BDE1FF;
+  --accent-bg-color: #BDE1FF;
+  --accent-fg-color: #05080B;
+  --destructive-color: #F7939B;
+  --destructive-bg-color: #F7939B;
+  --destructive-fg-color: #05080B;
+  --popover-bg-color: #090E12;
+  --popover-fg-color: #E6F0F9;
+  --dialog-bg-color: #090E12;
+  --dialog-fg-color: #E6F0F9;
+  --card-bg-color: rgba(230, 240, 249, 0.07);
+  --border-color: rgba(230, 240, 249, 0.10);
 }
 
 /* UI text (tab titles, right-click menu, dialogs, toasts) in the terminal's font,
@@ -34,7 +34,7 @@ popover {
 popover > contents {
   padding: 5px;
   border-radius: 10px;
-  border: 1px solid rgba(230, 240, 250, 0.10);
+  border: 1px solid rgba(230, 240, 249, 0.10);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -44,27 +44,27 @@ popover.menu modelbutton {
 }
 
 popover.menu modelbutton:hover {
-  background-color: #BCE3FF;
-  color: #06070B;
+  background-color: #BDE1FF;
+  color: #05080B;
 }
 
 popover.menu separator {
   margin: 5px 10px;
-  background-color: rgba(230, 240, 250, 0.10);
+  background-color: rgba(230, 240, 249, 0.10);
 }
 
 /* dialogs (close confirm, clipboard access, command palette) */
 dialog sheet {
-  border: 1px solid rgba(230, 240, 250, 0.10);
+  border: 1px solid rgba(230, 240, 249, 0.10);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 /* toasts ("Copied to clipboard", "Reloaded the configuration") */
 toast {
   border-radius: 10px;
-  background-color: #0A0C11;
-  color: #E6F0FA;
-  border: 1px solid rgba(230, 240, 250, 0.10);
+  background-color: #090E12;
+  color: #E6F0F9;
+  border: 1px solid rgba(230, 240, 249, 0.10);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -73,9 +73,9 @@ label.resize-overlay,
 label.url-overlay,
 .search-overlay,
 .key-state-overlay {
-  background-color: #0A0C11;
-  color: #E6F0FA;
-  outline-color: rgba(230, 240, 250, 0.10);
+  background-color: #090E12;
+  color: #E6F0F9;
+  outline-color: rgba(230, 240, 249, 0.10);
 }
 
 label.resize-overlay,

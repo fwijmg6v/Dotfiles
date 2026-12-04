@@ -12,14 +12,14 @@ local M = {}
 
 -- starship.toml [palettes.ice_mono]
 local p = {
-	ice = "#BCE3FF",
-	sky = "#E6F0FA",
-	slate = "#A3B8CC",
-	steel = "#6E7A8A",
-	border = "#171C22",
-	charcoal = "#0F1318",
-	ink = "#06070B",
-	coral = "#FF7B8E",
+	ice = "#BDE1FF",
+	sky = "#E6F0F9",
+	slate = "#A4B9CB",
+	steel = "#6C7D8B",
+	border = "#161D23",
+	charcoal = "#0F151A",
+	ink = "#05080B",
+	coral = "#F7939B",
 }
 
 local sep_right = ""

@@ -13,26 +13,26 @@ vim.o.termguicolors = true
 vim.g.colors_name = "icemono"
 
 local c = {
-    bg        = "#06070B", -- Ink Black
-    surface   = "#0F1318", -- Dark Charcoal
-    border    = "#171C22", -- Slate Border
-    muted     = "#6E7A8A", -- Muted Slate      -- comments
-    subtle    = "#A3B8CC", -- High-Vis Slate   -- identifiers/vars/dirs (ANSI blue)
-    fg        = "#E6F0FA", -- Soft Sky Blue    -- primary text
-    accent    = "#BCE3FF", -- Electric Ice     -- strings/special (ANSI cyan)
-    error     = "#FF7B8E", -- Soft Coral Red   -- errors/diff removal (ANSI red)
+    bg        = "#05080B", -- Ink Black
+    surface   = "#0F151A", -- Dark Charcoal
+    border    = "#161D23", -- Slate Border
+    muted     = "#6C7D8B", -- Muted Slate      -- comments
+    subtle    = "#A4B9CB", -- High-Vis Slate   -- identifiers/vars/dirs (ANSI blue)
+    fg        = "#E6F0F9", -- Soft Sky Blue    -- primary text
+    accent    = "#BDE1FF", -- Electric Ice     -- strings/special (ANSI cyan)
+    error     = "#F7939B", -- Soft Coral Red   -- errors/diff removal (ANSI red)
 
-    green     = "#98C379", -- git add / success (ANSI green)
-    yellow    = "#E5C07B", -- warnings / constants / types (ANSI yellow)
-    magenta   = "#C678DD", -- keywords / control statements (ANSI magenta)
+    green     = "#8AC77D", -- git add / success (ANSI green)
+    yellow    = "#D7AE52", -- warnings / constants / types (ANSI yellow)
+    magenta   = "#D19CE9", -- keywords / control statements (ANSI magenta)
 
-    inactive  = "#22262B", -- bright black -- subtle borders, inactive selections
-    soft_err  = "#FFA0AD", -- bright red
-    soft_ok   = "#B5E096", -- bright green
-    soft_warn = "#F5D08B", -- bright yellow
-    secondary = "#C2D4E5", -- bright blue -- active params / secondary text
-    soft_mag  = "#D688ED", -- bright magenta
-    focus     = "#E0F2FF", -- bright cyan -- focused accents / function names
+    inactive  = "#262F36", -- bright black -- subtle borders, inactive selections
+    soft_err  = "#FFB3B9", -- bright red
+    soft_ok   = "#ABDEA0", -- bright green
+    soft_warn = "#ECC980", -- bright yellow
+    secondary = "#C3D5E5", -- bright blue -- active params / secondary text
+    soft_mag  = "#E7BAFB", -- bright magenta
+    focus     = "#E0F1FF", -- bright cyan -- focused accents / function names
     white     = "#FFFFFF", -- bright white
 }
 

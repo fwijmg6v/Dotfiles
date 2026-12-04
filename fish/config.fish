@@ -27,32 +27,32 @@ end
 # ==========================================
 
 # Base Text & Primary Command
-set -g fish_color_normal E6F0FA
-set -g fish_color_command BCE3FF --bold
+set -g fish_color_normal E6F0F9
+set -g fish_color_command BDE1FF --bold
 set -g fish_color_keyword B5D6F5 --bold
 
 # Arguments, Options & Variables
-set -g fish_color_param A3B8CC
+set -g fish_color_param A4B9CB
 set -g fish_color_option A0B8D0
-set -g fish_color_quote BCE3FF
-set -g fish_color_redirection E6F0FA
+set -g fish_color_quote BDE1FF
+set -g fish_color_redirection E6F0F9
 
 # Interactive Selections & Autocompletions
-set -g fish_color_autosuggestion 6E7A8A
-set -g fish_color_selection --background=0F1318 BCE3FF
-set -g fish_color_search_match --background=0F1318 BCE3FF
+set -g fish_color_autosuggestion 6C7D8B
+set -g fish_color_selection --background=0F151A BDE1FF
+set -g fish_color_search_match --background=0F151A BDE1FF
 
 # Completion Pager Colors
-set -g fish_pager_color_prefix BCE3FF --bold
-set -g fish_pager_color_completion E6F0FA
-set -g fish_pager_color_description A3B8CC
-set -g fish_pager_color_progress 7D8B99 --background=06070B
+set -g fish_pager_color_prefix BDE1FF --bold
+set -g fish_pager_color_completion E6F0F9
+set -g fish_pager_color_description A4B9CB
+set -g fish_pager_color_progress 7C8B99 --background=05080B
 
 # Errors & Statements
-set -g fish_color_error FF6B7E
-set -g fish_color_operator BCE3FF
-set -g fish_color_escape BCE3FF
-set -g fish_color_comment 6E7A8A
+set -g fish_color_error F7939B
+set -g fish_color_operator BDE1FF
+set -g fish_color_escape BDE1FF
+set -g fish_color_comment 6C7D8B
 
 
 # ==========================================

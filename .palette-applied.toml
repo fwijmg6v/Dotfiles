@@ -7,48 +7,48 @@
 
 # Greys/blues, darkest to lightest
 [base]
-ink = "#06070B"       # background (terminal, editor, bar)
-deep = "#0A0C11"      # Ghostty popovers and dialogs
-charcoal = "#0F1318"  # raised surfaces: panels, cursorline, selection
-border = "#171C22"    # borders, dividers
-line = "#1D2229"      # yazi borders and separators
-inactive = "#22262B"  # inactive borders and selections
-steel = "#6E7A8A"     # muted text, comments
-slate = "#A3B8CC"     # secondary text, identifiers, directories
-secondary = "#C2D4E5" # active parameters, secondary highlights
-sky = "#E6F0FA"       # main text
-ice = "#BCE3FF"       # accent: cursor, strings, focus borders
-focus = "#E0F2FF"     # focused accents, function names
+ink = "#05080B"       # background (terminal, editor, bar)
+deep = "#090E12"      # Ghostty popovers and dialogs
+charcoal = "#0F151A"  # raised surfaces: panels, cursorline, selection
+border = "#161D23"    # borders, dividers
+line = "#1D252C"      # yazi borders and separators
+inactive = "#262F36"  # inactive borders and selections
+steel = "#6C7D8B"     # muted text, comments
+slate = "#A4B9CB"     # secondary text, identifiers, directories
+secondary = "#C3D5E5" # active parameters, secondary highlights
+sky = "#E6F0F9"       # main text
+ice = "#BDE1FF"       # accent: cursor, strings, focus borders
+focus = "#E0F1FF"     # focused accents, function names
 white = "#FFFFFF"
 
 # Status colours: use sparingly
 [status]
-coral = "#FF7B8E"        # errors, removals
-soft_coral = "#FFA0AD"
-green = "#98C379"        # success, additions
-soft_green = "#B5E096"
-yellow = "#E5C07B"       # warnings, constants, types
-soft_yellow = "#F5D08B"
-magenta = "#C678DD"      # keywords
-soft_magenta = "#D688ED"
-blue = "#8CC8FF"         # yazi file icons
-orange = "#F0A57B"       # yazi file icons
+coral = "#F7939B"        # errors, removals
+soft_coral = "#FFB3B9"
+green = "#8AC77D"        # success, additions
+soft_green = "#ABDEA0"
+yellow = "#D7AE52"       # warnings, constants, types
+soft_yellow = "#ECC980"
+magenta = "#D19CE9"      # keywords
+soft_magenta = "#E7BAFB"
+blue = "#6EBCFC"         # yazi file icons
+orange = "#EF9F67"       # yazi file icons
 
 # Terminal ANSI colours as set in ghostty/config.ghostty (0-7 normal, 8-15 bright)
 [ansi]
-0 = "#06070B"
-1 = "#FF6B7E"
-2 = "#98C379"
-3 = "#E5C07B"
-4 = "#7D8B99"
-5 = "#C678DD"
-6 = "#BCE3FF"
-7 = "#E6F0FA"
-8 = "#0F1318"
-9 = "#FF7B8E"
-10 = "#A8D389"
-11 = "#F5D08B"
+0 = "#05080B"
+1 = "#F7939B"
+2 = "#8AC77D"
+3 = "#D7AE52"
+4 = "#7C8B99"
+5 = "#D19CE9"
+6 = "#BDE1FF"
+7 = "#E6F0F9"
+8 = "#0F151A"
+9 = "#FFB3B9"
+10 = "#ABDEA0"
+11 = "#ECC980"
 12 = "#8DA0B0"
-13 = "#D688ED"
-14 = "#D0ECFF"
+13 = "#E7BAFB"
+14 = "#D3EBFF"
 15 = "#F4F8FB"

@@ -81,7 +81,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 -- mainMod + SHIFT + S: the whole monitor under focus
 hl.bind(
 	mainMod .. " + S",
-	hl.dsp.exec_cmd([[g=$(slurp -b '#06070B66' -c '#BCE3FF' -w 2) && grim -g "$g" - | wl-copy --type image/png]])
+	hl.dsp.exec_cmd([[g=$(slurp -b '#05080B66' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png]])
 )
 hl.bind(
 	mainMod .. " + SHIFT + S",

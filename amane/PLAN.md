@@ -133,7 +133,7 @@ No tray, no extras.
   Nautilus → "Nautilus", empty workspace → "Desktop"); logo and Go get a faint pill on
   hover; the clock matches eww's format and ticks over on the minute (5s poll).
 - 2026-12-03 M3 (bar right): `amane/icons/` = eww's 4 symbolic SVGs recoloured
-  (`fill` on the root `<svg>`): `NAME.svg` sky #E6F0FA for the bar, `NAME-ink.svg` #06070B
+  (`fill` on the root `<svg>`): `NAME.svg` sky #E6F0F9 for the bar, `NAME-ink.svg` #05080B
   for M6's lit bubbles. `ui::icons_dir()` comes from `file!()`: the generated project
   compiles src/ in place with absolute paths, so icons resolve to `~/.config/amane/icons`
   on the PC and to the worktree here (tested). `services/net.rs`: Mullvad (`mullvad status`

@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""palette-gen: compute the ice_mono colours and write them into palette.toml.
+
+    ./palette-gen          # rewrite palette.toml from the tables below
+    ./palette-apply        # then push the new values into the configs
+
+Colours are built in OKLCH (L lightness 0-1, C chroma, h hue in degrees), where
+equal steps look equal. Every grey and the accent share one blue hue (HUE), so
+only lightness and chroma change ("monochrome but blue"). Status colours share
+one lightness and chroma and differ only in hue, so none shouts louder than the
+others. ANSI colours not listed here follow their palette twin (see palette-apply).
+"""
+import math
+import re
+import sys
+
+HUE = 245  # the one blue: 0 red, 140 green, 245 blue, 315 magenta
+
+# greys + accent on HUE: name -> (lightness, chroma)
+BASE = {
+    "ink": (0.130, 0.010),        # darks: even 0.03-0.04 steps
+    "deep": (0.160, 0.012),
+    "charcoal": (0.190, 0.014),
+    "border": (0.225, 0.016),
+    "line": (0.260, 0.017),
+    "inactive": (0.300, 0.018),
+    "steel": (0.580, 0.030),      # text, dimmest to brightest
+    "slate": (0.775, 0.035),
+    "secondary": (0.865, 0.030),
+    "sky": (0.950, 0.016),
+    "ice": (0.895, 0.058),        # accent: the most chroma
+    "focus": (0.950, 0.028),
+}
+
+# status colours: name -> hue; normal and soft (lighter, calmer) variants
+STATUS = {"coral": 15, "orange": 55, "yellow": 85, "green": 140, "blue": 245, "magenta": 315}
+NORMAL = (0.77, 0.12)
+SOFT = (0.85, 0.10)
+
+
+def oklch_hex(lightness, chroma, hue):
+    a = chroma * math.cos(math.radians(hue))
+    b = chroma * math.sin(math.radians(hue))
+    l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (lightness - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    rgb = (
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+    )
+
+    def srgb(c):
+        c = max(0.0, min(1.0, c))
+        return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+    return "#" + "".join(f"{round(srgb(c) * 255):02X}" for c in rgb)
+
+
+def colours():
+    new = {f"base.{k}": oklch_hex(L, C, HUE) for k, (L, C) in BASE.items()}
+    for k, h in STATUS.items():
+        new[f"status.{k}"] = oklch_hex(*NORMAL, h)
+        new[f"status.soft_{k}"] = oklch_hex(*SOFT, h)
+    # ANSI with values of their own: normal red = coral, bright green = soft green,
+    # the blue-greys keep their lightness on HUE
+    new["ansi.1"] = new["status.coral"]
+    new["ansi.10"] = new["status.soft_green"]
+    new["ansi.4"] = oklch_hex(0.630, 0.027, HUE)
+    new["ansi.12"] = oklch_hex(0.696, 0.032, HUE)
+    new["ansi.14"] = oklch_hex(0.929, 0.039, HUE)
+    new["ansi.15"] = oklch_hex(0.977, 0.006, HUE)
+    return new
+
+
+def main():
+    path = __file__.rsplit("/", 1)[0] + "/palette.toml" if "/" in __file__ else "palette.toml"
+    new = colours()
+    out, section, changed = [], "", 0
+    with open(path) as fh:
+        for line in fh:
+            m = re.match(r"\s*\[(\w+)\]", line)
+            if m:
+                section = m.group(1)
+            m = re.match(r'(\s*([\w-]+)\s*=\s*")(#[0-9A-Fa-f]{6})(".*)', line, re.S)
+            key = m and f"{section}.{m.group(2)}"
+            if key in new:
+                value = new.pop(key)
+                if value != m.group(3).upper():
+                    print(f"{key:20} {m.group(3)} -> {value}")
+                    changed += 1
+                line = m.group(1) + value + m.group(4)
+            out.append(line)
+    # soft_orange/soft_blue have no use yet, so they aren't in palette.toml
+    missing = [k for k in new if k not in ("status.soft_orange", "status.soft_blue")]
+    if missing:
+        sys.exit(f"palette-gen: not in palette.toml: {', '.join(missing)}")
+    with open(path, "w") as fh:
+        fh.write("".join(out))
+    print(f"{changed} colours changed" + ("; now run ./palette-apply" if changed else ""))
+
+
+if __name__ == "__main__":
+    main()

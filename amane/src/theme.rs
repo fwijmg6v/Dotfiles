@@ -1,6 +1,6 @@
 //! Colours and sizes, taken from `palette.toml` and the eww config this shell
 //! replaced (`eww/eww.scss`, removed; see git history before "remove eww"). Alpha is the last hex pair
-//! (`#rrggbbaa`): eww's `rgba(6, 7, 11, 0.45)` is `#06070B73` (0.45 × 255 ≈ 0x73).
+//! (`#rrggbbaa`): eww's `rgba(5, 8, 11, 0.45)` is `#05080B73` (0.45 × 255 ≈ 0x73).
 
 /// UI font (monospace, so text widths are predictable for the Go menu position).
 pub const FONT: &str = "JetBrainsMono Nerd Font Mono";
@@ -10,18 +10,18 @@ pub const TEXT_SIZE: f32 = 13.0;
 pub const ICON_SIZE: f32 = 22.0;
 
 // palette.toml
-pub const FG: &str = "#E6F0FA"; // sky: main text
+pub const FG: &str = "#E6F0F9"; // sky: main text
 pub const DIM: &str = "#8DA0B0"; // secondary text (ansi 12)
-pub const ACCENT: &str = "#BCE3FF"; // ice
-pub const INK: &str = "#06070B"; // text on ice
+pub const ACCENT: &str = "#BDE1FF"; // ice
+pub const INK: &str = "#05080B"; // text on ice
 
 // translucent fills from eww.scss; Hyprland's layer blur frosts them, and their
 // alpha must stay above the blur rule's ignore_alpha (0.3)
-pub const BAR_BG: &str = "#06070B73"; // rgba(6,7,11,.45): bar, dock, menus, panel
-pub const HOVER: &str = "#E6F0FA1F"; // rgba(230,240,250,.12)
-pub const CARD: &str = "#E6F0FA12"; // rgba(230,240,250,.07)
-pub const LINE: &str = "#E6F0FA1A"; // rgba(230,240,250,.10): borders, separators
-pub const INACTIVE_BORDER: &str = "#0F1318"; // Hyprland inactive_border (charcoal)
+pub const BAR_BG: &str = "#05080B73"; // rgba(5,8,11,.45): bar, dock, menus, panel
+pub const HOVER: &str = "#E6F0F91F"; // rgba(230,240,249,.12)
+pub const CARD: &str = "#E6F0F912"; // rgba(230,240,249,.07)
+pub const LINE: &str = "#E6F0F91A"; // rgba(230,240,249,.10): borders, separators
+pub const INACTIVE_BORDER: &str = "#0F151A"; // Hyprland inactive_border (charcoal)
 
 /// Bar height in pixels.
 pub const BAR_HEIGHT: f32 = 36.0;
@@ -79,8 +79,8 @@ pub mod slider {
     pub const TRACK: f32 = 10.0;
     /// hit area around the track, so it's easy to grab
     pub const HEIGHT: f32 = 22.0;
-    /// rgba(230,240,250,.15)
-    pub const TRACK_BG: &str = "#E6F0FA26";
+    /// rgba(230,240,249,.15)
+    pub const TRACK_BG: &str = "#E6F0F926";
 }
 
 /// Control center (eww `cc` window, `.panel`, `.card`, `.row`, `.bubble`).
@@ -106,7 +106,7 @@ pub mod cc {
     pub const ROW_GAP: f32 = 4.0;
     /// `.bubble { min-width: 30px; min-height: 30px; border-radius: 15px }`, rgba(.14)
     pub const BUBBLE: f32 = 30.0;
-    pub const BUBBLE_BG: &str = "#E6F0FA24";
+    pub const BUBBLE_BG: &str = "#E6F0F924";
     /// `.row-sub, .song { font-size: 12px }`
     pub const SMALL: f32 = 12.0;
     /// spacing inside a row / slider line / media row
@@ -145,7 +145,7 @@ pub mod dock {
     pub const GAP: f32 = 6.0;
     /// `.ws { transition: all 150ms }`
     pub const ANIM_MS: u64 = 150;
-    /// dot fills: rgba(230,240,250,.35), hover .6, active = ice accent
-    pub const DOT_FILL: &str = "#E6F0FA59";
-    pub const DOT_HOVER: &str = "#E6F0FA99";
+    /// dot fills: rgba(230,240,249,.35), hover .6, active = ice accent
+    pub const DOT_FILL: &str = "#E6F0F959";
+    pub const DOT_HOVER: &str = "#E6F0F999";
 }

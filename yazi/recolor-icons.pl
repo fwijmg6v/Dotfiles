@@ -9,15 +9,15 @@ use List::Util qw(max min);
 
 # [upper hue bound, colour]; first bucket whose bound exceeds the hue wins
 my @hues = (
-	[15,  '#FF6B7E'],  # red      (ghostty 1)
-	[40,  '#F0A57B'],  # orange   (added, ice-softened)
-	[70,  '#E5C07B'],  # yellow   (ghostty 3)
-	[165, '#98C379'],  # green    (ghostty 2)
-	[185, '#BCE3FF'],  # cyan     (accent, ghostty 6)
-	[250, '#8CC8FF'],  # blue     (added, ice-softened)
-	[300, '#C678DD'],  # purple   (ghostty 5)
-	[340, '#D688ED'],  # pink     (ghostty 13)
-	[361, '#FF6B7E'],  # red again
+	[15,  '#F7939B'],  # red      (ghostty 1)
+	[40,  '#EF9F67'],  # orange   (added, ice-softened)
+	[70,  '#D7AE52'],  # yellow   (ghostty 3)
+	[165, '#8AC77D'],  # green    (ghostty 2)
+	[185, '#BDE1FF'],  # cyan     (accent, ghostty 6)
+	[250, '#6EBCFC'],  # blue     (added, ice-softened)
+	[300, '#D19CE9'],  # purple   (ghostty 5)
+	[340, '#E7BAFB'],  # pink     (ghostty 13)
+	[361, '#F7939B'],  # red again
 );
 
 sub ice {
@@ -26,7 +26,7 @@ sub ice {
 	my ($l, $d) = (($max + $min) / 2, $max - $min);
 	my $s = $d == 0 ? 0 : $d / (1 - abs(2 * $l - 1));
 	if ($s < 0.25 || $d < 0.12) {    # greys and near-greys
-		return $l > 0.75 ? '#E6F0FA' : $l > 0.45 ? '#8DA0B0' : '#7D8B99';
+		return $l > 0.75 ? '#E6F0F9' : $l > 0.45 ? '#8DA0B0' : '#7C8B99';
 	}
 	my $h = $max == $r ? 60 * (($g - $b) / $d)
 	      : $max == $g ? 60 * (($b - $r) / $d + 2)
