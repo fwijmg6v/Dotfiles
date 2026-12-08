@@ -7,13 +7,13 @@
 hl.on("hyprland.start", function()
 	hl.exec_cmd(Programs.terminal)
 	hl.exec_cmd("awww-daemon")
-	hl.exec_cmd('awww img ~/Pictures/Wallpapers/"Radial Blue.png"') -- quoted: the name has a space
+	hl.exec_cmd('awww img ~/.config/hypr/assets/Wallpapers/"Radial Blue.png"') -- quoted: the name has a space
 	-- Amane shell (amane/, stowed to ~/.config/amane): bar + workspace dock on every
 	-- monitor, power/Go menus, control center. `amane run` starts the build that
 	-- `amane compile` saved; full path since ~/.cargo/bin may not be on Hyprland's PATH.
 	-- Stuck? `pkill -x amane-shell` from any terminal or TTY.
 	hl.exec_cmd("~/.cargo/bin/amane run")
-	hl.exec_cmd("kanata --cfg ~/Documents/Graphite.kbd")
+	hl.exec_cmd("kanata --cfg ~/.config/hypr/assets/Graphite.kbd")
 	-- KDE Connect (phone clipboard, files, notifications). Hyprland skips the
 	-- package's /etc/xdg/autostart entry. Phones on the LAN are only reachable
 	-- with Mullvad's local network sharing on: mullvad lan set allow
