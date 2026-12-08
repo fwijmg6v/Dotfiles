@@ -26,6 +26,9 @@ $java\
 $kotlin\
 $haskell\
 $python\
+$zig\
+$typst\
+$lua\
 [](fg:steel bg:border)\
 $docker_context\
 $conda\
@@ -201,6 +204,22 @@ format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 symbol = ""
 style = "bg:steel"
 format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:ink bg:steel)]($style)'
+
+# same icons as the nvim statusline (nvim/lua/config/statusline.lua)
+[zig]
+symbol = ""
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
+
+[typst]
+symbol = ""
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
+
+[lua]
+symbol = ""
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [docker_context]
 symbol = ""
