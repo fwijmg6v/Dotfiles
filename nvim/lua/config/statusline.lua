@@ -46,7 +46,7 @@ local modes = {
 	t = { "TERMINAL", p.sky },
 }
 
--- same symbols as the starship language modules, plus zig and lua
+-- same symbols as the starship language modules, plus zig, typst and lua
 local ft_icons = {
 	c = "",
 	cpp = "",
@@ -60,6 +60,7 @@ local ft_icons = {
 	haskell = "",
 	python = "",
 	zig = "",
+	typst = "",
 	lua = "",
 }
 

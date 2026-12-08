@@ -21,6 +21,7 @@ return {
 				"yaml-language-server",
 				"json-lsp",
 				"openscad-lsp",
+				"tinymist", -- Typst (also used by typst-preview.nvim, see typst.lua)
 				-- formatters (used by conform.lua)
 				"stylua",
 			},
@@ -67,6 +68,11 @@ return {
 				-- Zig: zls comes from pacman (`zig` + `zls`), not mason, because zls
 				-- has to match the installed zig version and Arch keeps the two in step
 				zls = {},
+				-- Typst: completion, diagnostics, and formatting on save through
+				-- conform's lsp_format fallback (tinymist runs typstyle itself)
+				tinymist = {
+					settings = { formatterMode = "typstyle" },
+				},
 			}
 
 			for name, cfg in pairs(servers) do
