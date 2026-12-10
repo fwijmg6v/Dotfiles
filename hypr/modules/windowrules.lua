@@ -98,6 +98,14 @@ hl.window_rule({
 	opacity = "0.95 override 0.80 override",
 })
 
+-- zathura stays solid: the global opacity makes it see-through but it never gets
+-- blurred, so the transparency is just noise over a PDF.
+hl.window_rule({
+	name = "zathura-opaque",
+	match = { class = "^org\\.pwmt\\.zathura$" },
+	opacity = "1.0 override 1.0 override",
+})
+
 -- yazi file picker from xdg-desktop-portal-termfilechooser (class set in its config)
 hl.window_rule({
 	name = "filechooser",
