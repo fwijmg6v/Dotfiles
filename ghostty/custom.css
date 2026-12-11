@@ -1,11 +1,9 @@
-/* Ghostty's GTK chrome in the ice palette (same colours as amane/src/theme.rs):
- * right-click menu, dialogs, toasts, command palette and the small overlays.
- * Loaded by gtk-custom-css in config.ghostty. Tweak live with
+/* Ghostty's GTK chrome like Amane (amane/src/theme.rs): right-click menu,
+ * dialogs, toasts, command palette and the small overlays. Tweak live with
  *   GTK_DEBUG=interactive ghostty
- * (window-theme = ghostty already colours the window from background/foreground)
  */
 
-/* libadwaita colours: accent, popovers, dialogs, cards */
+/* libadwaita's variables, plus the shape shared by everything below */
 :root {
   --accent-color: #BDE1FF;
   --accent-bg-color: #BDE1FF;
@@ -19,23 +17,25 @@
   --dialog-fg-color: #E6F0F9;
   --card-bg-color: rgba(230, 240, 249, 0.07);
   --border-color: rgba(230, 240, 249, 0.10);
+
+  --radius: 10px;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* UI text (tab titles, right-click menu, dialogs, toasts) in the terminal's font,
- * like the amane bar. The terminal text itself is drawn by Ghostty's renderer and
- * keeps font-family from config.ghostty. Popovers are listed too in case they
- * don't inherit from the window. */
+/* UI text (tab titles, menus, dialogs, toasts) in the terminal's font. The
+ * terminal text itself is drawn by Ghostty and uses config.ghostty's font.
+ * Popovers are listed in case they don't inherit from the window. */
 window,
 popover {
   font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
 }
 
-/* right-click menu: like the amane power/go menus */
+/* right-click menu, like Amane's power/Go menus */
 popover > contents {
   padding: 5px;
-  border-radius: 10px;
-  border: 1px solid rgba(230, 240, 249, 0.10);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
 }
 
 popover.menu modelbutton {
@@ -44,48 +44,47 @@ popover.menu modelbutton {
 }
 
 popover.menu modelbutton:hover {
-  background-color: #BDE1FF;
-  color: #05080B;
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
 }
 
 popover.menu separator {
   margin: 5px 10px;
-  background-color: rgba(230, 240, 249, 0.10);
+  background-color: var(--border-color);
 }
 
-/* dialogs (close confirm, clipboard access, command palette) */
+/* close confirm, clipboard access, command palette */
 dialog sheet {
-  border: 1px solid rgba(230, 240, 249, 0.10);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
 }
 
-/* toasts ("Copied to clipboard", "Reloaded the configuration") */
+/* "Copied to clipboard", "Reloaded the configuration" */
 toast {
-  border-radius: 10px;
-  background-color: #090E12;
-  color: #E6F0F9;
-  border: 1px solid rgba(230, 240, 249, 0.10);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border-radius: var(--radius);
+  background-color: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
 }
 
-/* overlays inside the terminal: resize size, search bar, links, key chords */
+/* in the terminal: resize size, search bar, links, key chords */
 label.resize-overlay,
 label.url-overlay,
 .search-overlay,
 .key-state-overlay {
-  background-color: #090E12;
-  color: #E6F0F9;
-  outline-color: rgba(230, 240, 249, 0.10);
+  background-color: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+  outline-color: var(--border-color);
 }
 
 label.resize-overlay,
 .search-overlay,
 .key-state-overlay {
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
-/* Tab bar: left solid on purpose (ink from window-theme = ghostty and the GTK
- * theme); only the terminal is frosted. For a frosted tab bar instead, see
- * commit a6cb2c1: translucent --headerbar-bg-color on `window:root` plus
- * `window { backdrop-filter: blur(20px) }` (needed since GTK 4.24 so Hyprland
- * blurs the header too). */
+/* The tab bar stays solid on purpose; only the terminal is frosted. For a
+ * frosted tab bar see commit a6cb2c1: a translucent --headerbar-bg-color on
+ * `window:root` plus `window { backdrop-filter: blur(20px) }` (since GTK 4.24
+ * Hyprland only blurs the regions GTK announces). */

@@ -1,8 +1,4 @@
-# ==========================================
-# 1. COLOR PALETTE (Light Blue & Saturated Black)
-# ==========================================
-
-# Saturated Ink Black background & Soft Sky Blue foreground
+# colours (palette.toml)
 background = #05080B
 foreground = #E6F0F9
 cursor-color = #BDE1FF
@@ -10,7 +6,7 @@ cursor-text  = #05080B
 selection-background = #0F151A
 selection-foreground = #BDE1FF
 
-# Normal Colors
+# normal
 palette = 0=#05080B
 palette = 1=#F7939B
 palette = 2=#8AC77D
@@ -19,8 +15,7 @@ palette = 4=#7C8B99
 palette = 5=#D19CE9
 palette = 6=#BDE1FF
 palette = 7=#E6F0F9
-
-# Bright Colors
+# bright
 palette = 8=#0F151A
 palette = 9=#FFB3B9
 palette = 10=#ABDEA0
@@ -31,26 +26,18 @@ palette = 14=#D3EBFF
 palette = 15=#F4F8FB
 
 
-# ==========================================
-# 2. TRANSPARENCY & FROSTED BLUR
-# ==========================================
-
-# Opacity aligned with Hyprland active_opacity (0.92)
+# transparency: only the terminal area; Hyprland skips its global opacity for
+# Ghostty (hypr/modules/windowrules.lua) and blurs behind it
 background-opacity = 0.66
-# Enables compositor background blur pass
 background-blur = true
 
 
-# ==========================================
-# 3. TYPOGRAPHY & WINDOW DECORATIONS
-# ==========================================
-
+# font and window
 font-family = "JetBrainsMono Nerd Font"
 font-size = 11.5
 font-style = SemiBold
 font-style-bold = Bold
 font-family = "Apple Color Emoji"
-# Minimal borderless window matching your Hyprland gaps
 window-padding-x = 14
 window-padding-y = 12
 # fill the padding with the nearest cell's colour: nvim (and other full-screen
@@ -59,20 +46,13 @@ window-padding-color = extend
 window-decoration = false
 
 
-# ==========================================
-# 4. CURSOR & CLOUDY ANIMATIONS
-# ==========================================
-
+# cursor
 cursor-style = block
 cursor-style-blink = true
-# Smooth cursor movement physics matching your cloud spring feel
 cursor-click-to-move = true
 
 
-# ==========================================
-# 5. INTEGRATION & PERFORMANCE
-# ==========================================
-
+# behaviour
 mouse-hide-while-typing = true
 confirm-close-surface = false
 shell-integration = fish
@@ -80,13 +60,9 @@ shell-integration = fish
 clipboard-paste-protection = false
 
 
-# ==========================================
-# 6. POPUPS & GTK CHROME (ice palette, like amane)
-# ==========================================
-
-# menus, dialogs and toasts take background/foreground from above
+# GTK chrome: menus, dialogs and toasts take background/foreground from above,
+# custom.css (next to this file) rounds and colours them like Amane
 window-theme = ghostty
-# rounded ice-styled menus, toasts and overlays (path is relative to this file)
 gtk-custom-css = custom.css
 # search matches: dim blue for the others, accent for the current one
 search-background = #8DA0B0
@@ -95,9 +71,7 @@ search-selected-background = #BDE1FF
 search-selected-foreground = #05080B
 
 
-# ==========================================
-# 7. KEYBINDS
-# ==========================================
+# keybinds
 # Ghostty's defaults stay: letters match what Graphite types (like ctrl+c in
 # the browser), e.g. ctrl+shift+t new tab, alt+1..9 tab,
 # ctrl+tab / ctrl+page_up/down next/prev tab, ctrl+shift+c/v copy/paste,

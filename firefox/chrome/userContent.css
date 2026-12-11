@@ -1,42 +1,45 @@
 /* Firefox ESR 153's own pages in the ice_mono palette (palette.toml).
  *
  * userChrome.css does the window around the page; this does the pages Firefox
- * draws itself: new tab/home and about: pages (settings, add-ons, ...).
- * Websites are left alone. about:blank is left alone too: sites use blank
- * frames inside their own pages, and the Dark theme already keeps empty tabs
- * dark.
+ * draws itself: new tab/home and the about: pages (settings, add-ons, ...).
+ * Websites are left alone.
  *
  * Names checked in the esr153 source (design-system tokens-shared.css,
  * newtab activity-stream.css). User stylesheet, so everything needs !important.
  */
 
-/* new tab and home page */
-@-moz-document url("about:newtab"), url("about:home") {
-  :root {
-    --newtab-background-color: #05080B !important;           /* ink */
-    --newtab-background-color-secondary: #0F151A !important; /* charcoal: cards, search box */
-    --newtab-text-primary-color: #E6F0F9 !important;         /* sky */
-    --newtab-text-secondary-color: #A4B9CB !important;       /* slate */
-    --newtab-primary-action-background: #BDE1FF !important; /* ice */
-    --newtab-element-hover-color: #161D23 !important;        /* border */
-  }
-}
-
-/* settings, add-ons and the other about: pages (shared design tokens) */
 @-moz-document url-prefix("about:") {
   :root {
-    --background-color-canvas: #05080B !important;
-    --background-color-box: #0F151A !important;
-    --background-color-list-item-hover: #161D23 !important;
-    --text-color: #E6F0F9 !important;
-    --text-color-deemphasized: #A4B9CB !important;
-    --border-color: #161D23 !important;
-    --color-accent-primary: #BDE1FF !important;
-    --color-accent-primary-hover: #E0F1FF !important;
-    --color-accent-primary-active: #A4B9CB !important;
-    --link-color: #BDE1FF !important;
-    --link-color-hover: #E0F1FF !important;
-    --focus-outline-color: #BDE1FF !important;
+    /* palette.toml */
+    --ice-ink: #05080B;
+    --ice-charcoal: #0F151A;
+    --ice-border: #161D23;
+    --ice-slate: #A4B9CB;
+    --ice-sky: #E6F0F9;
+    --ice-ice: #BDE1FF;
+    --ice-focus: #E0F1FF;
+
+    /* new tab and home */
+    --newtab-background-color: var(--ice-ink) !important;
+    --newtab-background-color-secondary: var(--ice-charcoal) !important; /* cards, search box */
+    --newtab-text-primary-color: var(--ice-sky) !important;
+    --newtab-text-secondary-color: var(--ice-slate) !important;
+    --newtab-primary-action-background: var(--ice-ice) !important;
+    --newtab-element-hover-color: var(--ice-border) !important;
+
+    /* settings, add-ons and the other about: pages (shared design tokens) */
+    --background-color-canvas: var(--ice-ink) !important;
+    --background-color-box: var(--ice-charcoal) !important;
+    --background-color-list-item-hover: var(--ice-border) !important;
+    --text-color: var(--ice-sky) !important;
+    --text-color-deemphasized: var(--ice-slate) !important;
+    --border-color: var(--ice-border) !important;
+    --color-accent-primary: var(--ice-ice) !important;
+    --color-accent-primary-hover: var(--ice-focus) !important;
+    --color-accent-primary-active: var(--ice-slate) !important;
+    --link-color: var(--ice-ice) !important;
+    --link-color-hover: var(--ice-focus) !important;
+    --focus-outline-color: var(--ice-ice) !important;
   }
 
   /* same font as the browser UI */

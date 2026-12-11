@@ -96,7 +96,7 @@ menupopup :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
   font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace !important;
 }
 
-/* ===== Sidebery =====
+/* Sidebery
  * From Sidebery's README ("How to hide native tabs", option 2), adapted to
  * ESR 153 and written flat instead of nested:
  *  - <sidebar-main> has no id in ESR 153, so it's matched by element name
