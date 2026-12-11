@@ -59,7 +59,7 @@ pub mod menu {
     /// window: `:geometry (geometry :x "8px" :y "6px" :width "200px")`
     pub const WIDTH: f32 = 200.0;
     pub const X: i32 = 8;
-    pub const Y: i32 = 6;
+    pub const Y: i32 = 0;
     /// `.menu { margin: 4px; padding: 5px; border-radius: 10px; border: 1px }`
     pub const MARGIN: f32 = 4.0;
     pub const PAD: f32 = 5.0;
@@ -88,17 +88,17 @@ pub mod cc {
     /// `:geometry (geometry :x "8px" :y "6px" :width "320px" :anchor "top right")`
     pub const WIDTH: f32 = 320.0;
     pub const X: i32 = 8;
-    pub const Y: i32 = 6;
+    pub const Y: i32 = super::menu::Y;
     /// `.panel { margin: 4px; padding: 12px; border-radius: 16px; border: 1px }`
     pub const MARGIN: f32 = 4.0;
     pub const PAD: f32 = 12.0;
-    pub const RADIUS: f32 = 16.0;
+    pub const RADIUS: f32 = super::menu::RADIUS;
     pub const BORDER: f32 = 1.0;
     /// `:spacing 10` between cards
     pub const CARD_GAP: f32 = 10.0;
     /// `.card { padding: 10px; border-radius: 12px }`
     pub const CARD_PAD: f32 = 10.0;
-    pub const CARD_RADIUS: f32 = 12.0;
+    pub const CARD_RADIUS: f32 = super::cc::RADIUS * 0.7;
     /// `.row { padding: 4px 6px; border-radius: 10px }`, rows `:spacing 4`
     pub const ROW_PAD_Y: f32 = 4.0;
     pub const ROW_PAD_X: f32 = 6.0;
