@@ -6,7 +6,7 @@ use amane::{
     Service, Start, Vertical, Widget, Zone, children,
 };
 
-use crate::parse::{self, Tailnet, Vpn};
+use crate::parse;
 use crate::services::clock::Clock;
 use crate::services::focus::Focus;
 use crate::services::net::{Mullvad, Tailscale, Wired};
@@ -107,17 +107,17 @@ fn right(monitor: &str) -> Row {
     Row::new(children![status(), margin, cc, clock()]).align(Center)
 }
 
-/// Status indicators, not clickable: VPNs only while connected, ethernet dim
-/// while disconnected, then the volume glyph.
+/// Status indicators, not clickable: VPNs only while on (or just switched on),
+/// ethernet dim while off, then the volume glyph.
 fn status() -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
-    if Mullvad::read().state == Vpn::Connected {
+    if Mullvad::read().shown_on() {
         items.push(Box::new(ui::icon("mullvad", bar::STATUS_ICON)));
     }
-    if Tailscale::read().state == Tailnet::Running {
+    if Tailscale::read().shown_on() {
         items.push(Box::new(ui::icon("tailscale", bar::STATUS_ICON)));
     }
-    let ethernet_on = Wired::read().ethernet.on;
+    let ethernet_on = Wired::read().shown_on();
     let ethernet = ui::icon("ethernet", bar::STATUS_ICON);
     items.push(Box::new(if ethernet_on {
         ethernet

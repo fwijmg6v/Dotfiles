@@ -14,7 +14,7 @@ use amane::{
 
 use crate::parse::{Tailnet, Vpn};
 use crate::services::ddc::{self, Ddc};
-use crate::services::net::{Mullvad, Tailscale, Wired};
+use crate::services::net::{self, Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, cc};
 use crate::{hover, parse, ui};
@@ -102,49 +102,35 @@ fn dim(text: &str) -> amane::Text {
 // ---------------- connections ----------------
 
 fn connections(monitor: &str) -> Card {
-    let ethernet = Wired::read().ethernet.clone();
-    let vpn = Mullvad::read().state;
-    let tailscale = Tailscale::read().state;
+    let wired = Wired::read();
+    let ethernet_on = wired.shown_on();
+    let ethernet_subtitle = match wired.pending_on() {
+        Some(on) => String::from(transition(on)),
+        None if wired.ethernet.on => wired.ethernet.connection.clone(),
+        None if wired.ethernet.device.is_empty() => String::from("No adapter"),
+        None => String::from("Not connected"),
+    };
+    drop(wired);
 
-    let ethernet_subtitle = if ethernet.on {
-        ethernet.connection.clone()
-    } else if ethernet.device.is_empty() {
-        String::from("No adapter")
-    } else {
-        String::from("Not connected")
+    let mullvad = Mullvad::read();
+    let vpn_on = mullvad.shown_on();
+    let vpn_subtitle = match (mullvad.pending_on(), mullvad.state) {
+        (Some(on), _) => transition(on),
+        (None, Vpn::Connected) => "Connected",
+        (None, Vpn::Connecting) => "Connecting…",
+        (None, Vpn::Off) => "Off",
     };
-    // no adapter: nothing to toggle
-    let ethernet_command = if ethernet.device.is_empty() {
-        String::from("true")
-    } else {
-        format!(
-            "nmcli device {} '{}'",
-            if ethernet.on { "disconnect" } else { "connect" },
-            ethernet.device
-        )
+    drop(mullvad);
+
+    let tailscale = Tailscale::read();
+    let tailscale_on = tailscale.shown_on();
+    let tailscale_subtitle = match (tailscale.pending_on(), tailscale.state) {
+        (Some(on), _) => transition(on),
+        (None, Tailnet::Running) => "Connected",
+        (None, Tailnet::NeedsLogin) => "Needs login",
+        (None, Tailnet::Off) => "Off",
     };
-    let vpn_on = vpn == Vpn::Connected;
-    let vpn_subtitle = match vpn {
-        Vpn::Connected => "Connected",
-        Vpn::Connecting => "Connecting…",
-        Vpn::Off => "Off",
-    };
-    let vpn_command = if vpn_on {
-        "mullvad disconnect"
-    } else {
-        "mullvad connect"
-    };
-    let tailscale_on = tailscale == Tailnet::Running;
-    let tailscale_subtitle = match tailscale {
-        Tailnet::Running => "Connected",
-        Tailnet::NeedsLogin => "Needs login",
-        Tailnet::Off => "Off",
-    };
-    let tailscale_command = if tailscale_on {
-        "tailscale down"
-    } else {
-        "tailscale up"
-    };
+    drop(tailscale);
 
     let rows = [
         connection_row(
@@ -152,8 +138,8 @@ fn connections(monitor: &str) -> Card {
             "ethernet",
             "Ethernet",
             &ethernet_subtitle,
-            ethernet.on,
-            ethernet_command,
+            ethernet_on,
+            net::toggle_ethernet,
         ),
         connection_row(
             monitor,
@@ -161,7 +147,7 @@ fn connections(monitor: &str) -> Card {
             "Mullvad",
             vpn_subtitle,
             vpn_on,
-            vpn_command.into(),
+            net::toggle_mullvad,
         ),
         connection_row(
             monitor,
@@ -169,7 +155,7 @@ fn connections(monitor: &str) -> Card {
             "Tailscale",
             tailscale_subtitle,
             tailscale_on,
-            tailscale_command.into(),
+            net::toggle_tailscale,
         ),
     ];
     let height = rows.iter().map(|(_, h)| h).sum::<f32>() + cc::ROW_GAP * 2.0;
@@ -180,15 +166,24 @@ fn connections(monitor: &str) -> Card {
     card(Column::new(column).gap(cc::ROW_GAP), height)
 }
 
+/// Subtitle while a clicked toggle is on its way.
+fn transition(on: bool) -> &'static str {
+    if on {
+        "Connecting…"
+    } else {
+        "Disconnecting…"
+    }
+}
+
 /// One connection row: round icon (ice with a dark icon when on), name and
-/// status; a click runs `command` (toggle).
+/// status; a click runs `toggle`.
 fn connection_row(
     monitor: &str,
     icon: &str,
     title: &str,
     subtitle: &str,
     on: bool,
-    command: String,
+    toggle: fn(),
 ) -> Card {
     let key = format!("cc-{icon}");
     let height = 2.0 * cc::ROW_PAD_Y
@@ -221,7 +216,7 @@ fn connection_row(
         })
         .align_child(Start, Center)
         .on_hover(hover::track(monitor, key))
-        .on_click(move |_| amane::spawn(&command))
+        .on_click(move |_| toggle())
         .child(
             Row::new(children![bubble, text])
                 .gap(cc::INNER_GAP)
