@@ -1,14 +1,7 @@
----------------------
----- MY PROGRAMS ----
----------------------
-
--- NOTE: these must be a global table, not `local` vars.
--- Each require()'d file is its own Lua scope, so a plain
--- `local terminal = "ghostty"` here would be invisible in
--- modules/autostart.lua or modules/keybinds.lua.
-
+-- A global, not locals: each require()d module is its own Lua scope, and
+-- autostart.lua and keybinds.lua need these.
 Programs = {
 	terminal = "ghostty",
-	fileManager = "ghostty -e yazi",
+	file_manager = "ghostty -e yazi",
 	menu = "fuzzel",
 }

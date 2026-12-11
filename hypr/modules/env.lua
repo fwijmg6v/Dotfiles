@@ -1,13 +1,7 @@
--------------------------------
----- ENVIRONMENT VARIABLES ----
--------------------------------
+local CURSOR_SIZE = "24"
+hl.env("XCURSOR_SIZE", CURSOR_SIZE)
+hl.env("HYPRCURSOR_SIZE", CURSOR_SIZE)
 
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
-
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-
--- Default editor for everything started in the session (sh scripts, git, sudoedit,
--- crontab), not just interactive fish.
+-- for everything started in the session (scripts, git, sudoedit), not just fish
 hl.env("EDITOR", "nvim")
 hl.env("VISUAL", "nvim")

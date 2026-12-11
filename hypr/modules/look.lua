@@ -1,8 +1,3 @@
------------------------
----- LOOK AND FEEL ----
------------------------
-
--- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
 	general = {
 		gaps_in = 5,
@@ -14,11 +9,8 @@ hl.config({
 			inactive_border = { colors = { "rgba(05080Bff)", "rgba(0F151Aff)" }, angle = 45 },
 		},
 
-		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
 		resize_on_border = false,
-
-		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
-		allow_tearing = true,
+		allow_tearing = true, -- only where a window rule asks for it (immediate)
 
 		layout = "dwindle",
 		snap = {
@@ -31,10 +23,10 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 8, -- integer, pixel radius
-		rounding_power = 2, -- float, flattens the curve into a squircle (2 = perfect circle)
+		rounding = 8,
+		rounding_power = 2, -- 2 = circular corners, higher = squircle
 
-		-- Change transparency of focused and unfocused windows
+		-- every window; windowrules.lua overrides it per app
 		active_opacity = 0.86,
 		inactive_opacity = 0.76,
 
@@ -48,28 +40,25 @@ hl.config({
 
 		blur = {
 			enabled = true,
-			size = 3, -- bumped from 1: actually visible frosted-glass now
-			passes = 3, -- 3-4 passes gives that silky, diffused frosted glass look
+			size = 3,
+			passes = 3,
 			new_optimizations = true,
 
-			-- Variant
+			-- try the other variants live with scripts/blur-try
 			variant = "haze",
 			haze = {
-
 				intensity = 0,
 				iridescence = 0,
 			},
-			-- Softening & Color Balance
-			vibrancy = 1, -- Keeps colors natural without oversaturating
+			vibrancy = 1,
 			vibrancy_darkness = 0.0,
-			brightness = 0.4, -- Keeps light blue highlights clean
-			contrast = 2, -- Prevents harsh, clipped contrast
-			noise = 0.03, -- Micro-grain to prevent color banding on dark gradients
+			brightness = 0.4,
+			contrast = 2,
+			noise = 0.03, -- against banding on dark gradients
 
-			-- UI & Depth enhancements
-			popups = true, -- Blurs context menus and tooltips
+			popups = true, -- context menus and tooltips
 			popups_ignorealpha = 0.6,
-			ignore_opacity = true, -- Applies blur behind transparent window regions
+			ignore_opacity = true, -- blur behind translucent windows too
 		},
 		motion_blur = {
 			enabled = false,
