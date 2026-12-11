@@ -1,33 +1,33 @@
--- ~/.config/nvim/lua/config/options.lua
-
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
-local o = vim.opt
+local INDENT = 2
+local opt = vim.opt
 
-o.number = true
-o.relativenumber = true
-o.signcolumn = "yes"
-o.cursorline = true
-o.scrolloff = 8
-o.termguicolors = true
+opt.clipboard = "unnamedplus"
+opt.number = true
+opt.relativenumber = true
+opt.signcolumn = "yes"
+opt.cursorline = true
+opt.scrolloff = 8
+opt.termguicolors = true
 
-o.shiftwidth = 2
-o.tabstop = 2
-o.softtabstop = 2
-o.expandtab = true
-o.smartindent = true
+opt.shiftwidth = INDENT
+opt.tabstop = INDENT
+opt.softtabstop = INDENT
+opt.expandtab = true
+opt.smartindent = true
 
-o.ignorecase = true
-o.smartcase = true
+opt.ignorecase = true
+opt.smartcase = true
 
-o.splitright = true
-o.splitbelow = true
+opt.splitright = true
+opt.splitbelow = true
 
-o.undofile = true
-o.swapfile = false
-o.updatetime = 250
+opt.undofile = true
+opt.swapfile = false
+opt.updatetime = 250
 
-o.completeopt = { "menu", "menuone", "noselect" }
+opt.completeopt = { "menu", "menuone", "noselect" }
 
 vim.cmd.colorscheme("icemono")

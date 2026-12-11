@@ -1,4 +1,3 @@
--- ~/.config/nvim/lua/config/statusline.lua
 -- Powerline statusline matching starship.toml: same ice_mono palette, same
 -- segment order and  arrows, so the prompt and the editor look alike.
 --
@@ -11,7 +10,7 @@
 local M = {}
 
 -- starship.toml [palettes.ice_mono]
-local p = {
+local palette = {
 	ice = "#BDE1FF",
 	sky = "#E6F0F9",
 	slate = "#A4B9CB",
@@ -26,28 +25,28 @@ local sep_right = ""
 local sep_left = ""
 
 -- behind the bar's gaps: no colour, so the terminal shows through like in the
--- editor (icemono.lua is transparent). Use p.ink here for a solid bar.
+-- editor (icemono.lua is transparent). Use palette.ink here for a solid bar.
 local fill = "NONE"
 
 -- name and text colour of the first segment (starship's $os spot)
 local modes = {
-	n = { "NORMAL", p.ice },
-	i = { "INSERT", p.sky },
-	v = { "VISUAL", p.slate },
-	V = { "V-LINE", p.slate },
-	["\22"] = { "V-BLOCK", p.slate }, -- <C-v>
-	s = { "SELECT", p.slate },
-	S = { "S-LINE", p.slate },
-	["\19"] = { "S-BLOCK", p.slate }, -- <C-s>
-	R = { "REPLACE", p.coral },
-	c = { "COMMAND", p.ice },
-	r = { "PROMPT", p.ice },
-	["!"] = { "SHELL", p.ice },
-	t = { "TERMINAL", p.sky },
+	n = { "NORMAL", palette.ice },
+	i = { "INSERT", palette.sky },
+	v = { "VISUAL", palette.slate },
+	V = { "V-LINE", palette.slate },
+	["\22"] = { "V-BLOCK", palette.slate }, -- <C-v>
+	s = { "SELECT", palette.slate },
+	S = { "S-LINE", palette.slate },
+	["\19"] = { "S-BLOCK", palette.slate }, -- <C-s>
+	R = { "REPLACE", palette.coral },
+	c = { "COMMAND", palette.ice },
+	r = { "PROMPT", palette.ice },
+	["!"] = { "SHELL", palette.ice },
+	t = { "TERMINAL", palette.sky },
 }
 
 -- same symbols as the starship language modules, plus zig, typst and lua
-local ft_icons = {
+local filetype_icons = {
 	c = "",
 	cpp = "",
 	rust = "",
@@ -114,27 +113,27 @@ local function git_segment(buf)
 		return nil
 	end
 	local text = " " .. head
-	local d = vim.b[buf].gitsigns_status_dict
-	if d then
-		if (d.added or 0) > 0 then
-			text = text .. " +" .. d.added
+	local status = vim.b[buf].gitsigns_status_dict
+	if status then
+		if (status.added or 0) > 0 then
+			text = text .. " +" .. status.added
 		end
-		if (d.changed or 0) > 0 then
-			text = text .. " ~" .. d.changed
+		if (status.changed or 0) > 0 then
+			text = text .. " ~" .. status.changed
 		end
-		if (d.removed or 0) > 0 then
-			text = text .. " -" .. d.removed
+		if (status.removed or 0) > 0 then
+			text = text .. " -" .. status.removed
 		end
 	end
 	return esc(text)
 end
 
 local function lang_segment(buf)
-	local ft = vim.bo[buf].filetype
-	if ft == "" then
+	local filetype = vim.bo[buf].filetype
+	if filetype == "" then
 		return nil
 	end
-	local text = ft_icons[ft] and (ft_icons[ft] .. " " .. ft) or ft
+	local text = filetype_icons[filetype] and (filetype_icons[filetype] .. " " .. filetype) or filetype
 	local names = {}
 	for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
 		names[#names + 1] = client.name
@@ -146,14 +145,14 @@ local function lang_segment(buf)
 end
 
 local function diag_segment(buf)
-	local n = vim.diagnostic.count(buf)
-	local sev = vim.diagnostic.severity
+	local counts = vim.diagnostic.count(buf)
+	local severity = vim.diagnostic.severity
 	local parts = {}
-	if (n[sev.ERROR] or 0) > 0 then
-		parts[#parts + 1] = color(p.coral, p.border) .. " " .. n[sev.ERROR]
+	if (counts[severity.ERROR] or 0) > 0 then
+		parts[#parts + 1] = color(palette.coral, palette.border) .. " " .. counts[severity.ERROR]
 	end
-	if (n[sev.WARN] or 0) > 0 then
-		parts[#parts + 1] = color(p.sky, p.border) .. " " .. n[sev.WARN]
+	if (counts[severity.WARN] or 0) > 0 then
+		parts[#parts + 1] = color(palette.sky, palette.border) .. " " .. counts[severity.WARN]
 	end
 	if #parts == 0 then
 		return nil
@@ -163,11 +162,11 @@ end
 
 -- segments left to right; each arrow is drawn in the segment's colour on the
 -- next segment's background (the editor background after the last one)
-local function left(segs)
+local function left(segments)
 	local out = {}
-	for i, s in ipairs(segs) do
-		local next_bg = segs[i + 1] and segs[i + 1].bg or fill
-		out[#out + 1] = color(s.fg, s.bg) .. " " .. s.text .. " " .. color(s.bg, next_bg) .. sep_right
+	for i, segment in ipairs(segments) do
+		local next_bg = segments[i + 1] and segments[i + 1].bg or fill
+		out[#out + 1] = color(segment.fg, segment.bg) .. " " .. segment.text .. " " .. color(segment.bg, next_bg) .. sep_right
 	end
 	return table.concat(out)
 end
@@ -178,26 +177,26 @@ function M.render()
 	local win = vim.g.statusline_winid or vim.api.nvim_get_current_win()
 	local buf = vim.api.nvim_win_get_buf(win)
 
-	local segs = {}
+	local segments = {}
 	local function add(bg, fg, text)
 		if text then
-			segs[#segs + 1] = { bg = bg, fg = fg, text = text }
+			segments[#segments + 1] = { bg = bg, fg = fg, text = text }
 		end
 	end
 
 	local mode = vim.api.nvim_get_mode().mode
-	local m = modes[mode] or modes[mode:sub(1, 1)] or { mode, p.ice }
-	add(p.charcoal, m[2], " " .. m[1]) -- Arch logo, as starship's [os]
-	add(p.ice, p.charcoal, file_segment(buf))
-	add(p.sky, p.charcoal, dir_segment(buf))
-	add(p.slate, p.ink, git_segment(buf))
-	add(p.steel, p.ink, lang_segment(buf))
-	add(p.border, p.sky, diag_segment(buf))
+	local mode_info = modes[mode] or modes[mode:sub(1, 1)] or { mode, palette.ice }
+	add(palette.charcoal, mode_info[2], " " .. mode_info[1]) -- Arch logo, as starship's [os]
+	add(palette.ice, palette.charcoal, file_segment(buf))
+	add(palette.sky, palette.charcoal, dir_segment(buf))
+	add(palette.slate, palette.ink, git_segment(buf))
+	add(palette.steel, palette.ink, lang_segment(buf))
+	add(palette.border, palette.sky, diag_segment(buf))
 
 	-- right end like starship's cmd_duration: ice block behind a 
-	local right = color(p.ice, fill) .. sep_left .. color(p.charcoal, p.ice) .. " %l:%c  %p%% "
+	local right = color(palette.ice, fill) .. sep_left .. color(palette.charcoal, palette.ice) .. " %l:%c  %p%% "
 
-	return left(segs) .. color(p.sky, fill) .. "%=" .. right
+	return left(segments) .. color(palette.sky, fill) .. "%=" .. right
 end
 
 function M.setup()
