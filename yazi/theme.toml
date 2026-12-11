@@ -1,9 +1,8 @@
-# ~/.config/yazi/theme.toml
-# Ice palette from ghostty/config.ghostty (also amane, fuzzel). Keys follow the yazi
-# v26.9.1 preset; anything not set here keeps the stock dark theme.
-#   ink #05080B   surface #0F151A   raised #161D23   line #1D252C
-#   fg  #E6F0F9   dim #8DA0B0       slate #7C8B99    accent #BDE1FF
-#   red #F7939B   green #8AC77D     yellow #D7AE52   magenta #D19CE9
+# Ice palette (palette.toml names). Keys follow the yazi v26.9.1 preset;
+# anything not set here keeps the stock dark theme.
+#   ink #05080B   charcoal #0F151A   border #161D23   line #1D252C
+#   sky #E6F0F9   ansi.12 #8DA0B0    ansi.4 #7C8B99   ice #BDE1FF
+#   coral #F7939B green #8AC77D      yellow #D7AE52   magenta #D19CE9
 #   orange #EF9F67  blue #6EBCFC  (icons only, see recolor-icons.pl)
 
 [mgr]

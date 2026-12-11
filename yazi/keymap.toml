@@ -1,4 +1,3 @@
-# ~/.config/yazi/keymap.toml
 # Graphite layout, same scheme as nvim: movement on y h a e (QWERTY hjkl spot),
 # shifted movement keys do what shifted hjkl did, displaced commands go to
 # j (yank), n (create, mirrors nvim append) and k (next found).

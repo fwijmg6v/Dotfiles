@@ -1,19 +1,13 @@
-# ==========================================
-# 1. ENVIRONMENT & INITIALIZATION
-# ==========================================
-
-# Disable the default interactive greeting
 set -g fish_greeting ""
 
-# Ensure interactive session settings
 if status is-interactive
-    # Set default editor
+    # also set for the whole Hyprland session (hypr/modules/env.lua); this covers TTYs
     set -gx EDITOR nvim
     set -gx VISUAL nvim
 
-    # Vi mode; the Graphite remaps live in functions/fish_user_key_bindings.fish
+    # vi mode; the Graphite remaps are in functions/fish_user_key_bindings.fish
     set -g fish_key_bindings fish_vi_key_bindings
-    # Cursor shows the mode: block = normal/visual, bar = insert
+    # cursor shows the mode: block = normal/visual, line = insert
     set -g fish_cursor_default block
     set -g fish_cursor_visual block
     set -g fish_cursor_insert line
@@ -22,48 +16,44 @@ if status is-interactive
 end
 
 
-# ==========================================
-# 2. SYNTAX HIGHLIGHTING (Light Blue & Ink Black)
-# ==========================================
+# syntax colours (palette.toml)
+set -l ink 05080B
+set -l charcoal 0F151A
+set -l steel 6C7D8B
+set -l ansi_blue 7C8B99
+set -l slate A4B9CB
+set -l secondary C3D5E5
+set -l sky E6F0F9
+set -l ice BDE1FF
+set -l coral F7939B
 
-# Base Text & Primary Command
-set -g fish_color_normal E6F0F9
-set -g fish_color_command BDE1FF --bold
-set -g fish_color_keyword B5D6F5 --bold
+set -g fish_color_normal $sky
+set -g fish_color_command $ice --bold
+set -g fish_color_keyword $secondary --bold
+set -g fish_color_param $slate
+set -g fish_color_option $slate
+set -g fish_color_quote $ice
+set -g fish_color_redirection $sky
+set -g fish_color_operator $ice
+set -g fish_color_escape $ice
+set -g fish_color_comment $steel
+set -g fish_color_error $coral
+set -g fish_color_autosuggestion $steel
+set -g fish_color_selection --background=$charcoal $ice
+set -g fish_color_search_match --background=$charcoal $ice
 
-# Arguments, Options & Variables
-set -g fish_color_param A4B9CB
-set -g fish_color_option A0B8D0
-set -g fish_color_quote BDE1FF
-set -g fish_color_redirection E6F0F9
-
-# Interactive Selections & Autocompletions
-set -g fish_color_autosuggestion 6C7D8B
-set -g fish_color_selection --background=0F151A BDE1FF
-set -g fish_color_search_match --background=0F151A BDE1FF
-
-# Completion Pager Colors
-set -g fish_pager_color_prefix BDE1FF --bold
-set -g fish_pager_color_completion E6F0F9
-set -g fish_pager_color_description A4B9CB
-set -g fish_pager_color_progress 7C8B99 --background=05080B
-
-# Errors & Statements
-set -g fish_color_error F7939B
-set -g fish_color_operator BDE1FF
-set -g fish_color_escape BDE1FF
-set -g fish_color_comment 6C7D8B
+set -g fish_pager_color_prefix $ice --bold
+set -g fish_pager_color_completion $sky
+set -g fish_pager_color_description $slate
+set -g fish_pager_color_progress $ansi_blue --background=$ink
 
 
-# ==========================================
-# 3. HELPFUL ALIASES & FUNCTIONS
-# ==========================================
-
-# Modern Replacements (eza, bat, zoxide)
+# aliases
 if command -q eza
-    alias ls="eza --icons --group-directories-first"
-    alias ll="eza -lh --icons --group-directories-first"
-    alias la="eza -lah --icons --group-directories-first"
+    set -l eza_options --icons --group-directories-first
+    alias ls="eza $eza_options"
+    alias ll="eza -lh $eza_options"
+    alias la="eza -lah $eza_options"
     alias tree="eza --tree --icons"
 else
     alias ls="ls --color=auto"
@@ -75,17 +65,16 @@ if command -q bat
     alias cat="bat --paging=never"
 end
 
-# Navigation & Dotfiles Shortcuts
 alias ..="cd .."
 alias ...="cd ../.."
 alias hypr="nvim ~/.config/hypr/hyprland.lua"
-alias ghostty-config="nvim ~/.config/ghostty/config"
+alias ghostty-config="nvim ~/.config/ghostty/config.ghostty"
 alias fish-config="nvim ~/.config/fish/config.fish"
 
-# Sync fn: make DEST an exact copy of SRC (deletes what SRC doesn't have).
+# Make DEST an exact copy of SRC (deletes what SRC doesn't have).
 # Guards: exactly 2 non-empty args, SRC must be a dir, refuses / and top-level
 # dirs, $HOME and its parents, and SRC/DEST that are equal or nested.
-# Always previews (dry run) and asks; answering no = the old showcase.
+# Always previews (dry run) and asks first; answering no changes nothing.
 function mirror_dir --description 'Mirror SRC into DEST (rsync --delete) after a preview'
     if test (count $argv) -ne 2; or test -z "$argv[1]"; or test -z "$argv[2]"
         echo "usage: mirror_dir SRC DEST   (DEST becomes an exact copy of SRC)" >&2
@@ -95,49 +84,44 @@ function mirror_dir --description 'Mirror SRC into DEST (rsync --delete) after a
         echo "mirror_dir: source '$argv[1]' is not a directory" >&2
         return 1
     end
-    set -l src (path resolve -- $argv[1])
-    set -l dst (path resolve -- $argv[2])
+    set -l source (path resolve -- $argv[1])
+    set -l destination (path resolve -- $argv[2])
 
-    if test (count (string split -n / -- $dst)) -lt 2 # /, /etc, /home, /mnt ...
-        or string match -q -- "$dst/*" "$HOME/" # $HOME or a parent of it
-        or string match -q -- "$dst/*" "$src/" # DEST is SRC or contains it
-        or string match -q -- "$src/*" "$dst/" # DEST is inside SRC
-        echo "mirror_dir: refusing to mirror into '$dst'" >&2
+    if test (count (string split -n / -- $destination)) -lt 2 # /, /etc, /home, /mnt ...
+        or string match -q -- "$destination/*" "$HOME/" # $HOME or a parent of it
+        or string match -q -- "$destination/*" "$source/" # DEST is SRC or contains it
+        or string match -q -- "$source/*" "$destination/" # DEST is inside SRC
+        echo "mirror_dir: refusing to mirror into '$destination'" >&2
         return 1
     end
 
-    set -l plan (rsync -a --delete --dry-run --itemize-changes -- "$src/" "$dst/")
+    set -l plan (rsync -a --delete --dry-run --itemize-changes -- "$source/" "$destination/")
     or return
     if not set -q plan[1]
-        echo "Already in sync: $dst"
+        echo "Already in sync: $destination"
         return 0
     end
-    set -l dels (string replace -rf '^\*deleting\s+' '' -- $plan)
-    echo "$src/  ->  $dst/"
-    echo (math (count $plan) - (count $dels))" to copy/update, "(count $dels)" to DELETE"
-    if set -q dels[1]
-        printf '  - %s\n' $dels | head -n 20
-        test (count $dels) -gt 20; and echo "  ... and "(math (count $dels) - 20)" more"
+    set -l deletions (string replace -rf '^\*deleting\s+' '' -- $plan)
+    echo "$source/  ->  $destination/"
+    echo (math (count $plan) - (count $deletions))" to copy/update, "(count $deletions)" to DELETE"
+    if set -q deletions[1]
+        printf '  - %s\n' $deletions | head -n 20
+        test (count $deletions) -gt 20; and echo "  ... and "(math (count $deletions) - 20)" more"
     end
 
     read -l -P "Mirror now? [y/N] " answer
     string match -qir -- '^y(es)?$' "$answer"; or return 1
-    rsync -avh --delete -- "$src/" "$dst/"
+    rsync -avh --delete -- "$source/" "$destination/"
 end
 
-# ==========================================
-# 4. PROMPT INTEGRATION (Starship / Zoxide)
-# ==========================================
 
-# Initialize Zoxide (smart cd) if installed
 if command -q zoxide
     zoxide init fish | source
 end
 
-# Initialize Starship prompt if installed
 if command -q starship
     starship init fish | source
 end
 
-# Created by `pipx` on 2026-09-17 15:09:40
-set PATH $PATH /home/samu/.local/bin
+# pipx installs here
+fish_add_path --global --append ~/.local/bin
