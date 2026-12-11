@@ -1,6 +1,6 @@
-//! Desktop shell for Hyprland, replacing the eww setup in `eww/` one-to-one:
-//! a top bar and a workspace dock on every monitor, power and Go menus, and a
-//! control center. Built and run by the `amane` CLI (see PLAN.md).
+//! Desktop shell for Hyprland: a top bar and a workspace dock on every
+//! monitor, power and Go menus, and a control center. Built and run by the
+//! `amane` CLI (see PLAN.md).
 //!
 //! IPC (for keybinds): `amane ipc call toggle-power|toggle-go|toggle-cc [MONITOR]`
 //! and `amane ipc call close-menus`.

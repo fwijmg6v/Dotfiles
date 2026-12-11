@@ -2,6 +2,6 @@
 
 pub mod clock;
 pub mod ddc;
-pub mod dock_anim;
+pub mod dock_animation;
 pub mod focus;
 pub mod net;

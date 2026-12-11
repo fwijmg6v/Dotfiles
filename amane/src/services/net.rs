@@ -1,5 +1,5 @@
 //! Connection state for the bar's status icons and the control center:
-//! Mullvad (eww polled it every 3 s), Tailscale and ethernet (every 5 s).
+//! Mullvad (polled every 3 s), Tailscale and ethernet (every 5 s).
 
 use std::time::Duration;
 
@@ -47,12 +47,14 @@ impl Service for Tailscale {
 
 /// The first ethernet device and whether it's connected.
 pub struct Wired {
-    pub eth: Ethernet,
+    pub ethernet: Ethernet,
 }
 
 impl Service for Wired {
     fn new() -> Self {
-        Self { eth: ethernet() }
+        Self {
+            ethernet: ethernet(),
+        }
     }
 
     fn interval() -> Duration {
@@ -60,7 +62,7 @@ impl Service for Wired {
     }
 
     fn update(&mut self) -> bool {
-        replace(&mut self.eth, ethernet())
+        replace(&mut self.ethernet, ethernet())
     }
 }
 

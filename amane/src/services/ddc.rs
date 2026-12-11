@@ -1,8 +1,8 @@
 //! Backlight of the external monitors over DDC/CI, for the control center's
-//! Display card (eww `defpoll displays`, every 60 s).
+//! Display card (every 60 s).
 //!
 //! ddcutil takes seconds, so `new()` (which runs on the drawing thread) only
-//! returns the hardcoded monitors at 50%, like eww's :initial, and `listen()`
+//! returns the hardcoded monitors at 50%, and `listen()`
 //! queries the real values on this service's own thread right away and then
 //! every minute. Moving a slider updates the value here at once (smooth slider)
 //! and hands the write to `scripts/brightness set`, which coalesces fast drags.

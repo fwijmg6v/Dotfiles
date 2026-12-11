@@ -40,7 +40,7 @@ impl Service for Menus {
 impl Menus {
     /// Whether `menu` is open on `monitor`.
     pub fn is_open(&self, menu: Menu, monitor: &str) -> bool {
-        matches!(&self.open, Some((m, mon)) if *m == menu && mon == monitor)
+        matches!(&self.open, Some((open_menu, open_monitor)) if *open_menu == menu && open_monitor == monitor)
     }
 
     /// Whether any popup is open, on any monitor (the click-away layer is up).
@@ -54,7 +54,7 @@ impl Menus {
 }
 
 /// Opens `menu` on `monitor`, or closes it if it's already open there. Opening
-/// one popup closes any other, like eww's single focused popup.
+/// one popup closes any other, so only one is ever open.
 pub fn toggle(menu: Menu, monitor: &str) {
     let go_x = if menu == Menu::Go {
         bar::go_menu_x(&Focus::read().app)

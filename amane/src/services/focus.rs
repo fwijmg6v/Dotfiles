@@ -1,4 +1,4 @@
-//! The focused app's name for the bar (eww `scripts/hypr-state` → `app`).
+//! The focused app's name for the bar.
 //! Starts from `hyprctl activewindow`, then follows Hyprland's event socket
 //! (socket2) instead of polling. Outside Hyprland both fail quietly and the
 //! label stays "Desktop".

@@ -1,7 +1,6 @@
 //! Hover state for every hoverable item in the shell. Amane needs state for
 //! hover effects, and animations may only be started outside views, so the
-//! `on_hover` handler starts a 0 → 1 fade per item (eww:
-//! `transition: background-color 120ms`) and views mix colours by `amount()`.
+//! `on_hover` handler starts a 0 → 1 fade per item (120 ms) and views mix colours by `amount()`.
 //! Items are named per monitor ("logo", "ws-3", "cc-mullvad", ...).
 
 use std::collections::HashMap;
@@ -9,7 +8,7 @@ use std::time::Duration;
 
 use amane::{Animation, Service};
 
-/// eww's `.item` / `.row` hover transition.
+/// Hover fade-in of bar items, menu items and control-center rows.
 const FADE: Duration = Duration::from_millis(120);
 
 pub struct Hover {

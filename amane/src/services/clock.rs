@@ -1,4 +1,4 @@
-//! The bar clock (eww `defpoll clock`): `Tue 3 Dec  07:52`, refreshed every 5 s.
+//! The bar clock: `Tue 3 Dec  07:52`, refreshed every 5 s.
 
 use std::time::Duration;
 

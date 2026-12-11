@@ -1,5 +1,5 @@
 //! The power menu (under the logo, like the Apple menu) and the Go menu
-//! (folders in yazi, like Finder's Go menu); eww `power`, `go`.
+//! (folders in yazi, like Finder's Go menu).
 //!
 //! A popup closes when you choose an item, click its bar button again, click
 //! anywhere outside it (the click-away layer), press Escape (after clicking
@@ -12,12 +12,12 @@
 //! closes the popups, so it can't get stuck.
 
 use amane::{
-    Center, Column, Full, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor,
-    Padding, Parent, Rectangle, Service, Start, Vertical, Widget, children,
+    Center, Column, Full, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding,
+    Parent, Rectangle, Service, Start, Vertical, Widget, children,
 };
 
 use crate::state::{self, Menu, Menus};
-use crate::theme::{self, menu as m};
+use crate::theme::{self, menu};
 use crate::{hover, ui};
 
 /// One line of a menu.
@@ -89,7 +89,7 @@ pub fn scrim(_monitor: &Monitor) -> LayerWindow {
         )
 }
 
-/// A dropdown window `x` px from the left, 6 px below the bar.
+/// A dropdown window `x` px from the left, under the bar.
 fn dropdown(
     monitor: &str,
     namespace: &'static str,
@@ -97,7 +97,7 @@ fn dropdown(
     x: i32,
     open: bool,
 ) -> LayerWindow {
-    // 6 px below the bar, x from the left; the closed popup keeps the same spot
+    // under the bar, x from the left; the closed popup keeps the same spot
     let margin = Margin {
         top: theme::POPUP_GAP,
         right: 0,
@@ -119,13 +119,13 @@ fn dropdown(
         .collect();
 
     LayerWindow::new()
-        .width(m::WIDTH)
+        .width(menu::WIDTH)
         .height(height(entries))
         .anchor_vertical(Vertical::Top)
         .anchor_horizontal(Horizontal::Left)
         .margin(margin)
         .layer(Layer::Overlay)
-        // keys only after a click into the popup (eww :focusable "ondemand"); never
+        // keys only after a click into the popup; never
         // a grab, so Hyprland's own binds always work even if a popup gets stuck
         .keyboard(Keyboard::OnDemand)
         .on_key(|key| {
@@ -148,13 +148,13 @@ fn dropdown(
                         .fill(theme::BAR_BG)
                         .radius(theme::RADIUS)
                         .border(theme::POPUP_BORDER, theme::LINE)
-                        .padding(m::PAD + theme::POPUP_BORDER)
+                        .padding(menu::PAD + theme::POPUP_BORDER)
                         .child(Column::new(items)),
                 ),
         )
 }
 
-/// eww `menu-item`: closes its menu first, then runs the command in the background.
+/// A menu item: closes its menu first, then runs the command in the background.
 fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -> Rectangle {
     let key = format!("{menu}-{label}");
     let amount = hover::amount(monitor, &key);
@@ -166,14 +166,14 @@ fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -
     };
     Rectangle::new()
         .width(Parent)
-        .height(m::ITEM_HEIGHT)
+        .height(menu::ITEM_HEIGHT)
         .fill(ui::mix(ui::CLEAR, theme::ACCENT, amount))
-        .radius(m::ITEM_RADIUS)
+        .radius(menu::ITEM_RADIUS)
         .padding(Padding {
             top: 0.0,
-            right: m::ITEM_PAD_X,
+            right: menu::ITEM_PAD_X,
             bottom: 0.0,
-            left: m::ITEM_PAD_X,
+            left: menu::ITEM_PAD_X,
         })
         .align_child(Start, Center)
         .on_hover(hover::track(monitor, key))
@@ -184,16 +184,16 @@ fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -
         .child(text)
 }
 
-/// `.separator`: a 1 px line with 5 px above and below, 10 px in from the sides.
+/// A separator: a 1 px line with SEP_MARGIN_Y above and below, SEP_MARGIN_X in from the sides.
 fn separator() -> Rectangle {
     Rectangle::new()
         .width(Parent)
-        .height(1.0 + 2.0 * m::SEP_MARGIN_Y)
+        .height(1.0 + 2.0 * menu::SEP_MARGIN_Y)
         .padding(Padding {
-            top: m::SEP_MARGIN_Y,
-            right: m::SEP_MARGIN_X,
-            bottom: m::SEP_MARGIN_Y,
-            left: m::SEP_MARGIN_X,
+            top: menu::SEP_MARGIN_Y,
+            right: menu::SEP_MARGIN_X,
+            bottom: menu::SEP_MARGIN_Y,
+            left: menu::SEP_MARGIN_X,
         })
         .child(Column::new(children![
             Rectangle::new().width(Parent).height(1.0).fill(theme::LINE)
@@ -205,11 +205,11 @@ fn height(entries: &[Entry]) -> f32 {
     let content: f32 = entries
         .iter()
         .map(|entry| match entry {
-            Entry::Item(..) => m::ITEM_HEIGHT,
-            Entry::Separator => 1.0 + 2.0 * m::SEP_MARGIN_Y,
+            Entry::Item(..) => menu::ITEM_HEIGHT,
+            Entry::Separator => 1.0 + 2.0 * menu::SEP_MARGIN_Y,
         })
         .sum();
-    2.0 * (theme::POPUP_MARGIN + theme::POPUP_BORDER + m::PAD) + content
+    2.0 * (theme::POPUP_MARGIN + theme::POPUP_BORDER + menu::PAD) + content
 }
 
 #[cfg(test)]

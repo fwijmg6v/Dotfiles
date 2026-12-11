@@ -2,7 +2,7 @@
 //! of Amane types so they can be unit-tested with real samples (no JSON: the
 //! shell can only depend on `amane` and std).
 
-/// The bar's app label for a Hyprland window class, as eww did it: the last
+/// The bar's app label for a Hyprland window class: the last
 /// dot-separated part, first letter upper-cased; no window → "Desktop".
 /// `org.gnome.Nautilus` → "Nautilus", `com.mitchellh.ghostty` → "Ghostty".
 pub fn app_name(class: &str) -> String {
@@ -79,11 +79,11 @@ pub fn tailscale_state(output: &str) -> Tailnet {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Ethernet {
     /// Interface name, empty when there's no ethernet adapter.
-    pub dev: String,
+    pub device: String,
     /// Whether the device is connected.
     pub on: bool,
     /// Connection profile name ("Wired connection 1").
-    pub conn: String,
+    pub connection: String,
 }
 
 pub fn ethernet(output: &str) -> Ethernet {
@@ -92,9 +92,9 @@ pub fn ethernet(output: &str) -> Ethernet {
         .map(nmcli_fields)
         .find(|fields| fields.get(1).map(String::as_str) == Some("ethernet"))
         .map_or_default(|fields| Ethernet {
-            dev: fields.first().cloned().unwrap_or_default(),
+            device: fields.first().cloned().unwrap_or_default(),
             on: fields.get(2).map(String::as_str) == Some("connected"),
-            conn: fields.get(3).cloned().unwrap_or_default(),
+            connection: fields.get(3).cloned().unwrap_or_default(),
         })
 }
 
@@ -150,7 +150,7 @@ pub fn displays(output: &str) -> Vec<Display> {
         .collect()
 }
 
-/// Speaker glyph like eww: muted or 0 → off, below 50 → low, else high.
+/// Speaker glyph: muted or 0 → off, below 50 → low, else high.
 pub fn volume_glyph(volume: u8, muted: bool) -> &'static str {
     if muted || volume == 0 {
         "\u{f026}"
@@ -195,18 +195,18 @@ mod tests {
         assert_eq!(
             ethernet(out),
             Ethernet {
-                dev: "enp42s0".into(),
+                device: "enp42s0".into(),
                 on: true,
-                conn: "Wired connection 1".into()
+                connection: "Wired connection 1".into()
             }
         );
         let off = "wlan0:wifi:unavailable:\nenp9s0:ethernet:unavailable:\n";
         assert_eq!(
             ethernet(off),
             Ethernet {
-                dev: "enp9s0".into(),
+                device: "enp9s0".into(),
                 on: false,
-                conn: String::new()
+                connection: String::new()
             }
         );
         assert_eq!(ethernet(""), Ethernet::default());
@@ -248,7 +248,7 @@ mod tests {
     }
 
     #[test]
-    fn app_names_like_eww() {
+    fn app_names() {
         assert_eq!(app_name("com.mitchellh.ghostty"), "Ghostty");
         assert_eq!(app_name("org.gnome.Nautilus"), "Nautilus");
         assert_eq!(app_name("firefox-esr"), "Firefox-esr");

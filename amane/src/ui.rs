@@ -43,7 +43,7 @@ pub fn line_height(size: f32, bold: bool) -> f32 {
     text.height_in(10_000.0)
 }
 
-/// A slider like eww's `.level` scale: a 10 px rounded track with a sky fill and
+/// A slider: a 10 px rounded track with a sky fill and
 /// no knob. Clicking or dragging anywhere on it sets the value: `on_change` gets
 /// the fraction 0..=1 under the pointer (a press already counts as a drag in
 /// Amane, and the drag keeps reporting after the pointer leaves the slider).
@@ -158,7 +158,7 @@ pub fn bold(text: &str, size: f32) -> Text {
     label(text, size).weight(Weight::Bold)
 }
 
-/// An eww `.item`: rounded pill around `content` (`content_width` wide), that
+/// A bar item: rounded pill around `content` (`content_width` wide), that
 /// lights up on hover and runs `on_click`. `pad_x` is the horizontal padding,
 /// `height` the pill height.
 pub fn pill_button(

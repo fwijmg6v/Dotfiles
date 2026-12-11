@@ -1,5 +1,5 @@
 //! Workspace dock: a pill on the bottom edge of each monitor with that
-//! monitor's workspaces as dots (eww `dock` window). The active dot stretches
+//! monitor's workspaces as dots. The active dot stretches
 //! into a short ice pill; clicking a dot switches to it. The window is exactly
 //! as big as the pill and follows its width while the dots animate (Amane
 //! sends size changes to the compositor on redraw).
@@ -9,8 +9,8 @@ use amane::{
     Service, Vertical, Widget, Workspaces, Zone,
 };
 
-use crate::services::dock_anim::DockAnim;
-use crate::theme::{self, dock as d};
+use crate::services::dock_animation::DockAnimation;
+use crate::theme::{self, dock};
 use crate::{hover, ui};
 
 /// One dot: workspace id, whether it's shown on this monitor, current width.
@@ -49,21 +49,21 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
                 .height(Parent)
                 .fill(theme::BAR_BG)
                 .radius(height / 2.0) // a pill whatever its size
-                .border(d::BORDER, theme::INACTIVE_BORDER)
+                .border(dock::BORDER, theme::INACTIVE_BORDER)
                 .padding(Padding {
-                    top: d::PAD_Y,
-                    right: d::PAD_X,
-                    bottom: d::PAD_Y,
-                    left: d::PAD_X,
+                    top: dock::PAD_Y,
+                    right: dock::PAD_X,
+                    bottom: dock::PAD_Y,
+                    left: dock::PAD_X,
                 })
                 .align_child(Center, Center)
-                .child(Row::new(buttons).gap(d::GAP).align(Center)),
+                .child(Row::new(buttons).gap(dock::GAP).align(Center)),
         )
 }
 
-/// This monitor's regular workspaces (positive ids, like eww), in order.
+/// This monitor's regular workspaces (positive ids), in order.
 fn dots(monitor: &str) -> Vec<Dot> {
-    let anim = DockAnim::read();
+    let animation = DockAnimation::read();
     Workspaces::read()
         .list()
         .iter()
@@ -71,36 +71,41 @@ fn dots(monitor: &str) -> Vec<Dot> {
         .map(|w| Dot {
             id: w.id(),
             active: w.active(),
-            width: anim.width(w.id(), w.active()),
+            width: animation.width(w.id(), w.active()),
         })
         .collect()
 }
 
-/// A workspace dot (eww `.ws`): 8 px round dot, ice pill when active, lighter on
+/// A workspace dot: 8 px round dot, ice pill when active, lighter on
 /// hover, click focuses the workspace.
 fn button(monitor: &str, dot: &Dot) -> Rectangle {
     let key = format!("ws-{}", dot.id);
     let fill = if dot.active {
         amane::Color::from(theme::ACCENT)
     } else {
-        ui::mix(d::DOT_FILL, d::DOT_HOVER, hover::amount(monitor, &key))
+        ui::mix(
+            dock::DOT_FILL,
+            dock::DOT_HOVER,
+            hover::amount(monitor, &key),
+        )
     };
     let id = dot.id;
     Rectangle::new()
         .width(dot.width)
-        .height(d::DOT)
+        .height(dock::DOT)
         .fill(fill)
-        .radius(d::DOT / 2.0)
+        .radius(dock::DOT / 2.0)
         .on_hover(hover::track(monitor, key))
         .on_click(move |_| Workspaces::focus(id))
 }
 
 /// Outer size of the pill for dots of these widths: border + padding + dots
-/// with 6 px gaps.
+/// with dock::GAP between them.
 pub fn pill_size(widths: &[f32]) -> (f32, f32) {
-    let content: f32 = widths.iter().sum::<f32>() + d::GAP * widths.len().saturating_sub(1) as f32;
-    let width = 2.0 * (d::BORDER + d::PAD_X) + content;
-    let height = 2.0 * (d::BORDER + d::PAD_Y) + d::DOT;
+    let content: f32 =
+        widths.iter().sum::<f32>() + dock::GAP * widths.len().saturating_sub(1) as f32;
+    let width = 2.0 * (dock::BORDER + dock::PAD_X) + content;
+    let height = 2.0 * (dock::BORDER + dock::PAD_Y) + dock::DOT;
     (width, height)
 }
 

@@ -1,5 +1,5 @@
 //! Animated widths for the dock's workspace dots: the active one stretches to
-//! 24 px, the others shrink to 8 (eww: `transition: all 150ms`).
+//! dock::DOT_ACTIVE, the others shrink to dock::DOT, over dock::ANIMATION_MS.
 //!
 //! Animations may only be started outside views (from a handler or a service),
 //! and the built-in `Workspaces` service has no change hook, so this service
@@ -11,21 +11,21 @@ use std::time::Duration;
 
 use amane::{Animation, Service, Workspaces};
 
-use crate::theme::dock as d;
+use crate::theme::dock;
 
-pub struct DockAnim {
+pub struct DockAnimation {
     widths: HashMap<i64, Animation>,
     targets: HashMap<i64, f32>,
 }
 
-impl Service for DockAnim {
+impl Service for DockAnimation {
     fn new() -> Self {
-        let mut anim = Self {
+        let mut animation = Self {
             widths: HashMap::new(),
             targets: HashMap::new(),
         };
-        anim.retarget(&current());
-        anim
+        animation.retarget(&current());
+        animation
     }
 
     fn interval() -> Duration {
@@ -37,7 +37,7 @@ impl Service for DockAnim {
     }
 }
 
-impl DockAnim {
+impl DockAnimation {
     /// The dot's current (animated) width; a dot not seen yet uses its target.
     pub fn width(&self, id: i64, active: bool) -> f32 {
         self.widths
@@ -56,7 +56,7 @@ impl DockAnim {
                 self.widths
                     .entry(id)
                     .or_insert_with(|| {
-                        Animation::new(want).duration(Duration::from_millis(d::ANIM_MS))
+                        Animation::new(want).duration(Duration::from_millis(dock::ANIMATION_MS))
                     })
                     .to(want);
             }
@@ -72,11 +72,10 @@ impl DockAnim {
 }
 
 fn target(active: bool) -> f32 {
-    if active { d::DOT_ACTIVE } else { d::DOT }
+    if active { dock::DOT_ACTIVE } else { dock::DOT }
 }
 
-/// (id, active) of every regular workspace (positive id, as eww's
-/// `select(.id > 0)`; special and named ones are left out).
+/// (id, active) of every regular workspace (positive id; special and named ones are left out).
 fn current() -> Vec<(i64, bool)> {
     Workspaces::read()
         .list()
