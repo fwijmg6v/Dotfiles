@@ -23,10 +23,30 @@ pub const CARD: &str = "#E6F0F912"; // rgba(230,240,249,.07)
 pub const LINE: &str = "#E6F0F91A"; // rgba(230,240,249,.10): borders, separators
 pub const INACTIVE_BORDER: &str = "#0F151A"; // Hyprland inactive_border (charcoal)
 
+// Shape and spacing shared by the whole shell: change one value here and every
+// piece that uses it follows. Modules below derive from these, never copy them.
+
+/// Corner radius of the popup boxes (power/Go menus, control center). Everything
+/// rounded inside them is a fraction of it, so they stay nested (inner < outer).
+/// Pills and circles (dock, slider tracks, workspace dots, bubbles) stay fully
+/// round whatever this is.
+pub const RADIUS: f32 = 10.0;
+/// Gap between the bar and the popups under it (eww `:y "6px"`). Popups respect
+/// the bar's reserved strip, so this is measured from the bar's bottom edge; the
+/// visible gap is this plus POPUP_MARGIN.
+pub const POPUP_GAP: i32 = 0;
+/// Transparent margin around a popup's box (eww `.menu`/`.panel` `margin: 4px`).
+pub const POPUP_MARGIN: f32 = 4.0;
+/// Border of the popup boxes.
+pub const POPUP_BORDER: f32 = 1.0;
+/// How far floating pieces sit from the screen edge: the popups from the left /
+/// right, the dock from the bottom (eww `:x "8px"`, `.dock-pill` margin 8px).
+pub const EDGE: i32 = 8;
+
 /// Bar height in pixels.
 pub const BAR_HEIGHT: f32 = 36.0;
-/// Hover pill corner radius (eww `.item`).
-pub const ITEM_RADIUS: f32 = 6.0;
+/// Hover pill in the bar (eww `.item`, 6px).
+pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
 
 /// Bar contents (eww `.menubar`, `.item`, `.logo`, `.app`, `.go-button`, `.clock`).
 pub mod bar {
@@ -54,21 +74,17 @@ pub mod bar {
     pub const OFF_OPACITY: f32 = 0.35;
 }
 
-/// Power and Go dropdowns (eww `.menu`, `.menu-item`, `.separator`).
+/// Power and Go dropdowns (eww `.menu`, `.menu-item`, `.separator`). Position,
+/// margin, border and corner radius are the shared EDGE, POPUP_* and RADIUS.
 pub mod menu {
     /// window: `:geometry (geometry :x "8px" :y "6px" :width "200px")`
     pub const WIDTH: f32 = 200.0;
-    pub const X: i32 = 8;
-    pub const Y: i32 = 0;
     /// `.menu { margin: 4px; padding: 5px; border-radius: 10px; border: 1px }`
-    pub const MARGIN: f32 = 4.0;
     pub const PAD: f32 = 5.0;
-    pub const RADIUS: f32 = 10.0;
-    pub const BORDER: f32 = 1.0;
     /// `.menu-item { padding: 4px 10px; border-radius: 5px }` around a 13px label
     pub const ITEM_HEIGHT: f32 = 26.0;
     pub const ITEM_PAD_X: f32 = 10.0;
-    pub const ITEM_RADIUS: f32 = 5.0;
+    pub const ITEM_RADIUS: f32 = super::RADIUS * 0.5;
     /// `.separator { min-height: 1px; margin: 5px 10px }`
     pub const SEP_MARGIN_Y: f32 = 5.0;
     pub const SEP_MARGIN_X: f32 = 10.0;
@@ -84,25 +100,24 @@ pub mod slider {
 }
 
 /// Control center (eww `cc` window, `.panel`, `.card`, `.row`, `.bubble`).
+/// Position, margin, border and the panel's corner radius are the shared EDGE,
+/// POPUP_* and RADIUS; the radii inside are fractions of RADIUS, panel > card > row.
 pub mod cc {
+    use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
+
     /// `:geometry (geometry :x "8px" :y "6px" :width "320px" :anchor "top right")`
     pub const WIDTH: f32 = 320.0;
-    pub const X: i32 = 8;
-    pub const Y: i32 = super::menu::Y;
     /// `.panel { margin: 4px; padding: 12px; border-radius: 16px; border: 1px }`
-    pub const MARGIN: f32 = 4.0;
     pub const PAD: f32 = 12.0;
-    pub const RADIUS: f32 = super::menu::RADIUS;
-    pub const BORDER: f32 = 1.0;
     /// `:spacing 10` between cards
     pub const CARD_GAP: f32 = 10.0;
     /// `.card { padding: 10px; border-radius: 12px }`
     pub const CARD_PAD: f32 = 10.0;
-    pub const CARD_RADIUS: f32 = super::cc::RADIUS * 0.7;
+    pub const CARD_RADIUS: f32 = RADIUS * 0.7;
     /// `.row { padding: 4px 6px; border-radius: 10px }`, rows `:spacing 4`
     pub const ROW_PAD_Y: f32 = 4.0;
     pub const ROW_PAD_X: f32 = 6.0;
-    pub const ROW_RADIUS: f32 = 10.0;
+    pub const ROW_RADIUS: f32 = RADIUS * 0.6;
     pub const ROW_GAP: f32 = 4.0;
     /// `.bubble { min-width: 30px; min-height: 30px; border-radius: 15px }`, rgba(.14)
     pub const BUBBLE: f32 = 30.0;
@@ -118,7 +133,7 @@ pub mod cc {
     /// `.media { padding: 4px 8px; border-radius: 8px }`
     pub const MEDIA_PAD_Y: f32 = 4.0;
     pub const MEDIA_PAD_X: f32 = 8.0;
-    pub const MEDIA_RADIUS: f32 = 8.0;
+    pub const MEDIA_RADIUS: f32 = RADIUS * 0.5;
     /// brightness glyph (nf-md-brightness_6), media glyphs
     pub const BRIGHTNESS: &str = "\u{f00e0}";
     pub const PREV: &str = "\u{f048}";
@@ -127,18 +142,17 @@ pub mod cc {
     pub const NEXT: &str = "\u{f051}";
 
     /// Width inside the panel (window − margin, border, padding).
-    pub const INNER: f32 = WIDTH - 2.0 * (MARGIN + BORDER + PAD);
+    pub const INNER: f32 = WIDTH - 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD);
     /// Width inside a card.
     pub const CARD_INNER: f32 = INNER - 2.0 * CARD_PAD;
 }
 
-/// Dock: a pill on the bottom edge (eww `.dock-pill`).
+/// Dock: a pill on the bottom edge (eww `.dock-pill`), EDGE px up. Always fully
+/// round (radius = half its height), so it doesn't follow RADIUS.
 pub mod dock {
-    pub const MARGIN_BOTTOM: i32 = 8;
     pub const PAD_X: f32 = 14.0;
     pub const PAD_Y: f32 = 9.0;
     pub const BORDER: f32 = 2.0;
-    pub const RADIUS: f32 = 14.0;
     /// Workspace dot: 8×8, the active one stretches to 24 wide.
     pub const DOT: f32 = 8.0;
     pub const DOT_ACTIVE: f32 = 24.0;

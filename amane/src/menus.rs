@@ -47,7 +47,7 @@ const GO: &[Entry] = &[
 
 pub fn power(monitor: &Monitor) -> LayerWindow {
     let open = Menus::read().is_open(Menu::Power, &monitor.name);
-    dropdown(&monitor.name, "amane-power", POWER, m::X, open)
+    dropdown(&monitor.name, "amane-power", POWER, theme::EDGE, open)
 }
 
 pub fn go(monitor: &Monitor) -> LayerWindow {
@@ -99,7 +99,7 @@ fn dropdown(
 ) -> LayerWindow {
     // 6 px below the bar, x from the left; the closed popup keeps the same spot
     let margin = Margin {
-        top: m::Y,
+        top: theme::POPUP_GAP,
         right: 0,
         bottom: 0,
         left: x,
@@ -140,15 +140,15 @@ fn dropdown(
             Rectangle::new()
                 .width(Parent)
                 .height(Parent)
-                .padding(m::MARGIN)
+                .padding(theme::POPUP_MARGIN)
                 .child(
                     Rectangle::new()
                         .width(Parent)
                         .height(Parent)
                         .fill(theme::BAR_BG)
-                        .radius(m::RADIUS)
-                        .border(m::BORDER, theme::LINE)
-                        .padding(m::PAD + m::BORDER)
+                        .radius(theme::RADIUS)
+                        .border(theme::POPUP_BORDER, theme::LINE)
+                        .padding(m::PAD + theme::POPUP_BORDER)
                         .child(Column::new(items)),
                 ),
         )
@@ -209,7 +209,7 @@ fn height(entries: &[Entry]) -> f32 {
             Entry::Separator => 1.0 + 2.0 * m::SEP_MARGIN_Y,
         })
         .sum();
-    2.0 * (m::MARGIN + m::BORDER + m::PAD) + content
+    2.0 * (theme::POPUP_MARGIN + theme::POPUP_BORDER + m::PAD) + content
 }
 
 #[cfg(test)]

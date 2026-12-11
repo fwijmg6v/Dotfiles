@@ -37,7 +37,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .margin(Margin {
             top: 0,
             right: 0,
-            bottom: d::MARGIN_BOTTOM,
+            bottom: theme::EDGE,
             left: 0,
         })
         .layer(Layer::Top)
@@ -48,7 +48,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
                 .width(Parent)
                 .height(Parent)
                 .fill(theme::BAR_BG)
-                .radius(d::RADIUS)
+                .radius(height / 2.0) // a pill whatever its size
                 .border(d::BORDER, theme::INACTIVE_BORDER)
                 .padding(Padding {
                     top: d::PAD_Y,

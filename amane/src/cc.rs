@@ -26,8 +26,8 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     let mon = monitor.name.as_str();
     // top right, 6 px below the bar; the closed popup keeps the same spot
     let margin = Margin {
-        top: c::Y,
-        right: c::X,
+        top: theme::POPUP_GAP,
+        right: theme::EDGE,
         bottom: 0,
         left: 0,
     };
@@ -42,7 +42,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
 
     let content: f32 = cards.iter().map(|(_, h)| h).sum::<f32>()
         + c::CARD_GAP * cards.len().saturating_sub(1) as f32;
-    let height = content + 2.0 * (c::MARGIN + c::BORDER + c::PAD);
+    let height = content + 2.0 * (theme::POPUP_MARGIN + theme::POPUP_BORDER + c::PAD);
     let column: Vec<Box<dyn Widget>> = cards
         .into_iter()
         .map(|(card, _)| Box::new(card) as Box<dyn Widget>)
@@ -68,15 +68,15 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
             Rectangle::new()
                 .width(Parent)
                 .height(Parent)
-                .padding(c::MARGIN)
+                .padding(theme::POPUP_MARGIN)
                 .child(
                     Rectangle::new()
                         .width(Parent)
                         .height(Parent)
                         .fill(theme::BAR_BG)
-                        .radius(c::RADIUS)
-                        .border(c::BORDER, theme::LINE)
-                        .padding(c::PAD + c::BORDER)
+                        .radius(theme::RADIUS)
+                        .border(theme::POPUP_BORDER, theme::LINE)
+                        .padding(c::PAD + theme::POPUP_BORDER)
                         .child(Column::new(column).gap(c::CARD_GAP)),
                 ),
         )
