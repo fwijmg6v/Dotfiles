@@ -2,11 +2,14 @@
 //! Display card (every 60 s).
 //!
 //! ddcutil takes seconds, so `new()` (which runs on the drawing thread) only
-//! returns the hardcoded monitors at 50%, and `listen()`
-//! queries the real values on this service's own thread right away and then
-//! every minute. Moving a slider updates the value here at once (smooth slider)
-//! and hands the write to `scripts/brightness set`, which coalesces fast drags.
+//! asks `scripts/brightness list` for the configured monitors (instant, at a
+//! placeholder 50%), and `listen()` queries the real values on this service's
+//! own thread right away and then every minute. Moving a slider updates the
+//! value here at once (smooth slider) and hands the write to
+//! `scripts/brightness set`, which coalesces fast drags. The script holds the
+//! only list of monitors and buses.
 
+use std::path::PathBuf;
 use std::thread;
 use std::time::Duration;
 
@@ -15,37 +18,20 @@ use amane::Service;
 use crate::parse::{self, Display};
 use crate::ui;
 
-/// Monitors that speak DDC/CI; keep in sync with `displays()` in scripts/brightness.
-const INITIAL: &[(&str, u32, &str)] = &[
-    ("HDMI-A-1", 5, "MB16QHG"),
-    ("DP-1", 6, "PG27QRT1B"),
-    ("DP-2", 8, "PA278CV"),
-];
-
 pub struct Ddc {
     pub displays: Vec<Display>,
 }
 
 impl Service for Ddc {
     fn new() -> Self {
-        let displays = INITIAL
-            .iter()
-            .map(|&(name, bus, model)| Display {
-                name: name.to_owned(),
-                bus,
-                model: model.to_owned(),
-                value: 50,
-                max: 100,
-            })
-            .collect();
-        Self { displays }
+        Self {
+            displays: brightness("list"),
+        }
     }
 
     fn listen() {
-        let script = ui::scripts_dir().join("brightness");
-        let command = format!("'{}' get", script.display());
         loop {
-            let displays = parse::displays(&amane::output(&command));
+            let displays = brightness("get");
             if Self::read().displays != displays {
                 Self::write().displays = displays;
             }
@@ -67,6 +53,38 @@ pub fn set(bus: u32, fraction: f32) {
     }
     display.value = value;
     drop(ddc);
-    let script = ui::scripts_dir().join("brightness");
-    amane::spawn(&format!("'{}' set {bus} {value}", script.display()));
+    amane::spawn(&format!("'{}' set {bus} {value}", script().display()));
+}
+
+fn script() -> PathBuf {
+    ui::scripts_dir().join("brightness")
+}
+
+/// Runs `scripts/brightness list|get` and parses its lines.
+fn brightness(command: &str) -> Vec<Display> {
+    parse::displays(&amane::output(&format!(
+        "'{}' {command}",
+        script().display()
+    )))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::brightness;
+
+    #[test]
+    fn list_gives_the_configured_monitors_at_half() {
+        let displays = brightness("list");
+        let buses: Vec<u32> = displays.iter().map(|display| display.bus).collect();
+        assert_eq!(
+            buses,
+            [5, 6, 8],
+            "the monitors in scripts/brightness displays()"
+        );
+        assert!(
+            displays
+                .iter()
+                .all(|display| display.value == 50 && display.max == 100)
+        );
+    }
 }
