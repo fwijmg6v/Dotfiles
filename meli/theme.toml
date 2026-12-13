@@ -1,0 +1,97 @@
+# ice: meli in the ice_mono palette (palette.toml). Backgrounds stay "Default"
+# so Ghostty's translucent ink shows through, like nvim. Keys not set here fall
+# back to meli's dark theme. `meli print-loaded-themes` shows the result.
+[terminal.themes.ice]
+color_aliases = { "ink" = "#05080B", "charcoal" = "#0F151A", "border" = "#161D23", "steel" = "#6C7D8B", "dim" = "#8DA0B0", "slate" = "#A4B9CB", "secondary" = "#C3D5E5", "sky" = "#E6F0F9", "ice" = "#BDE1FF", "focus" = "#E0F1FF", "coral" = "#F7939B", "yellow" = "#D7AE52", "magenta" = "#D19CE9" }
+
+"theme_default" = { fg = "$sky", bg = "Default" }
+"error_message" = { fg = "$coral", bg = "Default" }
+"highlight" = { fg = "$ink", bg = "$ice", attrs = "Bold" }
+
+"status.bar" = { fg = "$sky", bg = "$charcoal" }
+"status.command_bar" = { fg = "$sky", bg = "Default" }
+"status.history" = { fg = "$steel", bg = "Default" }
+"status.history.hints" = { fg = "$slate", bg = "Default" }
+"status.notification" = { fg = "$ink", bg = "$ice" }
+
+"tab.focused" = { fg = "$ink", bg = "$ice", attrs = "Bold" }
+"tab.unfocused" = { fg = "$slate", bg = "$charcoal" }
+"tab.bar" = { fg = "$sky", bg = "$charcoal" }
+
+"widgets.list.header" = { fg = "$ice", bg = "Default", attrs = "Bold" }
+"widgets.form.label" = { fg = "$slate", bg = "Default" }
+"widgets.form.field" = { fg = "$sky", bg = "Default" }
+"widgets.form.read_only" = { fg = "$steel", bg = "Default" }
+"widgets.form.highlighted" = { fg = "$ink", bg = "$ice" }
+"widgets.options.highlighted" = { fg = "$ink", bg = "$ice" }
+"widgets.autocomplete" = { fg = "$sky", bg = "$charcoal" }
+
+"mail.sidebar" = { fg = "$slate", bg = "Default" }
+"mail.sidebar_divider" = { fg = "$border", bg = "Default" }
+"mail.sidebar_unread_count" = { fg = "$ice", bg = "Default" }
+"mail.sidebar_index" = { fg = "$steel", bg = "Default" }
+"mail.sidebar_highlighted" = { fg = "$ink", bg = "$ice" }
+"mail.sidebar_highlighted_unread_count" = { fg = "$ink", bg = "$ice", attrs = "Bold" }
+"mail.sidebar_highlighted_index" = { fg = "$ink", bg = "$ice" }
+"mail.sidebar_highlighted_account" = { fg = "$ice", bg = "$charcoal", attrs = "Bold" }
+"mail.sidebar_highlighted_account_unread_count" = { fg = "$ice", bg = "$charcoal" }
+"mail.sidebar_highlighted_account_index" = { fg = "$steel", bg = "$charcoal" }
+
+# compact listing; plain links to it, conversations has its own keys
+"mail.listing.compact.even" = { fg = "$sky", bg = "Default" }
+"mail.listing.compact.odd" = { fg = "$sky", bg = "Default" }
+"mail.listing.compact.even_unseen" = { fg = "$ice", bg = "Default", attrs = "Bold" }
+"mail.listing.compact.odd_unseen" = { fg = "$ice", bg = "Default", attrs = "Bold" }
+"mail.listing.compact.even_selected" = { fg = "$sky", bg = "$border" }
+"mail.listing.compact.odd_selected" = { fg = "$sky", bg = "$border" }
+"mail.listing.compact.even_highlighted" = { fg = "$ink", bg = "$ice" }
+"mail.listing.compact.odd_highlighted" = { fg = "$ink", bg = "$ice" }
+"mail.listing.compact.even_highlighted_selected" = { fg = "$ink", bg = "$focus" }
+"mail.listing.compact.odd_highlighted_selected" = { fg = "$ink", bg = "$focus" }
+
+"mail.listing.plain.even" = { fg = "mail.listing.compact.even", bg = "mail.listing.compact.even" }
+"mail.listing.plain.odd" = { fg = "mail.listing.compact.odd", bg = "mail.listing.compact.odd" }
+"mail.listing.plain.even_unseen" = { fg = "mail.listing.compact.even_unseen", bg = "mail.listing.compact.even_unseen", attrs = "mail.listing.compact.even_unseen" }
+"mail.listing.plain.odd_unseen" = { fg = "mail.listing.compact.odd_unseen", bg = "mail.listing.compact.odd_unseen", attrs = "mail.listing.compact.odd_unseen" }
+"mail.listing.plain.even_selected" = { fg = "mail.listing.compact.even_selected", bg = "mail.listing.compact.even_selected" }
+"mail.listing.plain.odd_selected" = { fg = "mail.listing.compact.odd_selected", bg = "mail.listing.compact.odd_selected" }
+"mail.listing.plain.even_highlighted" = { fg = "mail.listing.compact.even_highlighted", bg = "mail.listing.compact.even_highlighted" }
+"mail.listing.plain.odd_highlighted" = { fg = "mail.listing.compact.odd_highlighted", bg = "mail.listing.compact.odd_highlighted" }
+"mail.listing.plain.even_highlighted_selected" = { fg = "mail.listing.compact.even_highlighted_selected", bg = "mail.listing.compact.even_highlighted_selected" }
+"mail.listing.plain.odd_highlighted_selected" = { fg = "mail.listing.compact.odd_highlighted_selected", bg = "mail.listing.compact.odd_highlighted_selected" }
+
+"mail.listing.conversations" = { fg = "$sky", bg = "Default" }
+"mail.listing.conversations.subject" = { fg = "$sky", bg = "Default" }
+"mail.listing.conversations.from" = { fg = "$slate", bg = "Default" }
+"mail.listing.conversations.date" = { fg = "$steel", bg = "Default" }
+"mail.listing.conversations.unseen" = { fg = "$ice", bg = "Default", attrs = "Bold" }
+"mail.listing.conversations.highlighted" = { fg = "$ink", bg = "$ice" }
+"mail.listing.conversations.selected" = { fg = "$sky", bg = "$border" }
+"mail.listing.conversations.highlighted_selected" = { fg = "$ink", bg = "$focus" }
+
+"mail.listing.attachment_flag" = { fg = "$yellow", bg = "Default" }
+"mail.listing.thread_snooze_flag" = { fg = "$magenta", bg = "Default" }
+"mail.listing.tag_default" = { fg = "$ink", bg = "$slate" }
+
+"mail.view.headers" = { fg = "$sky", bg = "Default" }
+"mail.view.headers_names" = { fg = "$slate", bg = "Default", attrs = "Bold" }
+"mail.view.headers_area" = { fg = "$sky", bg = "Default" }
+"mail.view.body" = { fg = "$sky", bg = "Default" }
+"mail.view.divider" = { fg = "$border", bg = "Default" }
+"mail.listing.highlight_self" = { fg = "$ice", bg = "Default" }
+
+# thread depth bars: a blue ramp instead of the default rainbow
+"mail.view.thread.indentation.a" = { fg = "$sky", bg = "$ice" }
+"mail.view.thread.indentation.b" = { fg = "$sky", bg = "$secondary" }
+"mail.view.thread.indentation.c" = { fg = "$sky", bg = "$slate" }
+"mail.view.thread.indentation.d" = { fg = "$sky", bg = "$dim" }
+"mail.view.thread.indentation.e" = { fg = "$sky", bg = "$steel" }
+"mail.view.thread.indentation.f" = { fg = "$sky", bg = "$border" }
+
+"text.error" = { fg = "error_message", bg = "error_message", underline = "$coral", attrs = "Undercurl" }
+"text.highlight" = { fg = "$ice", bg = "Default", attrs = "Reverse" }
+"text.unfocused" = { fg = "$steel", bg = "Default", attrs = "Dim" }
+
+# search matches, like Ghostty's: dim blue for the others, ice for the current one
+"pager.highlight_search" = { fg = "$ink", bg = "$dim" }
+"pager.highlight_search_current" = { fg = "$ink", bg = "$ice" }
