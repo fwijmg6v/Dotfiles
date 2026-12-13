@@ -47,6 +47,13 @@ hl.layer_rule({
 	ignore_alpha = BLUR_IGNORE_ALPHA,
 })
 
+hl.layer_rule({
+	name = "mako-blur",
+	match = { namespace = "notifications" },
+	blur = true,
+	ignore_alpha = BLUR_IGNORE_ALPHA,
+})
+
 hl.window_rule({
 	name = "move-hyprland-run",
 	match = { class = "hyprland-run" },

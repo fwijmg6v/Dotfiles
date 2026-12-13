@@ -1,0 +1,34 @@
+# mako, styled like Amane's popups (amane/src/theme.rs): frosted ink at 45 %
+# (blurred by the "mako-blur" layer rule in hypr/modules/windowrules.lua; keep
+# the alpha above its ignore_alpha 0.3 = 4d), a faint sky border, Amane's corner
+# radius. Each box lines up with the control center's: 312 px wide, 12 px from
+# the screen edge (EDGE 8 + POPUP_MARGIN 4), 4 px under the bar. Colours are
+# palette.toml values, kept in sync by palette-apply.
+
+font=JetBrainsMono Nerd Font 10
+background-color=#05080B73
+text-color=#E6F0F9
+border-size=1
+border-color=#E6F0F91A
+border-radius=10
+progress-color=over #BDE1FF26
+
+anchor=top-right
+width=312
+height=150
+margin=4,12,4,12
+padding=10,12
+max-icon-size=32
+icon-border-radius=6
+
+format=<b>%s</b>\n%b
+max-visible=5
+default-timeout=5000
+
+[urgency=low]
+text-color=#8DA0B0
+default-timeout=3000
+
+[urgency=critical]
+border-color=#F7939B
+default-timeout=0
