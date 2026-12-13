@@ -1,0 +1,3 @@
+include("accounts.toml")
+[terminal]
+theme = "dark" # or "light"
