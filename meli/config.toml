@@ -3,10 +3,31 @@
 include("accounts.toml")
 
 [terminal]
-theme = "ice" # defined in theme.toml; "dark" / "light" are the built-in ones
+theme = "ice"             # theme.toml; "dark" / "light" are the built-in ones
+quit_confirmation = false # q quits, like everything else
+progress_spinner_sequence = 28 # small braille dot
 
 [listing]
-index_style = "Conversations"
+index_style = "Compact" # one row per thread; also Conversations, Threaded, Plain
+datetime_fmt = "%a %-d %b  %H:%M" # like the Amane clock; recent ones say "2 hours ago"
+# Nerd Font flags (JetBrainsMono Nerd Font): paperclip, check, at, sleep
+attachment_flag = ""
+selected_flag = ""
+highlight_self = true # threads that include mail to you get the @ flag
+highlight_self_flag = ""
+thread_snoozed_flag = "\U000F04B2"
+# sidebar: thin tree lines and divider (like yazi's borders), a bit wider
+sidebar_mailbox_tree_has_sibling = "│ "
+sidebar_mailbox_tree_no_sibling = "  "
+sidebar_mailbox_tree_has_sibling_leaf = "├ "
+sidebar_mailbox_tree_no_sibling_leaf = "└ "
+sidebar_divider = "│"
+sidebar_ratio = 85
+relative_menu_indices = false # numbers stay in the mail list (like nvim), not the sidebar
+
+[pager]
+sticky_headers = true
+html_filter = "w3m -I utf-8 -T text/html -dump" # HTML-only mail as text (pacman -S w3m)
 
 [composing]
 editor_command = "nvim"
