@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Copy the whole mail on stdin (as meli shows it) to the clipboard. Bound to J
+# in meli's mail view (config.toml).
+set -u
+# meli 0.9.0 skips its full repaint after a pipe; a resize signal brings it back
+trap 'pkill -WINCH -x meli' EXIT
+wl-copy

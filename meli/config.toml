@@ -65,7 +65,7 @@ edit = "l"                  # was e
 # clipboard (J = yank, like nvim/fish): the mail as shown is piped to the
 # command; the scripts are in meli/scripts/
 commands = [
-  { command = ["pipe wl-copy"], shortcut = "J" },                          # whole mail
+  { command = ["pipe ~/.config/meli/scripts/copy-mail"], shortcut = "J" }, # whole mail
   { command = ["pipe ~/.config/meli/scripts/copy-code"], shortcut = "K" }, # login code
   { command = ["pipe ~/.config/meli/scripts/copy-link"], shortcut = "L" }, # login link
 ]

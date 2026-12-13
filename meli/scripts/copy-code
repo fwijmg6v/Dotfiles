@@ -6,6 +6,8 @@
 # (so a year further on can't win), else the first standalone 6-8 digit number. Copies
 # nothing and exits 1 when there's no code.
 set -u
+# meli 0.9.0 skips its full repaint after a pipe; a resize signal brings it back
+trap 'pkill -WINCH -x meli' EXIT
 mail=$(cat)
 
 code=$(rg -i -o -m1 -r '$2' '(code|pin|otp|passcode|token)[^.0-9]{0,40}?\b([0-9]{4,8})\b' <<<"$mail" | head -n1)

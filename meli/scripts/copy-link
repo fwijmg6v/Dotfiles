@@ -6,6 +6,8 @@
 # magic, token, auth, confirm, ...), else the first link. Copies nothing and
 # exits 1 when there's no link.
 set -u
+# meli 0.9.0 skips its full repaint after a pipe; a resize signal brings it back
+trap 'pkill -WINCH -x meli' EXIT
 mail=$(cat)
 url='https?://[^\s<>"'"'"')\]]+'
 
