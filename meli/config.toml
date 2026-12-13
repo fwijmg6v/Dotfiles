@@ -9,12 +9,12 @@ progress_spinner_sequence = 28 # small braille dot
 
 [listing]
 index_style = "Compact" # one row per thread; also Conversations, Threaded, Plain
-datetime_fmt = "%a %-d %b  %H:%M" # like the Amane clock; recent ones say "2 hours ago"
+datetime_fmt = "%a %e %b  %H:%M" # like the Amane clock, day space-padded so columns align; recent ones say "2 hours ago"
 # Nerd Font flags (JetBrainsMono Nerd Font): paperclip, check, at, sleep
-attachment_flag = ""
-selected_flag = ""
+attachment_flag = "\uF0C6"
+selected_flag = "\uF00C"
 highlight_self = true # threads that include mail to you get the @ flag
-highlight_self_flag = ""
+highlight_self_flag = "\uF1FA"
 thread_snoozed_flag = "\U000F04B2"
 # sidebar: thin tree lines and divider (like yazi's borders), a bit wider
 sidebar_mailbox_tree_has_sibling = "│ "
