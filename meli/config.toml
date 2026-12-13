@@ -62,6 +62,13 @@ collapse_subtree = "j" # was h
 toggle_expand_headers = "j" # was h
 open_attachment = "k"       # was a
 edit = "l"                  # was e
+# clipboard (J = yank, like nvim/fish): the mail as shown is piped to the
+# command; the scripts are in meli/scripts/
+commands = [
+  { command = ["pipe wl-copy"], shortcut = "J" },                          # whole mail
+  { command = ["pipe ~/.config/meli/scripts/copy-code"], shortcut = "K" }, # login code
+  { command = ["pipe ~/.config/meli/scripts/copy-link"], shortcut = "L" }, # login link
+]
 
 [shortcuts.composing]
 scroll_down = "h"

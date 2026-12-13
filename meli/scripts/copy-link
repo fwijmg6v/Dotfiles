@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Copy the login link in the mail on stdin to the clipboard. Bound to L in
+# meli's mail view (config.toml), which pipes the mail as shown.
+#
+# Prefers a link that looks like a login/verification link (login, verify,
+# magic, token, auth, confirm, ...), else the first link. Copies nothing and
+# exits 1 when there's no link.
+set -u
+mail=$(cat)
+url='https?://[^\s<>"'"'"')\]]+'
+
+link=$(rg -o "$url" <<<"$mail" | rg -i -m1 'log-?in|sign-?in|verif|magic|token|auth|confirm|activate|otp|session')
+[ -n "$link" ] || link=$(rg -o -m1 "$url" <<<"$mail" | head -n1)
+[ -n "$link" ] || exit 1
+wl-copy -n "$link"

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Copy the one-time code in the mail on stdin to the clipboard. Bound to K in
+# meli's mail view (config.toml), which pipes the mail as shown.
+#
+# Prefers a 4-8 digit number after "code", "PIN", "OTP", ... in the same sentence
+# (so a year further on can't win), else the first standalone 6-8 digit number. Copies
+# nothing and exits 1 when there's no code.
+set -u
+mail=$(cat)
+
+code=$(rg -i -o -m1 -r '$2' '(code|pin|otp|passcode|token)[^.0-9]{0,40}?\b([0-9]{4,8})\b' <<<"$mail" | head -n1)
+[ -n "$code" ] || code=$(rg -o -m1 '\b[0-9]{6,8}\b' <<<"$mail" | head -n1)
+[ -n "$code" ] || exit 1
+wl-copy -n "$code"
