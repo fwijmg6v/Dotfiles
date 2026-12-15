@@ -225,7 +225,7 @@ No tray, no extras.
     1. Amane CLI from the SAME pin as the box (main @ 544cbfc, not the v0.1.2 tag, which
        lacks Hyprland Lua dispatch): `git clone https://github.com/MystiaFin/amane ~/src/amane
        && cd ~/src/amane && git checkout 544cbfc && ./install.sh` (pacman deps + cargo install)
-    2. `cd ~/Dotfiles && git fetch && git switch testing && git pull && stow .`
+    2. `cd <projects>/Dotfiles && git fetch && git switch testing && git pull && stow .`
        (`amane/` lands at ~/.config/amane, Amane's default folder; no `amane target` needed)
     3. `amane compile` (first build: several minutes)
     4. `eww kill; amane run` (or log out and in: autostart now starts Amane)
@@ -261,6 +261,9 @@ No tray, no extras.
   specials, so every refresh returned None and `Workspaces` kept the first list. Fix (in the
   framework, so a local patch): check the name first, and skip an unreadable id instead of
   dropping the list; test built from the user's real replies. Sway was fine (headless test at
-  scale 1 and 1.6). PC: `cd ~/src/amane && git apply ~/Dotfiles/amane/patches/hyprland-special-null-id.patch
+  scale 1 and 1.6). PC: `cd ~/src/amane && git apply <projects>/Dotfiles/amane/patches/hyprland-special-null-id.patch
   && cargo install --path cli && amane compile`, then `pkill -x amane-shell; ~/.cargo/bin/amane run &`.
   PC check: with a terminal in the scratchpad, switching workspaces moves the pill.
+  Applied on the PC and confirmed working the same day. Not sent upstream as a PR (the user
+  doesn't submit code they haven't read); the user files an issue instead.
+  (`<projects>`: the user's projects folder, where the PC's Dotfiles checkout lives.)
