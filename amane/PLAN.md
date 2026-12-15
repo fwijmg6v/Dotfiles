@@ -9,6 +9,8 @@ No tray, no extras.
 - Amane source: `/workspace/amane-src`, pinned to **main @ 544cbfc** (not the v0.1.2 tag:
   main adds Hyprland Lua-config dispatch, which this Hyprland needs, plus the reserve-margin
   fix for the dock and a GPU present fix). Read `src/` before using an API; don't guess.
+  Plus one local patch on top, `patches/hyprland-special-null-id.patch` (box: branch
+  `hyprland-special-null-id` in amane-src); apply it on any new install (see the 2026-12-15 Log line).
 - Guide: `/workspace/amane-src/docs.txt` (the whole book as text; also `docs/src/*.md`).
   The cheat sheet near the top lists every builder method.
 - Template used for the scaffold: `amane-src/cli/template/main.rs`; a fuller example
@@ -252,3 +254,13 @@ No tray, no extras.
   (escape: `pkill -x amane-shell`); `eww/` deleted, the eww blur rule removed, and comments
   elsewhere that named eww point to amane now. `testing` fast-forwarded into `main` at the
   user's request. Still open: why hidden popups mapped on NVIDIA (WGPU_BACKEND test not run).
+- 2026-12-15 (framework fix): the dock's active pill stopped moving once the scratchpad
+  existed (it always does since `hypr/modules/keybinds.lua` starts a terminal in it). The
+  user's Lua-config Hyprland reports `"id":null` for `special:magic` in `hyprctl -j
+  workspaces`; Amane's `compositor/hyprland.rs::parse` read the id with `?` before skipping
+  specials, so every refresh returned None and `Workspaces` kept the first list. Fix (in the
+  framework, so a local patch): check the name first, and skip an unreadable id instead of
+  dropping the list; test built from the user's real replies. Sway was fine (headless test at
+  scale 1 and 1.6). PC: `cd ~/src/amane && git apply ~/Dotfiles/amane/patches/hyprland-special-null-id.patch
+  && cargo install --path cli && amane compile`, then `pkill -x amane-shell; ~/.cargo/bin/amane run &`.
+  PC check: with a terminal in the scratchpad, switching workspaces moves the pill.

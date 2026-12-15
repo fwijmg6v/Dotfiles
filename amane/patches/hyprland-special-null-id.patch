@@ -1,0 +1,68 @@
+From a718bdcde176ee15fd288c43a1b4d063c576031e Mon Sep 17 00:00:00 2001
+From: anon <git@rhenium.me>
+Date: Tue, 15 Dec 2026 19:48:28 +0000
+Subject: [PATCH] skip special workspaces before reading their id
+
+---
+ src/compositor/hyprland.rs | 33 +++++++++++++++++++++++++++++++--
+ 1 file changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/src/compositor/hyprland.rs b/src/compositor/hyprland.rs
+index 7a851e8..d187fc8 100644
+--- a/src/compositor/hyprland.rs
++++ b/src/compositor/hyprland.rs
+@@ -178,14 +178,21 @@ fn parse(workspaces: &str, monitors: &str) -> Option<Vec<Workspace>> {
+     let mut list = Vec::new();
+ 
+     for workspace in workspaces.as_array()? {
+-        let id = workspace["id"].as_i64()?;
+         let name = workspace["name"].as_str()?;
+ 
+-        // special workspaces, like the scratchpad, have no place in a bar
++        /*
++         * special workspaces, like the scratchpad, have no place in a bar;
++         * checked before the id, which newer hyprland reports as null for them
++         */
+         if name == "special" || name.starts_with("special:") {
+             continue;
+         }
+ 
++        // one unreadable workspace shouldn't freeze the whole list
++        let Some(id) = workspace["id"].as_i64() else {
++            continue;
++        };
++
+         // unnamed workspaces are named after their id
+         let named = name != id.to_string();
+ 
+@@ -256,5 +263,27 @@ mod tests {
+         assert_eq!(list[3].index, 0);
+         assert_eq!(list[3].name.as_deref(), Some("chat"));
+     }
++
++    // a lua-config hyprland reports the scratchpad's id as null; it must not drop the list
++    #[test]
++    fn special_workspace_with_null_id_is_skipped() {
++        let workspaces = r#"[
++            {"id":9,"name":"9","monitor":"DP-2","windows":1},
++            {"id":10,"name":"10","monitor":"DP-2","windows":1},
++            {"id":null,"name":"special:magic","monitor":"HDMI-A-1","windows":1}
++        ]"#;
++
++        let monitors = r#"[
++            {"name":"DP-2","activeWorkspace":{"address":"10","id":10,"type":"normal","name":"10"},
++             "focused":true,"specialWorkspace":{"address":"","type":"","name":""}}
++        ]"#;
++
++        let list = parse(workspaces, monitors).expect("a null special id dropped the list");
++
++        assert_eq!(list.len(), 2);
++        assert!(!list[0].active);
++        assert!(list[1].active);
++        assert!(list[1].focused);
++    }
+ }
+         
+-- 
+2.47.3
+
