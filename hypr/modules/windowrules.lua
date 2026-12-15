@@ -5,6 +5,21 @@ local AMANE_POPUPS = "power|go|cc"
 -- the dock pill and popups (Amane's fills must stay above this)
 local BLUR_IGNORE_ALPHA = 0.3
 local OPAQUE = "1.0 override 1.0 override"
+local FIREFOX = "^firefox(-esr)?$"
+local STEAM_GAMES = "^steam_app_.*$"
+
+-- apps that belong on a screen (Screens in monitors.lua) open on its first workspace
+hl.window_rule({
+	name = "firefox-on-main",
+	match = { class = FIREFOX },
+	workspace = tostring(Screens.main.from),
+})
+
+hl.window_rule({
+	name = "games-on-main",
+	match = { class = STEAM_GAMES },
+	workspace = tostring(Screens.main.from),
+})
 
 hl.window_rule({
 	name = "suppress-maximize-events",
@@ -79,7 +94,7 @@ hl.window_rule({
 -- more solid than the global opacity, so pages stay readable
 hl.window_rule({
 	name = "firefox-opacity",
-	match = { class = "^firefox(-esr)?$" },
+	match = { class = FIREFOX },
 	opacity = "0.95 override 0.80 override",
 })
 

@@ -7,19 +7,21 @@ hl.config({ xwayland = { force_zero_scaling = true } })
 hl.env("GDK_SCALE", LAPTOP_SCALE)
 hl.env("STEAM_FORCE_DESKTOPUI_SCALING", LAPTOP_SCALE) -- doesn't work
 
--- Workspaces pinned to monitors and always present (the Amane dock shows a dot
--- for each); the first of each range is that monitor's default.
-local workspaces_per_monitor = {
-	{ monitor = "DP-2", from = 1, to = 4 },
-	{ monitor = "DP-1", from = 5, to = 8 },
-	{ monitor = "HDMI-A-1", from = 9, to = 10 },
+-- What each screen is for, with its workspaces (pinned and always present; the
+-- Amane dock shows a dot for each, the first is that screen's default). If a
+-- role sits on the wrong screen, swap the two monitor names.
+-- A global (like Programs): windowrules.lua opens apps on these screens.
+Screens = {
+	sharp = { monitor = "HDMI-A-1", from = 1, to = 4 }, -- laptop panel, ~2x PPI: terminals, one project each
+	main = { monitor = "DP-1", from = 5, to = 8 }, -- 180 Hz: browser, everyday apps, games
+	colour = { monitor = "DP-2", from = 9, to = 10 }, -- better colour accuracy: photos, video
 }
-for _, range in ipairs(workspaces_per_monitor) do
-	for workspace = range.from, range.to do
+for _, screen in pairs(Screens) do
+	for workspace = screen.from, screen.to do
 		hl.workspace_rule({
 			workspace = tostring(workspace),
-			monitor = range.monitor,
-			default = workspace == range.from,
+			monitor = screen.monitor,
+			default = workspace == screen.from,
 			persistent = true,
 		})
 	end
