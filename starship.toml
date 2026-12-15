@@ -35,6 +35,7 @@ $conda\
 [](fg:border)\
 $fill\
 [](fg:ice)\
+${env_var.ZMX_SESSION}\
 $cmd_duration\
 [](bg:ice fg:charcoal)\
 $time\
@@ -247,6 +248,10 @@ map_symbol = false
 format = "[ $time ]($style)"
 style = 'bg:charcoal fg:ice'
 disabled = true # off: cmd_duration already fills the right side
+
+# zmx session name (zmx itself shows nothing); hidden outside a session
+[env_var.ZMX_SESSION]
+format = '[ zmx $env_value ](fg:charcoal bg:ice)'
 
 [cmd_duration]
 show_milliseconds = true
