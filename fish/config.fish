@@ -61,15 +61,17 @@ else
     alias la="ls -lah"
 end
 
-if command -q bat
-    alias cat="bat --paging=never"
-end
-
+alias bat="bat --paging=never"
 alias ..="cd .."
 alias ...="cd ../.."
-alias hypr="nvim ~/.config/hypr/hyprland.lua"
+alias hypr-config="nvim ~/.config/hypr/hyprland.lua"
 alias ghostty-config="nvim ~/.config/ghostty/config.ghostty"
 alias fish-config="nvim ~/.config/fish/config.fish"
+alias eq="numbat -e"
+
+function wl-yank --description 'pipe a file into clipboard'
+      bat $argv | wl-copy
+    end
 
 # Make DEST an exact copy of SRC (deletes what SRC doesn't have).
 # Guards: exactly 2 non-empty args, SRC must be a dir, refuses / and top-level
