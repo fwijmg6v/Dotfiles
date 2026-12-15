@@ -31,8 +31,17 @@ for workspace = 1, 10 do
 end
 
 -- scratchpad
-hl.bind(MOD .. " + R", hl.dsp.workspace.toggle_special("magic")) -- S
-hl.bind(MOD .. " + SHIFT + R", hl.dsp.window.move({ workspace = "special:magic" })) -- S
+local SCRATCHPAD_NAME = "magic"
+local SCRATCHPAD = "special:" .. SCRATCHPAD_NAME
+hl.bind(MOD .. " + R", hl.dsp.workspace.toggle_special(SCRATCHPAD_NAME)) -- S
+hl.bind(MOD .. " + SHIFT + R", hl.dsp.window.move({ workspace = SCRATCHPAD })) -- S
+-- opening it empty (first time, or after its last window closed) starts a terminal
+-- (the old on_created_empty rule, now a Lua event)
+hl.on("workspace.created", function(ws)
+	if ws.is_empty and ws.addressable_name == SCRATCHPAD then
+		hl.exec_cmd(Programs.terminal, { workspace = SCRATCHPAD .. " silent" })
+	end
+end)
 
 hl.bind(MOD .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(MOD .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
