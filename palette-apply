@@ -8,7 +8,7 @@
 # It works by value. palette.toml is compared with .palette-applied.toml (the palette
 # as last applied); each changed colour's old value is replaced with the new one in
 # every text file of the repo, in each spelling the configs use (case kept, alpha kept):
-#   #BCE3FF  #BCE3FF1F  match=BCE3FFff (fuzzel)  rgba(BCE3FFff) (Hyprland)
+#   #BCE3FF  #BCE3FF1F  match=BCE3FFff (fuzzel)  rgba(BCE3FFff) (Hyprland)  0xBCE3FFff (Mango)
 #   fish_color_quote BCE3FF (fish)  rgba(188, 227, 255, 0.10) (CSS, comments)
 # So entries with the same value are one colour (ansi.6 = ice): change one and the
 # others follow, in palette.toml too. Giving them different new values is an error.
@@ -65,7 +65,7 @@ for my $old (sort { $by{$a}[0] cmp $by{$b}[0] } keys %map) {
 
 my $olds = join '|', keys %map;
 my $lettered = join('|', grep { /[A-F]/ } keys %map) || '(?!)';
-my $hex = qr/(?:(?<=[#(=])($olds)|(?<=\s)($lettered))(?=(?:[0-9A-Fa-f]{2})?(?![0-9A-Fa-f]))/i;
+my $hex = qr/(?:(?:(?<=[#(=])|(?<=0x))($olds)|(?<=\s)($lettered))(?=(?:[0-9A-Fa-f]{2})?(?![0-9A-Fa-f]))/i;
 my $dec  = qr/(rgba?\(\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(?=\s*[,)])/;
 
 my (%count, %top);
@@ -101,6 +101,7 @@ my %reload = (
 	'gtk-3.0' => 'GTK apps: restart them',
 	'gtk-4.0' => 'GTK apps: restart them',
 	hypr      => 'Hyprland: reloads on save (or hyprctl reload)',
+	mango     => 'Mango: reloads on save (or mmsg dispatch reload_config)',
 	nvim      => 'nvim: restart, or :colorscheme icemono',
 	yazi      => 'yazi: restart',
 );

@@ -1,0 +1,8 @@
+#!/bin/sh
+# ssh agent on SSH_AUTH_SOCK (env.conf). ssh-add -l exits 2 only when no agent
+# answers: keep one that's still running (Mango restart), else clear a dead
+# agent's socket and start a fresh one.
+ssh-add -l >/dev/null 2>&1
+[ $? -eq 2 ] || exit 0
+rm -f "$SSH_AUTH_SOCK"
+exec ssh-agent -a "$SSH_AUTH_SOCK"

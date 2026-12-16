@@ -2,7 +2,7 @@
 //! of Amane types so they can be unit-tested with real samples (no JSON: the
 //! shell can only depend on `amane` and std).
 
-/// The bar's app label for a Hyprland window class: the last
+/// The bar's app label for a window class (Hyprland) or app id (Mango): the last
 /// dot-separated part, first letter upper-cased; no window → "Desktop".
 /// `org.gnome.Nautilus` → "Nautilus", `com.mitchellh.ghostty` → "Ghostty".
 pub fn app_name(class: &str) -> String {
@@ -29,6 +29,16 @@ pub fn hyprctl_class(output: &str) -> &str {
         .lines()
         .find_map(|line| line.trim_start().strip_prefix("class: "))
         .map_or("", str::trim)
+}
+
+/// App id from one line of Mango's `mmsg get|watch focusing-client` (one JSON
+/// object per line, `"appid":"NAME"`), or "" when nothing has focus
+/// (`"appid":null`, or `{"error":"no focused client"}`). A quote inside a title
+/// is escaped (`\"`), so a title can't fake the key.
+pub fn mango_appid(json: &str) -> &str {
+    json.split_once("\"appid\":\"")
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map_or("", |(id, _)| id)
 }
 
 /// Mullvad tunnel state, as far as the bar and control center care.
@@ -273,5 +283,15 @@ mod tests {
         assert_eq!(hyprctl_class(out), "com.mitchellh.ghostty");
         assert_eq!(hyprctl_class("Invalid\n"), "");
         assert_eq!(hyprctl_class(""), "");
+    }
+
+    #[test]
+    fn mmsg_focusing_client() {
+        // shapes from mango's ipc.c (build_client_json, and the no-focus replies)
+        let line = r#"{"id":3,"pid":1234,"title":"say \"appid\":\"x\"","appid":"com.mitchellh.ghostty","monitor":"DP-1","tags":[1]}"#;
+        assert_eq!(mango_appid(line), "com.mitchellh.ghostty");
+        assert_eq!(mango_appid(r#"{"id":null,"title":null,"appid":null}"#), "");
+        assert_eq!(mango_appid(r#"{"error":"no focused client"}"#), "");
+        assert_eq!(mango_appid(""), "");
     }
 }

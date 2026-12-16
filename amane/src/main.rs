@@ -1,4 +1,4 @@
-//! Desktop shell for Hyprland: a top bar and a workspace dock on every
+//! Desktop shell for Hyprland and Mango: a top bar and a workspace dock on every
 //! monitor, power and Go menus, and a control center. Built and run by the
 //! `amane` CLI (see PLAN.md).
 //!

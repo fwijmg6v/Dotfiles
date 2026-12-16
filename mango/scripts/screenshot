@@ -1,0 +1,16 @@
+#!/bin/sh
+# Screenshot to the clipboard: `screenshot region` drags a region (Esc cancels),
+# `screenshot output` takes the whole focused monitor.
+case $1 in
+region)
+	g=$(slurp -b '#05080B66' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png
+	;;
+output)
+	grim -o "$(mmsg get all-monitors | jq -r '.monitors[] | select(.active) | .name')" - |
+		wl-copy --type image/png
+	;;
+*)
+	echo "usage: screenshot region|output" >&2
+	exit 2
+	;;
+esac
