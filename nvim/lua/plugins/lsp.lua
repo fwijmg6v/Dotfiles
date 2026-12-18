@@ -20,6 +20,7 @@ return {
 				"json-lsp",
 				"openscad-lsp",
 				"tinymist", -- also used by typst-preview.nvim (typst.lua)
+				"harper-ls",
 				-- formatters (conform.lua)
 				"stylua",
 			},
@@ -68,6 +69,11 @@ return {
 				-- Typst; formats on save through conform's LSP fallback
 				tinymist = {
 					settings = { formatterMode = "typstyle" },
+				},
+				-- English grammar and spelling (local, no network), next to tinymist on
+				-- Typst; only prose files, not code comments
+				harper_ls = {
+					filetypes = { "markdown", "typst" },
 				},
 			}
 
