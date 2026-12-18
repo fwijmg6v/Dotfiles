@@ -1,4 +1,12 @@
+-- Cursor theme for Hyprland and for apps that draw their own (XWayland, some
+-- GTK). Without one, a shape missing from the fallback (slurp's crosshair) came
+-- out unscaled on the 1.6x panel. Adwaita is XCursor only (package
+-- adwaita-cursors); Hyprland falls back to XCURSOR_THEME when no hyprcursor
+-- theme of that name exists, so a hyprcursor theme later only changes this line.
+local CURSOR_THEME = "Adwaita"
 local CURSOR_SIZE = "24"
+hl.env("XCURSOR_THEME", CURSOR_THEME)
+hl.env("HYPRCURSOR_THEME", CURSOR_THEME)
 hl.env("XCURSOR_SIZE", CURSOR_SIZE)
 hl.env("HYPRCURSOR_SIZE", CURSOR_SIZE)
 
