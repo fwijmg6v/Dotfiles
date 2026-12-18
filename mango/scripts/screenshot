@@ -1,8 +1,10 @@
 #!/bin/sh
 # Screenshot to the clipboard: `screenshot region` drags a region (Esc cancels),
-# `screenshot output` takes the whole focused monitor.
+# `screenshot output` takes the whole focused monitor. A region pick already
+# running makes `region` do nothing (no second slurp on top of the first).
 case $1 in
 region)
+	pidof -q slurp && exit 0
 	g=$(slurp -b '#05080B66' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png
 	;;
 output)
