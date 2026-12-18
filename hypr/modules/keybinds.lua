@@ -61,10 +61,13 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Screenshots to the clipboard: MOD + S drags a region (Esc cancels), with SHIFT
--- the whole focused monitor.
+-- the whole focused monitor. Pressing MOD + S again while a region is being
+-- picked does nothing (no second slurp on top of the first).
 hl.bind(
 	MOD .. " + S",
-	hl.dsp.exec_cmd([[g=$(slurp -b '#05080B66' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png]])
+	hl.dsp.exec_cmd(
+		[[pidof -q slurp || { g=$(slurp -b '#05080B66' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png; }]]
+	)
 )
 hl.bind(
 	MOD .. " + SHIFT + S",
