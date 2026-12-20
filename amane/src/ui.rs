@@ -238,6 +238,7 @@ mod tests {
         assert!(dir.is_absolute(), "{dir:?}");
         assert!(dir.join("mullvad.svg").is_file(), "{dir:?}");
         assert!(scripts_dir().join("brightness").is_file());
+        assert!(scripts_dir().join("tasks").is_file());
     }
 
     #[test]

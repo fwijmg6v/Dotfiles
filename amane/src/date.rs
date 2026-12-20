@@ -86,8 +86,9 @@ impl Date {
         first.add_days(-(first.weekday() as i32))
     }
 
+    /// Panics for a month outside 1..=12, which `parse` and the moves never make.
     pub fn month_name(self) -> &'static str {
-        MONTHS[(self.month - 1) as usize % 12]
+        MONTHS[self.month as usize - 1]
     }
 
     pub fn weekday_name(self) -> &'static str {

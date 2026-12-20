@@ -3,23 +3,26 @@
 #   tasks  -> one line per task: DATE<TAB>TIME<TAB>PROJECT<TAB>DESCRIPTION
 #             DATE = YYYY-MM-DD and TIME = HH:MM in local time (DST-correct), so
 #             the shell needs no time zones or JSON (it can't depend on crates).
-#             Tabs and newlines inside fields become spaces. No output without
-#             Taskwarrior or jq.
+#             Tabs and newlines inside fields become spaces.
+#             If something's wrong, a line `error<TAB>MESSAGE` instead (the
+#             popup shows it rather than an empty "Nothing due").
 #
 # Read-only on purpose: hooks, recurrence (which would create the next
 # instances) and id renumbering are off, so running this in the background can
 # never write to the task database. New recurring instances show up once a
-# normal `task` command has created them.
-set -u
-command -v task >/dev/null 2>&1 || exit 0
-command -v jq >/dev/null 2>&1 || exit 0
+# normal `task` command has created them. json.array is forced on: with a
+# taskrc that turns it off, export prints one object per line.
+set -u -o pipefail
+command -v task >/dev/null 2>&1 || { printf 'error\tTaskwarrior not found\n'; exit 0; }
+command -v jq >/dev/null 2>&1 || { printf 'error\tjq not found\n'; exit 0; }
 
 task rc.verbose=nothing rc.hooks=off rc.recurrence=off rc.gc=off rc.color=off \
-	status:pending due.any: export 2>/dev/null |
+	rc.json.array=on status:pending due.any: export 2>/dev/null |
 	jq -r '
 		def flat: gsub("[\t\n\r]"; " ");
 		.[] | select(.due)
 		| (.due | strptime("%Y%m%dT%H%M%SZ") | mktime | strflocaltime("%Y-%m-%d\t%H:%M"))
 		  + "\t" + ((.project // "") | flat)
 		  + "\t" + ((.description // "") | flat)
-	' 2>/dev/null
+	' 2>/dev/null ||
+	printf 'error\tCould not read tasks\n'

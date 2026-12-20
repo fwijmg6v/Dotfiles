@@ -163,9 +163,14 @@ pub struct Task {
     pub description: String,
 }
 
-/// `DATE<TAB>TIME<TAB>PROJECT<TAB>DESCRIPTION` per line, sorted by due day and
-/// time (all-day first); lines without a valid date are skipped.
-pub fn tasks(output: &str) -> Vec<Task> {
+/// `scripts/tasks` output: `DATE<TAB>TIME<TAB>PROJECT<TAB>DESCRIPTION` per line,
+/// sorted by due day and time (all-day first); lines without a valid date are
+/// skipped. An `error<TAB>MESSAGE` line (no Taskwarrior, export failed) makes
+/// the whole result that message.
+pub fn tasks(output: &str) -> Result<Vec<Task>, String> {
+    if let Some(message) = output.lines().find_map(|line| line.strip_prefix("error\t")) {
+        return Err(message.trim().to_owned());
+    }
     let mut tasks: Vec<Task> = output
         .lines()
         .filter_map(|line| {
@@ -181,7 +186,7 @@ pub fn tasks(output: &str) -> Vec<Task> {
         })
         .collect();
     tasks.sort_by(|a, b| (a.due, &a.time).cmp(&(b.due, &b.time)));
-    tasks
+    Ok(tasks)
 }
 
 /// Speaker glyph: muted or 0 → off, below 50 → low, else high.
@@ -282,7 +287,7 @@ mod tests {
                    2026-12-22\t00:00\t\tDay task\n\
                    not a task\n\
                    2026-02-30\t10:00\t\tbad date\n";
-        let tasks = tasks(out);
+        let tasks = tasks(out).unwrap();
         let order: Vec<&str> = tasks.iter().map(|t| t.description.as_str()).collect();
         assert_eq!(
             order,
@@ -304,7 +309,11 @@ mod tests {
         );
         assert_eq!(tasks[1].time, None);
         assert_eq!(tasks[3].project, "");
-        assert!(super::tasks("").is_empty());
+        assert_eq!(super::tasks(""), Ok(Vec::new()));
+        assert_eq!(
+            super::tasks("2026-12-22\t15:30\t\tDentist\nerror\tCould not read tasks\n"),
+            Err("Could not read tasks".into())
+        );
     }
 
     #[test]

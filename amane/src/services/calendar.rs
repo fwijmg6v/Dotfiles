@@ -1,9 +1,14 @@
 //! The calendar popup's state: today, the month on screen, the selected day,
 //! and the pending Taskwarrior tasks that have a due date (`scripts/tasks`).
 //!
-//! Nothing polls: opening the popup reads today's date and reloads the tasks
-//! on a short-lived thread (Taskwarrior takes tens of milliseconds, too slow
-//! for the drawing thread). Read-only: the popup never changes tasks.
+//! Nothing polls: each time the popup opens, a short-lived thread reads today's
+//! date and reloads the tasks (Taskwarrior takes tens of milliseconds, too slow
+//! for the drawing thread). Only the very first `new()` asks `date` on the
+//! drawing thread (about a millisecond, once), so the first frame already shows
+//! the right month. Read-only: the popup never changes tasks.
+//!
+//! Known limit: `today` is only refreshed on opening, so a popup left open past
+//! midnight highlights yesterday until it's reopened.
 
 use std::thread;
 use std::time::Duration;
@@ -28,23 +33,19 @@ pub struct Calendar {
     pub selected: Date,
     /// Sorted by due day and time (`parse::tasks`).
     pub tasks: Vec<Task>,
+    /// Why there are no tasks to show (no Taskwarrior, export failed).
+    pub problem: Option<String>,
     /// False until the first load finishes.
     pub loaded: bool,
+    /// Counts openings; a load only lands if no newer one started meanwhile.
+    load: u64,
     /// Scroll not yet turned into a month step (touchpads send fractions).
     scroll: f32,
 }
 
 impl Service for Calendar {
     fn new() -> Self {
-        let today = today();
-        Self {
-            today,
-            shown: today.first_of_month(),
-            selected: today,
-            tasks: Vec::new(),
-            loaded: false,
-            scroll: 0.0,
-        }
+        Self::starting_at(today())
     }
 
     // changes only when the popup opens and through its input
@@ -54,16 +55,28 @@ impl Service for Calendar {
 }
 
 impl Calendar {
+    fn starting_at(today: Date) -> Self {
+        Self {
+            today,
+            shown: today.first_of_month(),
+            selected: today,
+            tasks: Vec::new(),
+            problem: None,
+            loaded: false,
+            load: 0,
+            scroll: 0.0,
+        }
+    }
+
     /// A loaded calendar for view tests, without running `date` or Taskwarrior.
     #[cfg(test)]
     pub fn for_test(today: Date, selected: Date, tasks: Vec<Task>) -> Self {
         Self {
-            today,
             shown: selected.first_of_month(),
             selected,
             tasks,
             loaded: true,
-            scroll: 0.0,
+            ..Self::starting_at(today)
         }
     }
 
@@ -76,26 +89,48 @@ impl Calendar {
     pub fn overdue(&self) -> impl Iterator<Item = &Task> {
         self.tasks.iter().filter(|task| task.due < self.today)
     }
+
+    /// Back to today's month, today selected.
+    fn reset_to_today(&mut self) {
+        self.selected = self.today;
+        self.shown = self.today.first_of_month();
+    }
 }
 
-/// The popup opened: back to today's month with today selected, and reload the
-/// tasks in the background (the previous list stays up until then).
+/// The popup opened: back to today, and on a thread read the date (it may be
+/// a new day) and reload the tasks; the previous list stays up until then.
 pub fn open() {
-    let today = today();
-    {
+    let load = {
         let mut calendar = Calendar::write();
-        calendar.today = today;
-        calendar.shown = today.first_of_month();
-        calendar.selected = today;
+        calendar.reset_to_today();
         calendar.scroll = 0.0;
-    }
-    thread::spawn(|| {
+        calendar.load += 1;
+        calendar.load
+    };
+    thread::spawn(move || {
+        let today = today();
         let tasks = parse::tasks(&amane::output(&format!(
             "'{}'",
             ui::scripts_dir().join("tasks").display()
         )));
         let mut calendar = Calendar::write();
-        calendar.tasks = tasks;
+        if calendar.load != load {
+            return; // reopened meanwhile; that load wins
+        }
+        if calendar.today != today {
+            calendar.today = today;
+            calendar.reset_to_today();
+        }
+        match tasks {
+            Ok(tasks) => {
+                calendar.tasks = tasks;
+                calendar.problem = None;
+            }
+            Err(problem) => {
+                calendar.tasks.clear();
+                calendar.problem = Some(problem);
+            }
+        }
         calendar.loaded = true;
     });
 }
@@ -115,9 +150,7 @@ pub fn select(day: Date) {
 
 /// Back to today's month, today selected.
 pub fn show_today() {
-    let mut calendar = Calendar::write();
-    calendar.selected = calendar.today;
-    calendar.shown = calendar.today.first_of_month();
+    Calendar::write().reset_to_today();
 }
 
 /// Mouse wheel / touchpad over the grid: down = next month, one per line.
@@ -153,5 +186,8 @@ mod tests {
         let (steps, rest) = month_steps(-2.5);
         assert_eq!(steps, -2);
         assert!((rest + 0.5).abs() < 1e-6);
+        // small touchpad steps add up across calls
+        let (steps, rest) = month_steps(0.6);
+        assert_eq!((steps, month_steps(rest + 0.6).0), (0, 1));
     }
 }

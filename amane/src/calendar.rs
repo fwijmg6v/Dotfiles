@@ -1,6 +1,6 @@
 //! Calendar popup under the clock: a month grid where days with Taskwarrior
 //! tasks due get a dot, and the selected day's tasks below it (today also lists
-//! overdue ones). Read-only.
+//! overdue ones, after its own). Read-only.
 //!
 //! Opens from the clock or `amane ipc call toggle-calendar`; closes like the
 //! other popups. Months: the arrows, the mouse wheel over the grid, or (after
@@ -228,14 +228,18 @@ fn separator() -> Block {
     (Box::new(line), 1.0)
 }
 
-/// `Sunday 20 December`, plus "Today" when it is.
+/// `Sunday 20 December`, plus "Today" when it is; the year only when it isn't
+/// this year's.
 fn day_title(selected: Date, today: Date) -> Block {
-    let title = format!(
+    let mut title = format!(
         "{} {} {}",
         selected.weekday_name(),
         selected.day,
         selected.month_name()
     );
+    if selected.year != today.year {
+        title.push_str(&format!(" {}", selected.year));
+    }
     let height = ui::line_height(theme::TEXT_SIZE, true);
     let mut parts: Vec<Box<dyn Widget>> = vec![Box::new(ui::bold(&title, theme::TEXT_SIZE))];
     if selected == today {
@@ -251,23 +255,27 @@ fn day_title(selected: Date, today: Date) -> Block {
 enum Line<'a> {
     /// A task due on the selected day.
     Due(&'a Task),
-    /// Only under today: a task whose day has passed.
+    /// Only under today, after its own tasks: a task whose day has passed.
     Overdue(&'a Task),
     /// "+N more" when there are over MAX_TASKS.
     More(usize),
-    /// "Nothing due" / "Loading…".
-    Note(&'static str),
+    /// "Nothing due", "Loading…", or what went wrong reading the tasks.
+    Note(&'a str),
 }
 
+/// Today's own tasks come before the overdue ones, so a long overdue backlog
+/// can't push them past the "+N more" cut.
 fn lines(calendar: &Calendar) -> Vec<Line<'_>> {
     if !calendar.loaded {
         return vec![Line::Note("Loading…")];
     }
-    let mut lines: Vec<Line<'_>> = Vec::new();
+    if let Some(problem) = &calendar.problem {
+        return vec![Line::Note(problem)];
+    }
+    let mut lines: Vec<Line<'_>> = calendar.due_on(calendar.selected).map(Line::Due).collect();
     if calendar.selected == calendar.today {
         lines.extend(calendar.overdue().map(Line::Overdue));
     }
-    lines.extend(calendar.due_on(calendar.selected).map(Line::Due));
     if lines.is_empty() {
         return vec![Line::Note("Nothing due")];
     }
@@ -375,6 +383,7 @@ mod tests {
              2026-12-20\t00:00\t\tLaundry\n\
              2026-12-22\t15:30\thealth\tDentist\n",
         )
+        .unwrap()
     }
 
     fn descriptions<'a>(lines: &[Line<'a>]) -> Vec<String> {
@@ -390,13 +399,32 @@ mod tests {
     }
 
     #[test]
-    fn today_lists_overdue_first() {
-        let tasks = sample();
-        let today = calendar("2026-12-20", tasks);
+    fn today_lists_its_own_tasks_then_overdue() {
+        let today = calendar("2026-12-20", sample());
         assert_eq!(
             descriptions(&lines(&today)),
-            ["!Old thing", "Laundry", "Standup"]
+            ["Laundry", "Standup", "!Old thing"]
         );
+    }
+
+    #[test]
+    fn overdue_backlog_never_hides_todays_tasks() {
+        let mut out: String = (1..=9)
+            .map(|day| format!("2026-12-{day:02}\t00:00\t\tOld {day}\n"))
+            .collect();
+        out.push_str("2026-12-20\t09:00\t\tStandup\n2026-12-20\t00:00\t\tLaundry\n");
+        let today = calendar("2026-12-20", parse::tasks(&out).unwrap());
+        let shown = descriptions(&lines(&today));
+        assert_eq!(shown.len(), cal::MAX_TASKS);
+        assert_eq!(&shown[..3], ["Laundry", "Standup", "!Old 1"]);
+        assert_eq!(shown.last().map(String::as_str), Some("+4"));
+    }
+
+    #[test]
+    fn problems_replace_the_list() {
+        let mut broken = calendar("2026-12-20", Vec::new());
+        broken.problem = Some("Taskwarrior not found".into());
+        assert_eq!(descriptions(&lines(&broken)), ["Taskwarrior not found"]);
     }
 
     #[test]
@@ -412,7 +440,7 @@ mod tests {
         let many: String = (0..12)
             .map(|i| format!("2026-12-22\t10:{i:02}\t\tTask {i}\n"))
             .collect();
-        let day = calendar("2026-12-22", parse::tasks(&many));
+        let day = calendar("2026-12-22", parse::tasks(&many).unwrap());
         let shown = lines(&day);
         assert_eq!(shown.len(), cal::MAX_TASKS);
         assert_eq!(shown.last(), Some(&Line::More(12 - (cal::MAX_TASKS - 1))));

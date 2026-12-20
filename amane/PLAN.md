@@ -283,7 +283,9 @@ No tray, no extras.
   (snaps of CC and power menu unchanged); `theme::FADED` shared by ethernet-off and other-month
   days. Hyprland: `cal` added to AMANE_POPUPS (blur + no_anim). Box: taskwarrior 2.6.2 added
   to ~/.claude/box/packages for samples (PC: 3.x, same export format). 35 tests + clippy
-  green; snaps: closed state empty, bar clock unmoved, open calendar with sample tasks.
+  green; snaps: closed state empty, clock text unmoved (its hover pill's left padding is
+  ITEM_PAD_X 10 instead of 6, so the CC button and status icons sit 4 px further left),
+  open calendar with sample tasks.
   PC (try it by hand first, autostart keeps the old build until you compile):
     `cd <projects>/Dotfiles && git switch testing && git pull && stow .`, then
     `pkill -x amane-shell; amane dev` in a terminal (Ctrl+C stops it).
@@ -293,3 +295,13 @@ No tray, no extras.
   match `task due.any: list`; times are local; clicking a day lists its tasks; clicking a
   faded day jumps to its month; arrows / wheel / Left-Right / y-e change month, title or Home
   goes back; opening it after `task add X due:today` shows X; the popup is frosted.
+- 2026-12-20 (judge review of 71d95bc "calendar popup", independent subagent: 8.5/10; correctness 8.5,
+  safety 9.5, style 9, tests 8, UX 7.5). Fixed: today's own tasks now come before the
+  overdue ones (a backlog of 8+ overdue hid them; test added); `scripts/tasks` forces
+  `rc.json.array=on` (a taskrc with it off gave silently empty output) and prints
+  `error<TAB>MESSAGE` (no task/jq, export failed), shown instead of "Nothing due";
+  `date` and the load run on the loader thread (only the first `new()` asks `date` on the
+  draw thread), and a load counter stops an older load from overwriting a newer one; the
+  day title shows the year when it isn't this year's; `month_name` no longer hides bad
+  months behind `% 12`. Kept: `today` refreshes only on opening (documented). 37 tests +
+  clippy green; snaps of the reordered list and the error note.
