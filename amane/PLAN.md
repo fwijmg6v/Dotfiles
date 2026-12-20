@@ -267,3 +267,29 @@ No tray, no extras.
   Applied on the PC and confirmed working the same day. Not sent upstream as a PR (the user
   doesn't submit code they haven't read); the user files an issue instead.
   (`<projects>`: the user's projects folder, where the PC's Dotfiles checkout lives.)
+- 2026-12-20 (calendar popup, on `testing`; the user asked for read-only + Taskwarrior,
+  Proton Calendar left out: no official API, only unofficial bridges): clicking the clock
+  (now a hover pill, text in the same spot) or `amane ipc call toggle-calendar [MONITOR]`
+  opens `calendar.rs` (ns `amane-cal`, top right like the CC, OnDemand keys, closes like the
+  other popups). Month grid (Monday first, always 6 weeks), today in ice, selected day
+  outlined, a dot under days with pending tasks due; below, the selected day's tasks (today
+  also lists overdue ones, dated in ice), max 8 lines then "+N more". Months: arrows, wheel
+  over the grid, Left/Right or y/e; the title or Home = today. Data: `scripts/tasks` =
+  `task ... status:pending due.any: export | jq` → `DATE<TAB>TIME<TAB>PROJECT<TAB>DESC` in
+  local time (jq strflocaltime, DST-correct; checked with TZ=Europe/Berlin), read-only
+  (rc.hooks/recurrence/gc off, so new recurring instances appear after a normal `task`
+  run). Loaded on a thread each time the popup opens, no polling. `date.rs` = date math
+  (Hinnant day numbers, tested); `ui::popup_box` + `ui::dim` now shared by menus/CC/calendar
+  (snaps of CC and power menu unchanged); `theme::FADED` shared by ethernet-off and other-month
+  days. Hyprland: `cal` added to AMANE_POPUPS (blur + no_anim). Box: taskwarrior 2.6.2 added
+  to ~/.claude/box/packages for samples (PC: 3.x, same export format). 35 tests + clippy
+  green; snaps: closed state empty, bar clock unmoved, open calendar with sample tasks.
+  PC (try it by hand first, autostart keeps the old build until you compile):
+    `cd <projects>/Dotfiles && git switch testing && git pull && stow .`, then
+    `pkill -x amane-shell; amane dev` in a terminal (Ctrl+C stops it).
+    Back: Ctrl+C, `git switch main`, `amane compile`, `~/.cargo/bin/amane run &`.
+  PC check: `task` and `jq` installed; clicking the clock opens the calendar under it and
+  again closes it; clicking elsewhere / Escape closes it; days with due tasks have dots and
+  match `task due.any: list`; times are local; clicking a day lists its tasks; clicking a
+  faded day jumps to its month; arrows / wheel / Left-Right / y-e change month, title or Home
+  goes back; opening it after `task add X due:today` shows X; the popup is frosted.

@@ -2,6 +2,8 @@
 //! of Amane types so they can be unit-tested with real samples (no JSON: the
 //! shell can only depend on `amane` and std).
 
+use crate::date::Date;
+
 /// The bar's app label for a Hyprland window class: the last
 /// dot-separated part, first letter upper-cased; no window → "Desktop".
 /// `org.gnome.Nautilus` → "Nautilus", `com.mitchellh.ghostty` → "Ghostty".
@@ -150,6 +152,38 @@ pub fn displays(output: &str) -> Vec<Display> {
         .collect()
 }
 
+/// A pending Taskwarrior task with a due date, from `scripts/tasks`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Task {
+    /// Local due day.
+    pub due: Date,
+    /// Local due time (`HH:MM`); `None` at midnight, Taskwarrior's "all day".
+    pub time: Option<String>,
+    pub project: String,
+    pub description: String,
+}
+
+/// `DATE<TAB>TIME<TAB>PROJECT<TAB>DESCRIPTION` per line, sorted by due day and
+/// time (all-day first); lines without a valid date are skipped.
+pub fn tasks(output: &str) -> Vec<Task> {
+    let mut tasks: Vec<Task> = output
+        .lines()
+        .filter_map(|line| {
+            let mut field = line.splitn(4, '\t');
+            let due = Date::parse(field.next()?)?;
+            let time = field.next()?.trim();
+            Some(Task {
+                due,
+                time: (!time.is_empty() && time != "00:00").then(|| time.to_owned()),
+                project: field.next()?.trim().to_owned(),
+                description: field.next()?.trim().to_owned(),
+            })
+        })
+        .collect();
+    tasks.sort_by(|a, b| (a.due, &a.time).cmp(&(b.due, &b.time)));
+    tasks
+}
+
 /// Speaker glyph: muted or 0 → off, below 50 → low, else high.
 pub fn volume_glyph(volume: u8, muted: bool) -> &'static str {
     if muted || volume == 0 {
@@ -237,6 +271,40 @@ mod tests {
         );
         assert_eq!(displays[1].bus, 6);
         assert!(super::displays("").is_empty());
+    }
+
+    #[test]
+    fn task_lines() {
+        // real `scripts/tasks` output (Taskwarrior 2.6.2 export, TZ=Europe/Berlin)
+        let out = "2026-12-22\t15:30\thealth\tDentist\n\
+                   2026-12-31\t00:00\t\tPay rent, \"quoted\"  backslash\n\
+                   2026-12-10\t01:00\t\tOld thing\n\
+                   2026-12-22\t00:00\t\tDay task\n\
+                   not a task\n\
+                   2026-02-30\t10:00\t\tbad date\n";
+        let tasks = tasks(out);
+        let order: Vec<&str> = tasks.iter().map(|t| t.description.as_str()).collect();
+        assert_eq!(
+            order,
+            [
+                "Old thing",
+                "Day task",
+                "Dentist",
+                "Pay rent, \"quoted\"  backslash"
+            ]
+        );
+        assert_eq!(
+            tasks[2],
+            Task {
+                due: Date::parse("2026-12-22").unwrap(),
+                time: Some("15:30".into()),
+                project: "health".into(),
+                description: "Dentist".into(),
+            }
+        );
+        assert_eq!(tasks[1].time, None);
+        assert_eq!(tasks[3].project, "");
+        assert!(super::tasks("").is_empty());
     }
 
     #[test]

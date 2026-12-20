@@ -135,23 +135,8 @@ fn dropdown(
         })
         .visible(true) // closed returned early (ui::closed_popup)
         .namespace(namespace)
-        .child(
-            // `.menu { margin: 4px }`: the window is 200 wide, the box inside 192
-            Rectangle::new()
-                .width(Parent)
-                .height(Parent)
-                .padding(theme::POPUP_MARGIN)
-                .child(
-                    Rectangle::new()
-                        .width(Parent)
-                        .height(Parent)
-                        .fill(theme::BAR_BG)
-                        .radius(theme::RADIUS)
-                        .border(theme::POPUP_BORDER, theme::LINE)
-                        .padding(menu::PAD + theme::POPUP_BORDER)
-                        .child(Column::new(items)),
-                ),
-        )
+        // `.menu { margin: 4px }`: the window is 200 wide, the box inside 192
+        .child(ui::popup_box(menu::PAD, Column::new(items)))
 }
 
 /// A menu item: closes its menu first, then runs the command in the background.

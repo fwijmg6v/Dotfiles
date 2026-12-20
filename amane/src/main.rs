@@ -1,12 +1,15 @@
 //! Desktop shell for Hyprland: a top bar and a workspace dock on every
-//! monitor, power and Go menus, and a control center. Built and run by the
-//! `amane` CLI (see PLAN.md).
+//! monitor, power and Go menus, a control center, and a calendar with
+//! Taskwarrior's due tasks. Built and run by the `amane` CLI (see PLAN.md).
 //!
-//! IPC (for keybinds): `amane ipc call toggle-power|toggle-go|toggle-cc [MONITOR]`
-//! and `amane ipc call close-menus`.
+//! IPC (for keybinds): `amane ipc call
+//! toggle-power|toggle-go|toggle-cc|toggle-calendar [MONITOR]` and
+//! `amane ipc call close-menus`.
 
 mod bar;
+mod calendar;
 mod cc;
+mod date;
 mod dock;
 mod hover;
 mod menus;
@@ -24,6 +27,7 @@ fn main() {
         .ipc("toggle-power", state::ipc_power)
         .ipc("toggle-go", state::ipc_go)
         .ipc("toggle-cc", state::ipc_cc)
+        .ipc("toggle-calendar", state::ipc_calendar)
         .ipc("close-menus", state::ipc_close)
         .window_per_monitor(bar::view)
         .window_per_monitor(dock::view)
@@ -32,5 +36,6 @@ fn main() {
         .window_per_monitor(menus::power)
         .window_per_monitor(menus::go)
         .window_per_monitor(cc::view)
+        .window_per_monitor(calendar::view)
         .run();
 }

@@ -8,8 +8,8 @@
 //! (built from measured text line heights) and the window is exactly that tall.
 
 use amane::{
-    Audio, Center, Color, Column, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Media,
-    Monitor, Padding, Parent, Rectangle, Row, Service, Start, Vertical, Widget, children,
+    Audio, Center, Column, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Media, Monitor,
+    Padding, Rectangle, Row, Service, Start, Vertical, Widget, children,
 };
 
 use crate::parse::{Tailnet, Vpn};
@@ -64,22 +64,10 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         })
         .visible(true) // closed returned early (ui::closed_popup)
         .namespace("amane-cc")
-        .child(
-            Rectangle::new()
-                .width(Parent)
-                .height(Parent)
-                .padding(theme::POPUP_MARGIN)
-                .child(
-                    Rectangle::new()
-                        .width(Parent)
-                        .height(Parent)
-                        .fill(theme::BAR_BG)
-                        .radius(theme::RADIUS)
-                        .border(theme::POPUP_BORDER, theme::LINE)
-                        .padding(cc::PAD + theme::POPUP_BORDER)
-                        .child(Column::new(column).gap(cc::CARD_GAP)),
-                ),
-        )
+        .child(ui::popup_box(
+            cc::PAD,
+            Column::new(column).gap(cc::CARD_GAP),
+        ))
 }
 
 /// A card: a faint rounded box with CARD_PAD around `content`.
@@ -96,7 +84,7 @@ fn card(content: impl Widget + 'static, content_height: f32) -> Card {
 }
 
 fn dim(text: &str) -> amane::Text {
-    ui::label(text, cc::SMALL).color(Color::from(theme::DIM))
+    ui::dim(text, cc::SMALL)
 }
 
 // ---------------- connections ----------------

@@ -104,7 +104,7 @@ fn right(monitor: &str) -> Row {
     );
     // `.status { margin: 0 6px }`: the 6px between the status row and the button
     let margin = Rectangle::new().width(bar::STATUS_MARGIN).height(1.0);
-    Row::new(children![status(), margin, cc, clock()]).align(Center)
+    Row::new(children![status(), margin, cc, clock(monitor)]).align(Center)
 }
 
 /// Status indicators, not clickable: VPNs only while on (or just switched on),
@@ -130,21 +130,19 @@ fn status() -> Row {
     Row::new(items).gap(bar::STATUS_GAP).align(Center)
 }
 
-fn clock() -> Rectangle {
+/// The clock; a click opens the calendar. Its text ends where it always did
+/// (ITEM_PAD_X inside the bar's PAD_X), the hover pill around it.
+fn clock(monitor: &str) -> Rectangle {
     let clock = Clock::read().text.clone();
-    let width = ui::text_width(&clock, theme::TEXT_SIZE);
-    // `.clock { padding: 0 10px 0 6px }`
-    Rectangle::new()
-        .width(width + bar::CLOCK_PAD_LEFT + bar::CLOCK_PAD_RIGHT)
-        .height(Parent)
-        .padding(Padding {
-            top: 0.0,
-            right: bar::CLOCK_PAD_RIGHT,
-            bottom: 0.0,
-            left: bar::CLOCK_PAD_LEFT,
-        })
-        .align_child(Start, Center)
-        .child(ui::label(&clock, theme::TEXT_SIZE))
+    ui::pill_button(
+        monitor,
+        "clock",
+        ui::label(&clock, theme::TEXT_SIZE),
+        ui::text_width(&clock, theme::TEXT_SIZE),
+        bar::ITEM_PAD_X,
+        bar::ITEM_HEIGHT,
+        toggle(Menu::Calendar, monitor),
+    )
 }
 
 #[cfg(test)]
