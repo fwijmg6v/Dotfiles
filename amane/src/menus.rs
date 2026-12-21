@@ -27,16 +27,20 @@ enum Entry {
     Separator,
 }
 
+/// Log Out ends the compositor Amane runs under. Mango sets
+/// MANGO_INSTANCE_SIGNATURE for everything it starts (the same check as
+/// services/focus.rs `on_mango`) and quits over its IPC, like Super+P there;
+/// on Hyprland, hyprshutdown (closes apps first) or a plain exit.
+const LOG_OUT: &str = "if [ -n \"$MANGO_INSTANCE_SIGNATURE\" ]; then mmsg dispatch quit >/dev/null; \
+    else command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'; fi";
+
 const POWER: &[Entry] = &[
     Entry::Item("Sleep", "systemctl suspend"),
     Entry::Separator,
     Entry::Item("Restart", "systemctl reboot"),
     Entry::Item("Shut Down", "systemctl poweroff"),
     Entry::Separator,
-    Entry::Item(
-        "Log Out",
-        "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'",
-    ),
+    Entry::Item("Log Out", LOG_OUT),
 ];
 
 const GO: &[Entry] = &[
@@ -126,7 +130,7 @@ fn dropdown(
         .margin(margin)
         .layer(Layer::Overlay)
         // keys only after a click into the popup; never
-        // a grab, so Hyprland's own binds always work even if a popup gets stuck
+        // a grab, so the compositor's own binds always work even if a popup gets stuck
         .keyboard(Keyboard::OnDemand)
         .on_key(|key| {
             if key == Key::Escape {
