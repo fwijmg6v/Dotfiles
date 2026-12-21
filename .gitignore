@@ -4,3 +4,7 @@ ghostty/shaders/
 ghostty/shader-playground/
 fish/fish_variables
 yazi/vfs.toml
+
+# Claude's plans and notes live outside the repo (memories), never here
+PLAN.md
+NOTES.md
