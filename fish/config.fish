@@ -67,6 +67,7 @@ set -g fzf_fd_opts --color=never
 
 # aliases
 if command -q eza
+    # colours: eza/theme.yml (palette.toml); LS_COLORS / EZA_COLORS would override it
     set -l eza_options --icons --group-directories-first
     alias ls="eza $eza_options"
     alias ll="eza -lh $eza_options"
