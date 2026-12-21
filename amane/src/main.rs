@@ -1,6 +1,6 @@
 //! Desktop shell for Hyprland and Mango: a top bar and a workspace dock on every
 //! monitor, power and Go menus, and a control center. Built and run by the
-//! `amane` CLI (see PLAN.md).
+//! `amane` CLI.
 //!
 //! IPC (for keybinds): `amane ipc call toggle-power|toggle-go|toggle-cc [MONITOR]`
 //! and `amane ipc call close-menus`.
