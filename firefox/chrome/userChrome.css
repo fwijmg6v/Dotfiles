@@ -10,8 +10,10 @@
  * LightweightThemeConsumer.sys.mjs, popup.css, menu.css). userChrome is a
  * user stylesheet, so every override needs !important to beat Firefox's own.
  *
- * Glass: the window around the page is see-through ink (--ice-glass, like the
- * Amane bar), frosted by Hyprland's blur; the page itself stays opaque. That
+ * Glass: the window around the page is see-through ink (--ice-glass), frosted
+ * by Hyprland's blur; the page itself stays opaque. Its alphas are Hyprland's
+ * active_opacity / inactive_opacity (hypr/modules/look.lua), so Firefox's bars
+ * look like any other window there; change them together. That
  * needs mozilla.widget.use-argb-visuals = true (arkenfox/user-overrides.js),
  * else Firefox gets no alpha channel, and Hyprland's firefox rule at full
  * opacity (hypr/modules/windowrules.lua), else the page fades too. Only the
@@ -28,7 +30,8 @@
   --ice-sky: #E6F0F9;
   --ice-ice: #BDE1FF;
   --ice-line: rgba(230, 240, 249, 0.10); /* same hairline as ghostty/custom.css */
-  --ice-glass: rgba(5, 8, 11, 0.45); /* ink 45 %, the Amane bar's BAR_BG */
+  --ice-glass: rgba(5, 8, 11, 0.86); /* ink at look.lua's active_opacity */
+  --ice-glass-inactive: rgba(5, 8, 11, 0.76); /* ink at its inactive_opacity */
 
   /* window frame and tab strip: clear, the glass is the window background */
   --lwt-accent-color: transparent !important;
@@ -80,6 +83,9 @@
 /* the one glass layer, under the tab strip, toolbars and sidebar */
 :root {
   background-color: var(--ice-glass) !important;
+}
+:root:-moz-window-inactive {
+  background-color: var(--ice-glass-inactive) !important;
 }
 
 /* Context menus and panels (app menu, extensions, downloads). Firefox sets
