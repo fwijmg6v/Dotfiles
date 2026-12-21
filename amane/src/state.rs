@@ -1,12 +1,13 @@
 //! Which popup is open, and on which monitor. Changed by bar clicks, IPC calls
 //! (`amane ipc call toggle-cc` / `close-menus`), menu items and Escape; read by
-//! the menu and control-center views.
+//! the menu, control-center and calendar views.
 
 use std::time::Duration;
 
 use amane::{Service, Workspaces};
 
 use crate::bar;
+use crate::services::calendar;
 use crate::services::focus::Focus;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -14,6 +15,7 @@ pub enum Menu {
     Power,
     Go,
     Cc,
+    Calendar,
 }
 
 pub struct Menus {
@@ -64,11 +66,15 @@ pub fn toggle(menu: Menu, monitor: &str) {
     let mut menus = Menus::write();
     if menus.is_open(menu, monitor) {
         menus.open = None;
-    } else {
-        menus.open = Some((menu, monitor.to_owned()));
-        if menu == Menu::Go {
-            menus.go_x = go_x;
-        }
+        return;
+    }
+    menus.open = Some((menu, monitor.to_owned()));
+    if menu == Menu::Go {
+        menus.go_x = go_x;
+    }
+    drop(menus);
+    if menu == Menu::Calendar {
+        calendar::open();
     }
 }
 
@@ -79,7 +85,8 @@ pub fn close() {
     }
 }
 
-/// IPC: `amane ipc call toggle-power [MONITOR]` (and toggle-go, toggle-cc).
+/// IPC: `amane ipc call toggle-power [MONITOR]` (and toggle-go, toggle-cc,
+/// toggle-calendar).
 /// Without a monitor, the one with the focused workspace.
 pub fn ipc_power(args: &[String]) -> String {
     ipc_toggle(Menu::Power, args)
@@ -91,6 +98,10 @@ pub fn ipc_go(args: &[String]) -> String {
 
 pub fn ipc_cc(args: &[String]) -> String {
     ipc_toggle(Menu::Cc, args)
+}
+
+pub fn ipc_calendar(args: &[String]) -> String {
+    ipc_toggle(Menu::Calendar, args)
 }
 
 pub fn ipc_close(_: &[String]) -> String {

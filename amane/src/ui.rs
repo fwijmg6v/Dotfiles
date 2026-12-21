@@ -153,6 +153,31 @@ pub fn label(text: &str, size: f32) -> Text {
     Text::new(text).size(size).color(Color::from(theme::FG))
 }
 
+/// Secondary text (subtitles, weekday headers, times).
+pub fn dim(text: &str, size: f32) -> Text {
+    label(text, size).color(Color::from(theme::DIM))
+}
+
+/// A popup's box: POPUP_MARGIN of clear space around a frosted, rounded,
+/// bordered panel with `pad` between its border and `content`. Fills its window
+/// (menus, control center, calendar).
+pub fn popup_box(pad: f32, content: impl Widget + 'static) -> Rectangle {
+    Rectangle::new()
+        .width(Parent)
+        .height(Parent)
+        .padding(theme::POPUP_MARGIN)
+        .child(
+            Rectangle::new()
+                .width(Parent)
+                .height(Parent)
+                .fill(theme::BAR_BG)
+                .radius(theme::RADIUS)
+                .border(theme::POPUP_BORDER, theme::LINE)
+                .padding(pad + theme::POPUP_BORDER)
+                .child(content),
+        )
+}
+
 /// Bold text (the bar's app name, card titles).
 pub fn bold(text: &str, size: f32) -> Text {
     label(text, size).weight(Weight::Bold)
@@ -213,6 +238,7 @@ mod tests {
         assert!(dir.is_absolute(), "{dir:?}");
         assert!(dir.join("mullvad.svg").is_file(), "{dir:?}");
         assert!(scripts_dir().join("brightness").is_file());
+        assert!(scripts_dir().join("tasks").is_file());
     }
 
     #[test]

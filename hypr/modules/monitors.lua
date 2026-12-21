@@ -14,7 +14,7 @@ hl.env("STEAM_FORCE_DESKTOPUI_SCALING", LAPTOP_SCALE) -- doesn't work
 Screens = {
 	sharp = { monitor = "HDMI-A-1", from = 1, to = 4 }, -- laptop panel, ~2x PPI: terminals, one project each
 	main = { monitor = "DP-1", from = 5, to = 8 }, -- 180 Hz: browser, everyday apps, games
-	colour = { monitor = "DP-2", from = 9, to = 10 }, -- better colour accuracy: photos, video
+	colour = { monitor = "DP-2", from = 9, to = 12 }, -- better colour accuracy: photos, video
 }
 for _, screen in pairs(Screens) do
 	for workspace = screen.from, screen.to do

@@ -26,7 +26,8 @@ hl.config({
 		rounding = 8,
 		rounding_power = 2, -- 2 = circular corners, higher = squircle
 
-		-- every window; windowrules.lua overrides it per app
+		-- every window; windowrules.lua overrides it per app. Firefox's glass
+		-- (firefox/chrome/userChrome.css --ice-glass) uses the same two numbers.
 		active_opacity = 0.86,
 		inactive_opacity = 0.76,
 

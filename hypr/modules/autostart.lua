@@ -15,7 +15,9 @@ hl.on("hyprland.start", function()
 	-- ssh agent on SSH_AUTH_SOCK (env.lua). ssh-add -l exits 2 only when no agent
 	-- answers: keep one that's still running (Hyprland restart), else clear a dead
 	-- agent's socket and start a fresh one
-	hl.exec_cmd([[sh -c 'ssh-add -l >/dev/null 2>&1; [ $? -eq 2 ] || exit 0; rm -f "$SSH_AUTH_SOCK"; exec ssh-agent -a "$SSH_AUTH_SOCK"']])
+	hl.exec_cmd(
+		[[sh -c 'ssh-add -l >/dev/null 2>&1; [ $? -eq 2 ] || exit 0; rm -f "$SSH_AUTH_SOCK"; exec ssh-agent -a "$SSH_AUTH_SOCK"']]
+	)
 	-- one shell so the steps run in order (separate exec_cmds run in parallel)
 	hl.exec_cmd("sh -c 'nm-online -q -t 30; mullvad disconnect; sleep 1; mullvad connect'")
 end)

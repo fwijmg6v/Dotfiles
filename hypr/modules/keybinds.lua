@@ -24,8 +24,8 @@ hl.bind(MOD .. " + a", hl.dsp.focus({ direction = "up" }))
 hl.bind(MOD .. " + e", hl.dsp.focus({ direction = "right" }))
 
 -- MOD + 1..0 focuses workspace 1..10, with SHIFT moves the window there
-for workspace = 1, 10 do
-	local key = workspace % 10
+for workspace = 1, 12 do
+	local key = (workspace == 11) and "bracketleft" or (workspace == 12) and "bracketright" or (workspace % 10)
 	hl.bind(MOD .. " + " .. key, hl.dsp.focus({ workspace = workspace }))
 	hl.bind(MOD .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }))
 end
@@ -48,7 +48,11 @@ hl.bind(MOD .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(MOD .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. VOLUME_STEP .. "+"), held)
+hl.bind(
+	"XF86AudioRaiseVolume",
+	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. VOLUME_STEP .. "+"),
+	held
+)
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. VOLUME_STEP .. "-"), held)
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), held)
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), held)
@@ -61,12 +65,18 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Screenshots to the clipboard: MOD + S drags a region (Esc cancels), with SHIFT
--- the whole focused monitor.
+-- the whole focused monitor. Pressing MOD + S again while a region is being
+-- picked does nothing (no second slurp on top of the first). Overlay: ink 70 %,
+-- border: ice.
 hl.bind(
 	MOD .. " + S",
-	hl.dsp.exec_cmd([[g=$(slurp -b '#05080B66' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png]])
+	hl.dsp.exec_cmd(
+		[[pidof -q slurp || { g=$(slurp -b '#05080BB3' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png; }]]
+	)
 )
 hl.bind(
 	MOD .. " + SHIFT + S",
-	hl.dsp.exec_cmd([[grim -o "$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')" - | wl-copy --type image/png]])
+	hl.dsp.exec_cmd(
+		[[grim -o "$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')" - | wl-copy --type image/png]]
+	)
 )

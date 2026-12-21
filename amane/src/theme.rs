@@ -46,6 +46,9 @@ pub const EDGE: i32 = 8;
 pub const BAR_HEIGHT: f32 = 36.0;
 /// Hover pill in the bar.
 pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
+/// Opacity of things shown but not active: disconnected ethernet, calendar
+/// days outside the shown month.
+pub const FADED: f32 = 0.35;
 
 /// Bar contents: logo, app name, Go button, status icons, clock.
 pub mod bar {
@@ -63,15 +66,13 @@ pub mod bar {
     pub const LOGO: &str = "\u{f303}";
     /// Space before the app name and before the Go button.
     pub const GAP: f32 = 6.0;
-    pub const CLOCK_PAD_LEFT: f32 = 6.0;
-    pub const CLOCK_PAD_RIGHT: f32 = 10.0;
     /// Status icons, GTK's "menu" icon size.
     pub const STATUS_ICON: f32 = 16.0;
     /// Space around the status group, and between its icons.
     pub const STATUS_MARGIN: f32 = 6.0;
     pub const STATUS_GAP: f32 = 14.0;
     /// Disconnected ethernet is drawn faded.
-    pub const OFF_OPACITY: f32 = 0.35;
+    pub const OFF_OPACITY: f32 = super::FADED;
 }
 
 /// Power and Go dropdowns. Position, margin, border and corner radius are the
@@ -140,6 +141,41 @@ pub mod cc {
     pub const INNER: f32 = WIDTH - 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD);
     /// Width inside a card.
     pub const CARD_INNER: f32 = INNER - 2.0 * CARD_PAD;
+}
+
+/// Calendar popup (click the clock). Position, margin, border and the panel's
+/// corner radius are the shared EDGE, POPUP_* and RADIUS; its padding and small
+/// text match the control center's.
+pub mod cal {
+    use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
+
+    /// One day of the grid (square); the grid is 7 × 6 of them.
+    pub const CELL: f32 = 36.0;
+    /// Space around a day's rounded box inside its cell.
+    pub const CELL_INSET: f32 = 2.0;
+    pub const DAY_RADIUS: f32 = RADIUS * 0.6;
+    /// Marker under a day that has tasks due.
+    pub const DOT: f32 = 4.0;
+    pub const DOT_GAP: f32 = 2.0;
+    /// Header row: the month title between two square arrow buttons.
+    pub const HEADER: f32 = 28.0;
+    pub const HEADER_RADIUS: f32 = RADIUS * 0.5;
+    /// nf-fa-chevron_left / _right
+    pub const PREV: &str = "\u{f053}";
+    pub const NEXT: &str = "\u{f054}";
+    pub const PAD: f32 = super::cc::PAD;
+    pub const SMALL: f32 = super::cc::SMALL;
+    /// Between header, weekday row, grid, separator and the task list.
+    pub const SECTION_GAP: f32 = super::cc::SECTION_GAP;
+    /// Between task lines, and between a line's columns.
+    pub const ROW_GAP: f32 = 4.0;
+    pub const COLUMN_GAP: f32 = super::cc::INNER_GAP;
+    /// Most task lines for a day; the rest are counted ("+3 more").
+    pub const MAX_TASKS: usize = 8;
+
+    /// Grid width = the width inside the panel.
+    pub const INNER: f32 = 7.0 * CELL;
+    pub const WIDTH: f32 = INNER + 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD);
 }
 
 /// Dock: a pill on the bottom edge, EDGE px up. Always fully round (radius =

@@ -21,6 +21,27 @@ prepend_keymap = [
 	{ on = "N", run = "bulk_create",           desc = "Bulk create files" },
 	{ on = "k", run = "find_arrow",            desc = "Next found" },
 	{ on = "K", run = "find_arrow --previous", desc = "Previous found" },
+	# SFTP: number N = the `[sftp.nodeN]` entry in vfs.toml (gitignored, lives only on
+	# the PC); g s N here, g S N in a new tab, g T back to local ~ in a new tab
+	{ on = [ "g", "s", "1" ], run = "cd sftp://node1",         desc = "SFTP node1" },
+	{ on = [ "g", "s", "2" ], run = "cd sftp://node2",         desc = "SFTP node2" },
+	{ on = [ "g", "s", "3" ], run = "cd sftp://node3",         desc = "SFTP node3" },
+	{ on = [ "g", "s", "4" ], run = "cd sftp://node4",         desc = "SFTP node4" },
+	{ on = [ "g", "s", "5" ], run = "cd sftp://node5",         desc = "SFTP node5" },
+	{ on = [ "g", "s", "6" ], run = "cd sftp://node6",         desc = "SFTP node6" },
+	{ on = [ "g", "s", "7" ], run = "cd sftp://node7",         desc = "SFTP node7" },
+	{ on = [ "g", "s", "8" ], run = "cd sftp://node8",         desc = "SFTP node8" },
+	{ on = [ "g", "s", "9" ], run = "cd sftp://node9",         desc = "SFTP node9" },
+	{ on = [ "g", "S", "1" ], run = "tab_create sftp://node1", desc = "SFTP node1 in a new tab" },
+	{ on = [ "g", "S", "2" ], run = "tab_create sftp://node2", desc = "SFTP node2 in a new tab" },
+	{ on = [ "g", "S", "3" ], run = "tab_create sftp://node3", desc = "SFTP node3 in a new tab" },
+	{ on = [ "g", "S", "4" ], run = "tab_create sftp://node4", desc = "SFTP node4 in a new tab" },
+	{ on = [ "g", "S", "5" ], run = "tab_create sftp://node5", desc = "SFTP node5 in a new tab" },
+	{ on = [ "g", "S", "6" ], run = "tab_create sftp://node6", desc = "SFTP node6 in a new tab" },
+	{ on = [ "g", "S", "7" ], run = "tab_create sftp://node7", desc = "SFTP node7 in a new tab" },
+	{ on = [ "g", "S", "8" ], run = "tab_create sftp://node8", desc = "SFTP node8 in a new tab" },
+	{ on = [ "g", "S", "9" ], run = "tab_create sftp://node9", desc = "SFTP node9 in a new tab" },
+	{ on = [ "g", "T" ], run = "tab_create ~", desc = "Local home in a new tab" },
 ]
 
 [tasks]

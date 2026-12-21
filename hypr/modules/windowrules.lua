@@ -1,12 +1,16 @@
--- Amane layer namespaces (amane/src): the popups are power, go and cc; scrim is
+-- Amane layer namespaces (amane/src): the popups are power, go, cc and cal; scrim is
 -- the invisible click-away layer under them.
-local AMANE_POPUPS = "power|go|cc"
+local AMANE_POPUPS = "power|go|cc|cal"
 -- alpha below which blur skips a layer's pixels: the transparent margins around
 -- the dock pill and popups (Amane's fills must stay above this)
 local BLUR_IGNORE_ALPHA = 0.3
 local OPAQUE = "1.0 override 1.0 override"
 local FIREFOX = "^firefox(-esr)?$"
 local STEAM_GAMES = "^steam_app_.*$"
+-- Java Minecraft's window (GLFW): its X11 class is the window title, e.g.
+-- "Minecraft* 1.21.4"; native Wayland has only the title. The version number
+-- keeps out browser tabs like "Minecraft Wiki".
+local MINECRAFT = "^Minecraft\\*? \\d"
 
 -- apps that belong on a screen (Screens in monitors.lua) open on its first workspace
 hl.window_rule({
@@ -76,9 +80,24 @@ hl.window_rule({
 	float = true,
 })
 
+-- Tearing (general.allow_tearing in look.lua): Steam games and Minecraft. It
+-- only happens while the game is fullscreen with nothing else on that screen;
+-- `hyprctl monitors` shows tearingBlockedBy.
 hl.window_rule({
-	name = "tearing-steam-1422450",
-	match = { class = "^(steam_app_1422450)$" },
+	name = "tearing-steam",
+	match = { class = STEAM_GAMES },
+	immediate = true,
+})
+
+hl.window_rule({
+	name = "tearing-minecraft-xwayland",
+	match = { class = MINECRAFT },
+	immediate = true,
+})
+
+hl.window_rule({
+	name = "tearing-minecraft-wayland",
+	match = { title = MINECRAFT },
 	immediate = true,
 })
 
@@ -91,11 +110,13 @@ hl.window_rule({
 	opacity = OPAQUE,
 })
 
--- more solid than the global opacity, so pages stay readable
+-- Firefox draws its own glass (firefox/chrome/userChrome.css, needs
+-- mozilla.widget.use-argb-visuals): see-through tabs and toolbars, opaque page.
+-- Window opacity would fade the page too, so none here.
 hl.window_rule({
-	name = "firefox-opacity",
+	name = "firefox-own-opacity",
 	match = { class = FIREFOX },
-	opacity = "0.95 override 0.80 override",
+	opacity = OPAQUE,
 })
 
 -- zathura is never blurred, so see-through is just noise over a PDF
