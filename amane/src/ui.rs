@@ -43,13 +43,11 @@ pub fn line_height(size: f32, bold: bool) -> f32 {
     text.height_in(10_000.0)
 }
 
-/// A slider: a 10 px rounded track with a sky fill and
-/// no knob. Clicking or dragging anywhere on it sets the value: `on_change` gets
-/// the fraction 0..=1 under the pointer (a press already counts as a drag in
-/// Amane, and the drag keeps reporting after the pointer leaves the slider).
-pub fn slider(width: f32, value: f32, on_change: impl Fn(f32) + 'static) -> Rectangle {
+/// A level meter: a 10 px rounded track with a sky fill for `value` (0..=1,
+/// clamped). The slider's look, and the OSD's volume.
+pub fn meter(width: f32, value: f32) -> Rectangle {
     let value = value.clamp(0.0, 1.0);
-    let track = Rectangle::new()
+    Rectangle::new()
         .width(width)
         .height(theme::slider::TRACK)
         .fill(theme::slider::TRACK_BG)
@@ -61,13 +59,20 @@ pub fn slider(width: f32, value: f32, on_change: impl Fn(f32) + 'static) -> Rect
                 .height(theme::slider::TRACK)
                 .fill(theme::FG)
                 .radius(theme::slider::TRACK / 2.0),
-        );
+        )
+}
+
+/// A slider: a `meter` with no knob, in a taller hit area. Clicking or
+/// dragging anywhere on it sets the value: `on_change` gets the fraction 0..=1
+/// under the pointer (a press already counts as a drag in Amane, and the drag
+/// keeps reporting after the pointer leaves the slider).
+pub fn slider(width: f32, value: f32, on_change: impl Fn(f32) + 'static) -> Rectangle {
     Rectangle::new()
         .width(width)
         .height(theme::slider::HEIGHT)
         .align_child(Start, Center)
         .on_drag(move |point| on_change(fraction(point.x, width)))
-        .child(track)
+        .child(meter(width, value))
 }
 
 /// Where `x` falls along a slider `width` wide, clamped to 0..=1.

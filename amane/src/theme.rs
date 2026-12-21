@@ -194,3 +194,26 @@ pub mod dock {
     pub const DOT_FILL: &str = "#E6F0F959";
     pub const DOT_HOVER: &str = "#E6F0F999";
 }
+
+/// Volume and mic OSD: a short pill above the dock while the volume, mute or
+/// mic mute changes. Fully round like the dock, with the dock's padding and
+/// border.
+pub mod osd {
+    /// How long it stays after the last change.
+    pub const SHOW_MS: u64 = 1200;
+    /// How often the OSD service compares the audio state.
+    pub const TICK_MS: u64 = 50;
+    /// Width of the volume meter.
+    pub const METER: f32 = 140.0;
+    pub const PAD_X: f32 = super::dock::PAD_X;
+    pub const PAD_Y: f32 = super::dock::PAD_Y;
+    pub const BORDER: f32 = super::dock::BORDER;
+    /// Between the glyph, the meter and the number.
+    pub const GAP: f32 = super::cc::INNER_GAP;
+    /// Ink 86 % (Hyprland's active_opacity, Firefox's --ice-glass): denser than
+    /// BAR_BG, because no blur rule covers the OSD's namespace yet.
+    pub const BG: &str = "#05080BDB";
+    /// nf-md-microphone / nf-md-microphone_off
+    pub const MIC: &str = "\u{f036c}";
+    pub const MIC_OFF: &str = "\u{f036d}";
+}

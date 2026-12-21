@@ -120,7 +120,7 @@ fn ipc_toggle(menu: Menu, args: &[String]) -> String {
 }
 
 /// The monitor of the focused workspace ("" if unknown).
-fn focused_monitor() -> String {
+pub(crate) fn focused_monitor() -> String {
     Workspaces::read()
         .list()
         .iter()
