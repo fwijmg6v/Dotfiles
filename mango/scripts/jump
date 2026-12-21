@@ -1,0 +1,12 @@
+#!/bin/sh
+# MOD+Tab: window hints (Mango's togglejump) on the focused screen.
+# Mango 0.19.16 turns jump mode on before it checks for windows: on a screen with
+# none, the overview never opens but jump mode stays on, and every Esc on that
+# screen is then swallowed. So it only toggles when the focused screen has a
+# window outside the scratchpad (tag 0), the same count the overview uses.
+# If mmsg or jq fails, it does nothing.
+{ mmsg get all-monitors; mmsg get all-clients; } | jq -s -e '
+	(.[0].monitors[] | select(.active) | .name) as $mon
+	| any(.[1].clients[]; .monitor == $mon and (.is_minimized | not)
+		and (.tags | length > 0 and all(. != 0)))' >/dev/null || exit 0
+exec mmsg dispatch togglejump >/dev/null
