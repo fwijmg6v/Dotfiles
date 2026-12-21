@@ -7,6 +7,10 @@ local BLUR_IGNORE_ALPHA = 0.3
 local OPAQUE = "1.0 override 1.0 override"
 local FIREFOX = "^firefox(-esr)?$"
 local STEAM_GAMES = "^steam_app_.*$"
+-- Java Minecraft's window (GLFW): its X11 class is the window title, e.g.
+-- "Minecraft* 1.21.4"; native Wayland has only the title. The version number
+-- keeps out browser tabs like "Minecraft Wiki".
+local MINECRAFT = "^Minecraft\\*? \\d"
 
 -- apps that belong on a screen (Screens in monitors.lua) open on its first workspace
 hl.window_rule({
@@ -76,9 +80,24 @@ hl.window_rule({
 	float = true,
 })
 
+-- Tearing (general.allow_tearing in look.lua): Steam games and Minecraft. It
+-- only happens while the game is fullscreen with nothing else on that screen;
+-- `hyprctl monitors` shows tearingBlockedBy.
 hl.window_rule({
-	name = "tearing-steam-1422450",
-	match = { class = "^(steam_app_1422450)$" },
+	name = "tearing-steam",
+	match = { class = STEAM_GAMES },
+	immediate = true,
+})
+
+hl.window_rule({
+	name = "tearing-minecraft-xwayland",
+	match = { class = MINECRAFT },
+	immediate = true,
+})
+
+hl.window_rule({
+	name = "tearing-minecraft-wayland",
+	match = { title = MINECRAFT },
 	immediate = true,
 })
 
