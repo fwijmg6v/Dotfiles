@@ -111,9 +111,9 @@ fn volume(sample: Sample) -> (Row, f32) {
 /// "Mic on" isn't padded out to "Mic muted").
 fn mic(muted: bool) -> (Row, f32) {
     let (glyph, text) = if muted {
-        (osd::MIC_OFF, "Mic muted")
+        (theme::MIC_OFF, "Mic muted")
     } else {
-        (osd::MIC, "Mic on")
+        (theme::MIC, "Mic on")
     };
     let width =
         ui::text_width(glyph, theme::ICON_SIZE) + osd::GAP + ui::text_width(text, theme::TEXT_SIZE);

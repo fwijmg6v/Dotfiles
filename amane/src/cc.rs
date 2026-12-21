@@ -1,6 +1,6 @@
-//! Control center: connection toggles, per-monitor DDC
-//! brightness, sound and now playing, as cards in a frosted panel at the top
-//! right. Opens from the bar's control-center button or `amane ipc call
+//! Control center: connection toggles, per-monitor DDC brightness, sound
+//! (speaker and mic levels, and which apps record the mic) and now playing, as
+//! cards in a frosted panel at the top right. Opens from the bar's control-center button or `amane ipc call
 //! toggle-cc`; closes like the menus (button again, Escape after clicking into
 //! it, `amane ipc call close-menus`).
 //!
@@ -14,6 +14,7 @@ use amane::{
 
 use crate::parse::{Tailnet, Vpn};
 use crate::services::ddc::{self, Ddc};
+use crate::services::mic::MicUse;
 use crate::services::net::{self, Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, cc};
@@ -252,36 +253,73 @@ fn display() -> Option<Card> {
 
 // ---------------- sound ----------------
 
+/// Speaker and mic, each a mute button and a level slider; under them the apps
+/// recording the mic, while any do.
 fn sound(monitor: &str) -> Card {
     let audio = Audio::read();
     let (volume, muted) = (audio.volume(), audio.muted());
+    let (mic_volume, mic_muted) = (audio.microphone_volume(), audio.microphone_muted());
     drop(audio);
+    let mic_apps = MicUse::read().apps.join(", ");
 
-    let glyph = parse::volume_glyph(volume, muted);
-    let glyph_w = ui::text_width(glyph, theme::ICON_SIZE);
+    let speaker = parse::volume_glyph(volume, muted);
+    let mic = if mic_muted {
+        theme::MIC_OFF
+    } else {
+        theme::MIC
+    };
+    // one width for both glyphs, so the sliders start at the same x
+    let glyph_w =
+        ui::text_width(speaker, theme::ICON_SIZE).max(ui::text_width(mic, theme::ICON_SIZE));
     let line_h = ui::line_height(theme::ICON_SIZE, false).max(theme::slider::HEIGHT);
-    let mute = ui::pill_button(
-        monitor,
-        "cc-mute",
-        ui::label(glyph, theme::ICON_SIZE),
-        glyph_w,
-        0.0,
-        line_h,
-        |_| Audio::toggle_mute(),
-    );
-    let slider = ui::slider(
-        cc::CARD_INNER - glyph_w - cc::INNER_GAP,
-        f32::from(volume) / 100.0,
-        |f| Audio::set_volume((f * 100.0).round() as u8),
-    );
-    let line = Row::new(children![mute, slider])
-        .gap(cc::INNER_GAP)
-        .align(Center);
-    let height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
-    card(
-        Column::new(children![ui::bold("Sound", theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP),
-        height,
-    )
+    let slider_w = cc::CARD_INNER - glyph_w - cc::INNER_GAP;
+    let level_line = |key: &str, glyph: &str, toggle: fn(), level: u8, set: fn(u8)| {
+        let button = ui::pill_button(
+            monitor,
+            key,
+            ui::label(glyph, theme::ICON_SIZE),
+            glyph_w,
+            0.0,
+            line_h,
+            move |_| toggle(),
+        );
+        let slider = ui::slider(slider_w, f32::from(level) / 100.0, move |f| {
+            set((f * 100.0).round() as u8)
+        });
+        Row::new(children![button, slider])
+            .gap(cc::INNER_GAP)
+            .align(Center)
+    };
+
+    let mut items: Vec<Box<dyn Widget>> = vec![
+        Box::new(ui::bold("Sound", theme::TEXT_SIZE)),
+        Box::new(level_line(
+            "cc-mute",
+            speaker,
+            Audio::toggle_mute,
+            volume,
+            Audio::set_volume,
+        )),
+        Box::new(level_line(
+            "cc-mic",
+            mic,
+            Audio::toggle_microphone_mute,
+            mic_volume,
+            Audio::set_microphone_volume,
+        )),
+    ];
+    let mut height = ui::line_height(theme::TEXT_SIZE, true) + 2.0 * (cc::SECTION_GAP + line_h);
+    if !mic_apps.is_empty() {
+        let small_h = ui::line_height(cc::SMALL, false);
+        items.push(Box::new(
+            Rectangle::new()
+                .width(cc::CARD_INNER)
+                .height(small_h)
+                .child(dim(&format!("In use: {mic_apps}")).elide()),
+        ));
+        height += cc::SECTION_GAP + small_h;
+    }
+    card(Column::new(items).gap(cc::SECTION_GAP), height)
 }
 
 // ---------------- now playing ----------------

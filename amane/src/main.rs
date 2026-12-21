@@ -1,7 +1,8 @@
 //! Desktop shell for Hyprland: a top bar and a workspace dock on every
 //! monitor, power and Go menus, a control center, a calendar with
-//! Taskwarrior's due tasks, and a volume / mic OSD above the dock. Built and
-//! run by the `amane` CLI.
+//! Taskwarrior's due tasks, a volume / mic OSD above the dock, and a mic
+//! indicator in the bar while an app records it. Built and run by the `amane`
+//! CLI.
 //!
 //! IPC (for keybinds): `amane ipc call
 //! toggle-power|toggle-go|toggle-cc|toggle-calendar [MONITOR]` and

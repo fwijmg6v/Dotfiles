@@ -200,6 +200,96 @@ pub fn volume_glyph(volume: u8, muted: bool) -> &'static str {
     }
 }
 
+/// Apps recording a microphone right now, each once, in the order
+/// `pactl list source-outputs` lists them. `sources` is `pactl list short
+/// sources` (tab-separated: index, name, ...), `outputs` is `pactl list
+/// source-outputs`; both read with LC_ALL=C (pactl's text is localised).
+///
+/// A capture stream counts unless it records a sink's `.monitor` (desktop
+/// audio, not the mic), is a level meter (`stream.monitor = "true"`, which
+/// PipeWire sets for pavucontrol's and mixers' peak meters) or is corked
+/// (paused). A stream on a source missing from `sources` (one that came and
+/// went between the two calls) doesn't count; the next event reads again.
+/// The name is `application.name`, else `application.process.binary`, else
+/// "Unknown app".
+pub fn mic_users(sources: &str, outputs: &str) -> Vec<String> {
+    let mics: Vec<&str> = sources
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split('\t');
+            let index = fields.next()?.trim();
+            let name = fields.next()?.trim();
+            (!name.ends_with(".monitor")).then_some(index)
+        })
+        .collect();
+
+    let mut streams: Vec<SourceOutput<'_>> = Vec::new();
+    for line in outputs.lines() {
+        if line.starts_with("Source Output #") {
+            streams.push(SourceOutput::default());
+            continue;
+        }
+        let Some(stream) = streams.last_mut() else {
+            continue;
+        };
+        let line = line.trim();
+        if let Some(index) = line.strip_prefix("Source: ") {
+            stream.source = Some(index.trim());
+        } else if let Some(corked) = line.strip_prefix("Corked: ") {
+            stream.corked = corked.trim() == "yes";
+        } else if let Some(value) = property(line, "stream.monitor") {
+            stream.level_meter = value == "true";
+        } else if let Some(name) = property(line, "application.name") {
+            stream.name = Some(name);
+        } else if let Some(binary) = property(line, "application.process.binary") {
+            stream.binary = Some(binary);
+        }
+    }
+
+    let mut apps: Vec<String> = Vec::new();
+    for stream in &streams {
+        let on_mic = stream.source.is_some_and(|index| mics.contains(&index));
+        if !on_mic || stream.corked || stream.level_meter {
+            continue;
+        }
+        let app = stream.name.or(stream.binary).unwrap_or("Unknown app");
+        if !apps.iter().any(|seen| seen == app) {
+            apps.push(app.to_owned());
+        }
+    }
+    apps
+}
+
+/// Whether a `pactl subscribe` line (LC_ALL=C) can change `mic_users`: any
+/// capture stream (source-output) or server event (default source), and a
+/// source coming or going. A source's `change` (its volume, which call apps'
+/// auto gain moves all the time) can't, so it's skipped.
+pub fn mic_event(line: &str) -> bool {
+    line.contains(" on source-output ")
+        || line.contains(" on server")
+        || (line.contains(" on source ") && !line.starts_with("Event 'change'"))
+}
+
+/// The parts of one `pactl list source-outputs` block that `mic_users` needs.
+#[derive(Debug, Default)]
+struct SourceOutput<'a> {
+    /// Index of the source it records.
+    source: Option<&'a str>,
+    corked: bool,
+    /// `stream.monitor = "true"`: a peak / level meter, not a recording.
+    level_meter: bool,
+    name: Option<&'a str>,
+    binary: Option<&'a str>,
+}
+
+/// The value of a property line `key = "value"` (quotes removed), if `line`
+/// is that property.
+fn property<'a>(line: &'a str, key: &str) -> Option<&'a str> {
+    line.strip_prefix(key)?
+        .strip_prefix(" = \"")?
+        .strip_suffix('"')
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -350,5 +440,124 @@ mod tests {
         assert_eq!(hyprctl_class(out), "com.mitchellh.ghostty");
         assert_eq!(hyprctl_class("Invalid\n"), "");
         assert_eq!(hyprctl_class(""), "");
+    }
+
+    /// `pactl list short sources` from pulseaudio 17 on the box: a null sink's
+    /// monitor and a null source named "mic".
+    const SOURCES: &str = "0\tnull.monitor\tmodule-null-sink.c\ts16le 2ch 44100Hz\tRUNNING\n\
+                           1\tmic\tmodule-null-source.c\ts16le 2ch 44100Hz\tRUNNING\n";
+
+    #[test]
+    fn mic_users_pulseaudio_sample() {
+        // pulseaudio 17: `parecord -d mic --client-name=TestCall` and a plain
+        // `parecord -d null.monitor` (desktop audio: not the mic)
+        let outputs = "Source Output #0\n\
+            \tDriver: protocol-native.c\n\
+            \tOwner Module: 0\n\
+            \tClient: 2\n\
+            \tSource: 1\n\
+            \tSample Specification: s16le 2ch 44100Hz\n\
+            \tChannel Map: front-left,front-right\n\
+            \tFormat: pcm, format.sample_format = \"\\\"s16le\\\"\"  format.rate = \"44100\"  format.channels = \"2\"  format.channel_map = \"\\\"front-left,front-right\\\"\"\n\
+            \tCorked: no\n\
+            \tMute: no\n\
+            \tVolume: front-left: 65536 / 100% / 0.00 dB,   front-right: 65536 / 100% / 0.00 dB\n\
+            \t        balance 0.00\n\
+            \tBuffer Latency: 0 usec\n\
+            \tSource Latency: 1226033 usec\n\
+            \tResample method: n/a\n\
+            \tProperties:\n\
+            \t\tapplication.name = \"TestCall\"\n\
+            \t\tmedia.format = \"WAV (Microsoft)\"\n\
+            \t\tmedia.name = \"/dev/null\"\n\
+            \t\tnative-protocol.peer = \"UNIX socket client\"\n\
+            \t\tnative-protocol.version = \"35\"\n\
+            \t\tapplication.process.id = \"74129\"\n\
+            \t\tapplication.process.user = \"root\"\n\
+            \t\tapplication.process.binary = \"pacat\"\n\
+            \t\tapplication.language = \"C\"\n\
+            \n\
+            Source Output #1\n\
+            \tDriver: protocol-native.c\n\
+            \tOwner Module: 0\n\
+            \tClient: 3\n\
+            \tSource: 0\n\
+            \tCorked: no\n\
+            \tMute: no\n\
+            \tSource Latency: 0 usec\n\
+            \tProperties:\n\
+            \t\tmedia.format = \"WAV (Microsoft)\"\n\
+            \t\tapplication.name = \"parecord\"\n\
+            \t\tapplication.process.binary = \"pacat\"\n";
+        assert_eq!(mic_users(SOURCES, outputs), ["TestCall"]);
+    }
+
+    /// One source-output block on `source`, with extra lines.
+    fn stream(id: u32, source: u32, corked: &str, properties: &str) -> String {
+        format!(
+            "Source Output #{id}\n\tSource: {source}\n\tCorked: {corked}\n\tProperties:\n{properties}\n"
+        )
+    }
+
+    #[test]
+    fn mic_users_skip_level_meters() {
+        // pipewire-pulse marks pavucontrol's peak meters as stream.monitor
+        let meter = stream(
+            7,
+            1,
+            "no",
+            "\t\tapplication.name = \"pavucontrol\"\n\t\tstream.monitor = \"true\"",
+        );
+        assert!(mic_users(SOURCES, &meter).is_empty());
+    }
+
+    #[test]
+    fn mic_users_skip_corked() {
+        let paused = stream(3, 1, "yes", "\t\tapplication.name = \"Firefox\"");
+        assert!(mic_users(SOURCES, &paused).is_empty());
+    }
+
+    #[test]
+    fn mic_users_name_fallbacks() {
+        let outputs = [
+            stream(1, 1, "no", "\t\tapplication.process.binary = \"arecord\""),
+            stream(2, 1, "no", "\t\tmedia.name = \"capture\""),
+        ]
+        .concat();
+        assert_eq!(mic_users(SOURCES, &outputs), ["arecord", "Unknown app"]);
+    }
+
+    #[test]
+    fn mic_users_once_per_app_in_order() {
+        let outputs = [
+            stream(4, 1, "no", "\t\tapplication.name = \"Firefox\""),
+            stream(5, 1, "no", "\t\tapplication.name = \"Discord\""),
+            stream(6, 1, "no", "\t\tapplication.name = \"Firefox\""),
+        ]
+        .concat();
+        assert_eq!(mic_users(SOURCES, &outputs), ["Firefox", "Discord"]);
+    }
+
+    #[test]
+    fn mic_users_unknown_source_and_empty() {
+        let gone = stream(8, 9, "no", "\t\tapplication.name = \"Firefox\"");
+        assert!(mic_users(SOURCES, &gone).is_empty());
+        assert!(mic_users(SOURCES, "").is_empty());
+        assert!(mic_users("", "").is_empty());
+    }
+
+    #[test]
+    fn mic_events() {
+        // pactl 17 `subscribe` lines
+        assert!(mic_event("Event 'new' on source-output #2"));
+        assert!(mic_event("Event 'change' on source-output #2"));
+        assert!(mic_event("Event 'remove' on source-output #2"));
+        assert!(mic_event("Event 'new' on source #3"));
+        assert!(mic_event("Event 'remove' on source #3"));
+        assert!(mic_event("Event 'change' on server #4294967295"));
+        assert!(!mic_event("Event 'change' on source #1"));
+        assert!(!mic_event("Event 'new' on client #7"));
+        assert!(!mic_event("Event 'change' on sink-input #4"));
+        assert!(!mic_event("Event 'change' on sink #0"));
     }
 }

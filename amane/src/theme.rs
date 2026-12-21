@@ -49,6 +49,13 @@ pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
 /// Opacity of things shown but not active: disconnected ethernet, calendar
 /// days outside the shown month.
 pub const FADED: f32 = 0.35;
+/// Microphone (nf-md-microphone / nf-md-microphone_off): the bar's in-use
+/// indicator, the control center's mic button and the mic OSD.
+pub const MIC: &str = "\u{f036c}";
+pub const MIC_OFF: &str = "\u{f036d}";
+/// The bar's mic glyph while an app records it and it isn't muted, like
+/// macOS's orange dot. The only status colour in the bar.
+pub const MIC_LIVE: &str = "#EF9F67"; // orange (palette status)
 
 /// Bar contents: logo, app name, Go button, status icons, clock.
 pub mod bar {
@@ -213,7 +220,4 @@ pub mod osd {
     /// Ink 86 % (Hyprland's active_opacity, Firefox's --ice-glass): denser than
     /// BAR_BG, because no blur rule covers the OSD's namespace yet.
     pub const BG: &str = "#05080BDB";
-    /// nf-md-microphone / nf-md-microphone_off
-    pub const MIC: &str = "\u{f036c}";
-    pub const MIC_OFF: &str = "\u{f036d}";
 }

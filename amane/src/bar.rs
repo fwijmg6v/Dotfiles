@@ -2,13 +2,14 @@
 //! button on the left; status, control-center button and clock on the right.
 
 use amane::{
-    Audio, Center, End, Full, Layer, LayerWindow, Monitor, Padding, Parent, Rectangle, Row,
+    Audio, Center, Color, End, Full, Layer, LayerWindow, Monitor, Padding, Parent, Rectangle, Row,
     Service, Start, Vertical, Widget, Zone, children,
 };
 
 use crate::parse;
 use crate::services::clock::Clock;
 use crate::services::focus::Focus;
+use crate::services::mic::MicUse;
 use crate::services::net::{Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu};
 use crate::theme::{self, bar};
@@ -107,10 +108,21 @@ fn right(monitor: &str) -> Row {
     Row::new(children![status(), margin, cc, clock(monitor)]).align(Center)
 }
 
-/// Status indicators, not clickable: VPNs only while on (or just switched on),
-/// ethernet dim while off, then the volume glyph.
+/// Status indicators, not clickable: the mic while an app records it (orange
+/// while live, dim mic-off while muted), VPNs only while on (or just switched
+/// on), ethernet dim while off, then the volume glyph.
 fn status() -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
+    if !MicUse::read().apps.is_empty() {
+        let (glyph, color) = if Audio::read().microphone_muted() {
+            (theme::MIC_OFF, theme::DIM)
+        } else {
+            (theme::MIC, theme::MIC_LIVE)
+        };
+        items.push(Box::new(
+            ui::label(glyph, theme::ICON_SIZE).color(Color::from(color)),
+        ));
+    }
     if Mullvad::read().shown_on() {
         items.push(Box::new(ui::icon("mullvad", bar::STATUS_ICON)));
     }

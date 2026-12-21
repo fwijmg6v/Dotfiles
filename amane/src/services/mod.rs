@@ -5,5 +5,6 @@ pub mod clock;
 pub mod ddc;
 pub mod dock_animation;
 pub mod focus;
+pub mod mic;
 pub mod net;
 pub mod osd;
