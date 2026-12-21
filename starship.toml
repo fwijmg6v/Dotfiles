@@ -46,6 +46,8 @@ $character\
 """
 
 right_format = """
+$jobs\
+$status\
 [─╯](charcoal)\
 """
 palette = 'ice_mono'
@@ -152,7 +154,8 @@ tag_disabled = false
 disabled = false
 
 [git_metrics]
-format = '[\[+$added/]($added_style)[-$deleted\]]($deleted_style)[ ](bg:slate)'
+# ( ) groups: a clean tree shows nothing
+format = '([+$added ]($added_style))([-$deleted ]($deleted_style))'
 added_style = 'bg:slate fg:ink'
 deleted_style = 'bg:slate fg:ink'
 disabled = false
@@ -236,13 +239,22 @@ style = "fg:ink bg:border"
 format = '[$symbol$environment ]($style)'
 ignore_base = false
 
+# last exit code (+ signal name, e.g. 130 INT), second line, right; hidden on success
 [status]
-format = "[$symbol $status $hex_status( \uf0a2 $signal_number-$signal_name)]($style)"
-style = 'bg:coral fg:charcoal'
-success_symbol = ''
-symbol = " \u2717"
-disabled = false
+format = "[$symbol$status( $signal_name) ]($style)"
+style = "bold fg:coral"
+symbol = "\u2717 " # plain ✗, not a Nerd Font glyph, so Ghostty doesn't enlarge it
+success_symbol = ""
 map_symbol = false
+disabled = false
+
+# background/suspended jobs (Ctrl+Z), second line, right
+[jobs]
+symbol = "\uf013 " # nf-fa-cog
+number_threshold = 1
+symbol_threshold = 1
+format = "[$symbol$number ]($style)"
+style = "fg:slate"
 
 [time]
 format = "[ $time ]($style)"
