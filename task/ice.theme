@@ -1,0 +1,75 @@
+# Ice theme for Taskwarrior (task next, calendar, summary, history, burndown).
+#
+# Enable: add this line to your taskrc (`task diagnostics` shows which one is
+# in use, ~/.taskrc or ~/.config/task/taskrc):
+#   include ~/.config/task/ice.theme
+# Undo: delete that line. Keys left out keep Taskwarrior's defaults.
+#
+# Only the 16 ANSI slots (color0-color15, plus "bright black" = 8 once):
+# they are Ghostty's palette = palette.toml [ansi], so ./palette-apply
+# recolours this file through ghostty/config.ghostty and it needs no hex.
+#   0 ink   1 coral   3 yellow   4 ansi.4   6 ice   7 sky   8 charcoal
+#   12 ansi.12 (dim text, Amane theme::DIM)
+#
+# Roles (Taskwarrior has no variables, so each role is one index everywhere):
+#   ice = now / today, coral = late, dim = can't start / chrome,
+#   charcoal = row stripes and empty bar background.
+
+# Chrome: headers, footnotes and column labels are dim, the sort column ice
+color.header=color12
+color.footnote=color12
+color.label=color12
+color.label.sort=color6
+color.error=color1
+color.warning=color3
+color.debug=color12
+
+# Rows: charcoal stripes, the started task is one ice block. The stripe is
+# "on bright black" (= slot 8 by name), not "on color8": Taskwarrior drops
+# bold when it blends a colorN stripe into a row, so +next, priority H and
+# blocking tasks would lose their bold on every other row.
+color.alternate=on bright black
+color.active=color0 on color6
+
+# Late = coral text, due today = ice. Due later this week stays plain (the
+# Due column counts down): ice next to sky text is subtle, so it is kept for
+# today only. Not bold: Taskwarrior drops bold on any colorN.
+color.overdue=color1
+color.due.today=color6
+color.due=
+
+# Can't start = dim. color.scheduled only marks tasks whose scheduled date
+# has passed (ready now), so it stays plain rather than dim.
+color.scheduled=
+color.blocked=color12
+color.blocking=bold
+
+# Plain: no colour just for being recurring or tagged
+color.recurring=
+color.tagged=
+color.tag.next=bold
+color.uda.priority.H=bold
+color.uda.priority.M=
+color.uda.priority.L=
+
+# Calendar: today ice, due days underlined (today too), overdue coral,
+# weekends dim
+color.calendar.today=color0 on color6
+color.calendar.due=color6 underline
+color.calendar.due.today=color0 on color6 underline
+color.calendar.overdue=color0 on color1
+color.calendar.scheduled=underline
+color.calendar.weekend=color12
+color.calendar.weeknumber=color4
+color.calendar.holiday=color3
+
+# Bars: done = ice, added = dim, deleted = coral, empty = charcoal.
+# Burndown pending is ansi.4 (charcoal vanishes on ink), started sky.
+color.summary.bar=on color6
+color.summary.background=on color8
+color.history.add=color0 on color12
+color.history.done=color0 on color6
+color.history.delete=color0 on color1
+color.burndown.done=on color6
+color.burndown.started=on color7
+color.burndown.pending=on color4
