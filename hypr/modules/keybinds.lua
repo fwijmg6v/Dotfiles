@@ -24,8 +24,8 @@ hl.bind(MOD .. " + a", hl.dsp.focus({ direction = "up" }))
 hl.bind(MOD .. " + e", hl.dsp.focus({ direction = "right" }))
 
 -- MOD + 1..0 focuses workspace 1..10, with SHIFT moves the window there
-for workspace = 1, 10 do
-	local key = workspace % 10
+for workspace = 1, 12 do
+	local key = (workspace == 11) and "bracketleft" or (workspace == 12) and "bracketright" or (workspace % 10)
 	hl.bind(MOD .. " + " .. key, hl.dsp.focus({ workspace = workspace }))
 	hl.bind(MOD .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }))
 end
@@ -48,7 +48,11 @@ hl.bind(MOD .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(MOD .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. VOLUME_STEP .. "+"), held)
+hl.bind(
+	"XF86AudioRaiseVolume",
+	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. VOLUME_STEP .. "+"),
+	held
+)
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. VOLUME_STEP .. "-"), held)
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), held)
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), held)
@@ -71,5 +75,7 @@ hl.bind(
 )
 hl.bind(
 	MOD .. " + SHIFT + S",
-	hl.dsp.exec_cmd([[grim -o "$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')" - | wl-copy --type image/png]])
+	hl.dsp.exec_cmd(
+		[[grim -o "$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')" - | wl-copy --type image/png]]
+	)
 )
