@@ -19,6 +19,8 @@ end
 # syntax colours (palette.toml)
 set -l ink 05080B
 set -l charcoal 0F151A
+set -l line 1D252C
+set -l inactive 262F36
 set -l steel 6C7D8B
 set -l ansi_blue 7C8B99
 set -l slate A4B9CB
@@ -47,6 +49,21 @@ set -g fish_pager_color_completion $sky
 set -g fish_pager_color_description $slate
 set -g fish_pager_color_progress $ansi_blue --background=$ink
 
+# fzf (fzf.fish pickers: ctrl-r history, ctrl-alt-f files ...; also zoxide zi and yazi)
+# in the same roles as fuzzel and the fish pager: sky text, ice matches, charcoal
+# selection, no grey gutter. Setting this turns off fzf.fish's built-in defaults
+# (_fzf_wrapper only applies them when FZF_DEFAULT_OPTS is unset), so the first
+# line repeats them.
+set -gx FZF_DEFAULT_OPTS (string join ' ' -- \
+    "--cycle --layout=reverse --height=90% --preview-window=wrap --marker='*'" \
+    "--border=rounded --info=inline-right --pointer='❯' --separator='─' --scrollbar='│'" \
+    "--color=fg:#$slate,fg+:#$sky,bg:-1,bg+:#$charcoal,gutter:-1,hl:#$ice:bold,hl+:#$ice:bold" \
+    "--color=query:#$sky,prompt:#$ice,pointer:#$ice,marker:#$ice,info:#$steel,spinner:#$steel,header:#$steel,disabled:#$steel" \
+    "--color=border:#$inactive,separator:#$line,scrollbar:#$inactive,label:#$steel,preview-border:#$inactive,preview-label:#$steel")
+# fd colours its results by its built-in LS_COLORS (lime, green, a khaki README
+# band); plain names instead, so the file picker reads like the history picker
+set -g fzf_fd_opts --color=never
+
 
 # aliases
 if command -q eza
@@ -62,6 +79,8 @@ else
 end
 
 alias bat="bat --paging=never"
+# bat (and fzf.fish file previews) use the terminal's 16 colours = the ice ANSI palette in config.ghostty
+set -gx BAT_THEME ansi
 alias ..="cd .."
 alias ...="cd ../.."
 alias hypr-config="nvim ~/.config/hypr/hyprland.lua"
