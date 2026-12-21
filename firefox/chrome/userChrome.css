@@ -9,6 +9,14 @@
  * Variable names come from the esr153 source (ThemeVariableMap.sys.mjs,
  * LightweightThemeConsumer.sys.mjs, popup.css, menu.css). userChrome is a
  * user stylesheet, so every override needs !important to beat Firefox's own.
+ *
+ * Glass: the window around the page is see-through ink (--ice-glass, like the
+ * Amane bar), frosted by Hyprland's blur; the page itself stays opaque. That
+ * needs mozilla.widget.use-argb-visuals = true (arkenfox/user-overrides.js),
+ * else Firefox gets no alpha channel, and Hyprland's firefox rule at full
+ * opacity (hypr/modules/windowrules.lua), else the page fades too. Only the
+ * window background is glass; the bars on top are transparent, so it isn't
+ * layered twice.
  */
 
 :root {
@@ -20,18 +28,19 @@
   --ice-sky: #E6F0F9;
   --ice-ice: #BDE1FF;
   --ice-line: rgba(230, 240, 249, 0.10); /* same hairline as ghostty/custom.css */
+  --ice-glass: rgba(5, 8, 11, 0.45); /* ink 45 %, the Amane bar's BAR_BG */
 
-  /* window frame and tab strip */
-  --lwt-accent-color: var(--ice-ink) !important;
-  --lwt-accent-color-inactive: var(--ice-ink) !important;
+  /* window frame and tab strip: clear, the glass is the window background */
+  --lwt-accent-color: transparent !important;
+  --lwt-accent-color-inactive: transparent !important;
   --lwt-text-color: var(--ice-sky) !important;
-  --toolbox-background-color: var(--ice-ink) !important;
-  --toolbox-background-color-inactive: var(--ice-ink) !important;
+  --toolbox-background-color: transparent !important;
+  --toolbox-background-color-inactive: transparent !important;
   --toolbox-text-color: var(--ice-sky) !important;
   --toolbox-text-color-inactive: var(--ice-steel) !important;
 
   /* navigation bar and its buttons */
-  --toolbar-background-color: var(--ice-ink) !important;
+  --toolbar-background-color: transparent !important;
   --toolbar-text-color: var(--ice-sky) !important;
   --toolbarbutton-icon-fill: var(--ice-sky) !important;
   --toolbarbutton-background-color-hover: var(--ice-charcoal) !important;
@@ -60,12 +69,17 @@
   --urlbarview-text-color-selected: var(--ice-ink) !important;
 
   /* sidebar, including vertical tabs */
-  --sidebar-background-color: var(--ice-ink) !important;
+  --sidebar-background-color: transparent !important;
   --sidebar-text-color: var(--ice-sky) !important;
   --sidebar-border-color: var(--ice-border) !important;
 
   /* behind the page while it loads */
   --tabpanel-background-color: var(--ice-ink) !important;
+}
+
+/* the one glass layer, under the tab strip, toolbars and sidebar */
+:root {
+  background-color: var(--ice-glass) !important;
 }
 
 /* Context menus and panels (app menu, extensions, downloads). Firefox sets

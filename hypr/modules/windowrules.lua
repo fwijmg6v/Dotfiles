@@ -91,11 +91,13 @@ hl.window_rule({
 	opacity = OPAQUE,
 })
 
--- more solid than the global opacity, so pages stay readable
+-- Firefox draws its own glass (firefox/chrome/userChrome.css, needs
+-- mozilla.widget.use-argb-visuals): see-through tabs and toolbars, opaque page.
+-- Window opacity would fade the page too, so none here.
 hl.window_rule({
-	name = "firefox-opacity",
+	name = "firefox-own-opacity",
 	match = { class = FIREFOX },
-	opacity = "0.95 override 0.80 override",
+	opacity = OPAQUE,
 })
 
 -- zathura is never blurred, so see-through is just noise over a PDF
