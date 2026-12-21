@@ -1,0 +1,10 @@
+#!/bin/sh
+# MOD+R: show or hide the scratchpad (Mango's special tag) on the focused screen.
+# While no window lives there, it runs the command given as arguments instead
+# (binds.conf passes the scratchpad terminal; rules.conf puts it on the special tag,
+# and mapping it there opens the tag), like hypr/'s workspace.created hook.
+# The tag counts as empty only if jq answers false (exit 1): no client carries
+# tag 0. If mmsg or jq fails, it falls back to a plain toggle.
+mmsg get all-clients | jq -e 'any(.clients[].tags[]; . == 0)' >/dev/null
+[ $? -eq 1 ] && exec "$@"
+exec mmsg dispatch toggle_special_tag >/dev/null
