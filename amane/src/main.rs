@@ -5,8 +5,8 @@
 //! CLI.
 //!
 //! IPC (for keybinds): `amane ipc call
-//! toggle-power|toggle-go|toggle-cc|toggle-calendar [MONITOR]` and
-//! `amane ipc call close-menus`.
+//! toggle-power|toggle-go|toggle-cc|toggle-calendar [MONITOR]`, `amane ipc
+//! call close-menus` and `amane ipc call toggle-dnd` (mako's Do Not Disturb).
 
 mod bar;
 mod calendar;
@@ -32,6 +32,7 @@ fn main() {
         .ipc("toggle-cc", state::ipc_cc)
         .ipc("toggle-calendar", state::ipc_calendar)
         .ipc("close-menus", state::ipc_close)
+        .ipc("toggle-dnd", state::ipc_dnd)
         .window_per_monitor(bar::view)
         .window_per_monitor(dock::view)
         // click-away layer (Layer::Top) under the popups (Layer::Overlay)

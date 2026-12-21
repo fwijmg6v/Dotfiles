@@ -49,6 +49,9 @@ pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
 /// Opacity of things shown but not active: disconnected ethernet, calendar
 /// days outside the shown month.
 pub const FADED: f32 = 0.35;
+/// Do Not Disturb (nf-md-bell_off): the bar's status icon while it's on, and
+/// the control center's toggle.
+pub const DND: &str = "\u{f009b}";
 /// Microphone (nf-md-microphone / nf-md-microphone_off): the bar's in-use
 /// indicator, the control center's mic button and the mic OSD.
 pub const MIC: &str = "\u{f036c}";

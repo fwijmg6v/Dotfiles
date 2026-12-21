@@ -3,8 +3,10 @@
 pub mod calendar;
 pub mod clock;
 pub mod ddc;
+pub mod dnd;
 pub mod dock_animation;
 pub mod focus;
 pub mod mic;
 pub mod net;
 pub mod osd;
+mod pending;

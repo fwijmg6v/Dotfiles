@@ -3,7 +3,7 @@
 # the alpha above its ignore_alpha 0.3 = 4d), a faint sky border, Amane's corner
 # radius. Each box lines up with the control center's: 312 px wide, 12 px from
 # the screen edge (EDGE 8 + POPUP_MARGIN 4), 4 px under the bar. Colours are
-# palette.toml values, kept in sync by palette-apply.
+# palette.toml values, kept in sync by palette-apply. Do Not Disturb at the end.
 # Repeats (same app and title) stack into one box with a dim ×N; right click
 # clears a whole stack. Overflow reads "+N more", like Amane's calendar.
 
@@ -38,7 +38,7 @@ group-by=app-name,summary,urgency
 on-button-right=dismiss-group
 default-timeout=5000
 
-# Before the urgency sections, so their colours still win.
+# Before the urgency and DND sections, so their colours and visibility still win.
 # ×N and "+N more" in ansi 12, Amane's DIM (theme.rs) and the low-urgency text.
 [grouped]
 format=<b>%s</b> <span color="#8DA0B0">×%g</span>\n%b
@@ -56,3 +56,22 @@ default-timeout=3000
 [urgency=critical]
 border-color=#F7939B
 default-timeout=0
+
+# Do Not Disturb (Amane's control center, or `makoctl mode -a/-r do-not-disturb`):
+# hides everything but critical notifications. Hidden ones still time out into
+# the history (makoctl restore); ones still alive show up when it ends. Later
+# sections win, so the critical exception comes last. The mode name must match
+# MODE in amane/src/services/dnd.rs.
+[mode=do-not-disturb]
+invisible=1
+
+[mode=do-not-disturb urgency=critical]
+invisible=0
+
+# The exception above also unhides the members of a critical stack (mako's
+# built-in grouped rule hides them), so hide them again, keeping the top one.
+[mode=do-not-disturb urgency=critical grouped]
+invisible=1
+
+[mode=do-not-disturb urgency=critical group-index=0]
+invisible=0

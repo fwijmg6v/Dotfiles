@@ -8,6 +8,7 @@ use amane::{Service, Workspaces};
 
 use crate::bar;
 use crate::services::calendar;
+use crate::services::dnd;
 use crate::services::focus::Focus;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -102,6 +103,16 @@ pub fn ipc_cc(args: &[String]) -> String {
 
 pub fn ipc_calendar(args: &[String]) -> String {
     ipc_toggle(Menu::Calendar, args)
+}
+
+/// IPC: `amane ipc call toggle-dnd` (for a keybind): "on", "off", or
+/// "unavailable" without mako.
+pub fn ipc_dnd(_: &[String]) -> String {
+    String::from(match dnd::toggle() {
+        Some(true) => "on",
+        Some(false) => "off",
+        None => "unavailable",
+    })
 }
 
 pub fn ipc_close(_: &[String]) -> String {

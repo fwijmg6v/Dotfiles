@@ -3,6 +3,7 @@
 //! shell can only depend on `amane` and std).
 
 use crate::date::Date;
+use crate::services::dnd;
 
 /// The bar's app label for a Hyprland window class: the last
 /// dot-separated part, first letter upper-cased; no window → "Desktop".
@@ -187,6 +188,16 @@ pub fn tasks(output: &str) -> Result<Vec<Task>, String> {
         .collect();
     tasks.sort_by(|a, b| (a.due, &a.time).cmp(&(b.due, &b.time)));
     Ok(tasks)
+}
+
+/// Whether Do Not Disturb is on, from `makoctl mode` (one mode per line:
+/// "default", plus "do-not-disturb" while it's on). No output means makoctl is
+/// missing or mako isn't running: `None`.
+pub fn dnd(output: &str) -> Option<bool> {
+    if output.trim().is_empty() {
+        return None;
+    }
+    Some(output.lines().any(|line| line.trim() == dnd::MODE))
 }
 
 /// Speaker glyph: muted or 0 → off, below 50 → low, else high.
@@ -421,6 +432,17 @@ mod tests {
         assert_eq!(app_name("firefox-esr"), "Firefox-esr");
         assert_eq!(app_name("steam"), "Steam");
         assert_eq!(app_name(""), "Desktop");
+    }
+
+    #[test]
+    fn makoctl_modes() {
+        assert_eq!(dnd(""), None);
+        assert_eq!(dnd("  \n"), None);
+        assert_eq!(dnd("default\n"), Some(false));
+        assert_eq!(dnd("default\ndo-not-disturb\n"), Some(true));
+        assert_eq!(dnd("do-not-disturb"), Some(true));
+        // another mode that merely starts with the name
+        assert_eq!(dnd("default\ndo-not-disturb-2\n"), Some(false));
     }
 
     #[test]

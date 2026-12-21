@@ -1,6 +1,7 @@
-//! Control center: connection toggles, per-monitor DDC brightness, sound
-//! (speaker and mic levels, and which apps record the mic) and now playing, as
-//! cards in a frosted panel at the top right. Opens from the bar's control-center button or `amane ipc call
+//! Control center: connection toggles, Do Not Disturb (only while mako
+//! runs), per-monitor DDC brightness, sound (speaker and mic levels, and which
+//! apps record the mic) and now playing, as cards in a frosted panel at the top
+//! right. Opens from the bar's control-center button or `amane ipc call
 //! toggle-cc`; closes like the menus (button again, Escape after clicking into
 //! it, `amane ipc call close-menus`).
 //!
@@ -8,12 +9,13 @@
 //! (built from measured text line heights) and the window is exactly that tall.
 
 use amane::{
-    Audio, Center, Column, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Media, Monitor,
-    Padding, Rectangle, Row, Service, Start, Vertical, Widget, children,
+    Audio, Center, Color, Column, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Media,
+    Monitor, Padding, Rectangle, Row, Service, Start, Vertical, Widget, children,
 };
 
 use crate::parse::{Tailnet, Vpn};
 use crate::services::ddc::{self, Ddc};
+use crate::services::dnd::{self, Dnd};
 use crate::services::mic::MicUse;
 use crate::services::net::{self, Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
@@ -37,6 +39,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     }
 
     let mut cards = vec![connections(monitor_name)];
+    cards.extend(do_not_disturb(monitor_name));
     cards.extend(display());
     cards.push(sound(monitor_name));
     cards.extend(now_playing(monitor_name));
@@ -122,25 +125,28 @@ fn connections(monitor: &str) -> Card {
     drop(tailscale);
 
     let rows = [
-        connection_row(
+        toggle_row(
             monitor,
             "ethernet",
+            Badge::Icon("ethernet"),
             "Ethernet",
             &ethernet_subtitle,
             ethernet_on,
             net::toggle_ethernet,
         ),
-        connection_row(
+        toggle_row(
             monitor,
             "mullvad",
+            Badge::Icon("mullvad"),
             "Mullvad",
             vpn_subtitle,
             vpn_on,
             net::toggle_mullvad,
         ),
-        connection_row(
+        toggle_row(
             monitor,
             "tailscale",
+            Badge::Icon("tailscale"),
             "Tailscale",
             tailscale_subtitle,
             tailscale_on,
@@ -164,32 +170,82 @@ fn transition(on: bool) -> &'static str {
     }
 }
 
-/// One connection row: round icon (ice with a dark icon when on), name and
-/// status; a click runs `toggle`.
-fn connection_row(
+// ---------------- do not disturb ----------------
+
+/// Mako's Do Not Disturb as a one-row card; no card without mako.
+fn do_not_disturb(monitor: &str) -> Option<Card> {
+    let dnd = Dnd::read();
+    if !dnd.available() {
+        return None;
+    }
+    let on = dnd.shown_on();
+    let subtitle = match dnd.pending_on() {
+        Some(true) => "Turning on…",
+        Some(false) => "Turning off…",
+        None if on => "Critical only",
+        None => "Off",
+    };
+    drop(dnd);
+    let (row, height) = toggle_row(
+        monitor,
+        "dnd",
+        Badge::Glyph(theme::DND),
+        "Do Not Disturb",
+        subtitle,
+        on,
+        || {
+            dnd::toggle();
+        },
+    );
+    Some(card(row, height))
+}
+
+// ---------------- toggle rows (connections, do not disturb) ----------------
+
+/// What a toggle row's round bubble shows.
+#[derive(Debug, Clone, Copy)]
+enum Badge<'a> {
+    /// An SVG from `amane/icons/`; its `-ink` variant while on.
+    Icon(&'a str),
+    /// A Nerd Font glyph, drawn in INK while on.
+    Glyph(&'a str),
+}
+
+/// One toggle row: round badge (ice with a dark icon when on), name and
+/// status; a click runs `toggle`. `key` names the row for its hover fade.
+fn toggle_row(
     monitor: &str,
-    icon: &str,
+    key: &str,
+    badge: Badge<'_>,
     title: &str,
     subtitle: &str,
     on: bool,
     toggle: fn(),
 ) -> Card {
-    let key = format!("cc-{icon}");
+    let key = format!("cc-{key}");
     let height = 2.0 * cc::ROW_PAD_Y
         + cc::BUBBLE
             .max(ui::line_height(theme::TEXT_SIZE, true) + ui::line_height(cc::SMALL, false));
-    let icon_name = if on {
-        format!("{icon}-ink")
-    } else {
-        icon.to_owned()
-    };
     let bubble = Rectangle::new()
         .width(cc::BUBBLE)
         .height(cc::BUBBLE)
         .radius(cc::BUBBLE / 2.0)
         .fill(if on { theme::ACCENT } else { cc::BUBBLE_BG })
-        .align_child(Center, Center)
-        .child(ui::icon(&icon_name, theme::bar::STATUS_ICON));
+        .align_child(Center, Center);
+    let bubble = match badge {
+        Badge::Icon(name) => {
+            let name = if on {
+                format!("{name}-ink")
+            } else {
+                name.to_owned()
+            };
+            bubble.child(ui::icon(&name, theme::bar::STATUS_ICON))
+        }
+        Badge::Glyph(glyph) => {
+            let color = if on { theme::INK } else { theme::FG };
+            bubble.child(ui::label(glyph, theme::ICON_SIZE).color(Color::from(color)))
+        }
+    };
     let text = Column::new(children![ui::bold(title, theme::TEXT_SIZE), dim(subtitle)]);
     let fill = ui::mix(ui::CLEAR, theme::HOVER, hover::amount(monitor, &key));
     let row = Rectangle::new()

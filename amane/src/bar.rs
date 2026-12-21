@@ -8,6 +8,7 @@ use amane::{
 
 use crate::parse;
 use crate::services::clock::Clock;
+use crate::services::dnd::Dnd;
 use crate::services::focus::Focus;
 use crate::services::mic::MicUse;
 use crate::services::net::{Mullvad, Tailscale, Wired};
@@ -109,8 +110,9 @@ fn right(monitor: &str) -> Row {
 }
 
 /// Status indicators, not clickable: the mic while an app records it (orange
-/// while live, dim mic-off while muted), VPNs only while on (or just switched
-/// on), ethernet dim while off, then the volume glyph.
+/// while live, dim mic-off while muted), the bell-off glyph while Do Not
+/// Disturb is on, VPNs only while on (or just switched on), ethernet dim while
+/// off, then the volume glyph.
 fn status() -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
     if !MicUse::read().apps.is_empty() {
@@ -122,6 +124,9 @@ fn status() -> Row {
         items.push(Box::new(
             ui::label(glyph, theme::ICON_SIZE).color(Color::from(color)),
         ));
+    }
+    if Dnd::read().shown_on() {
+        items.push(Box::new(ui::label(theme::DND, theme::ICON_SIZE)));
     }
     if Mullvad::read().shown_on() {
         items.push(Box::new(ui::icon("mullvad", bar::STATUS_ICON)));
