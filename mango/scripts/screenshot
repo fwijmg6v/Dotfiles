@@ -2,10 +2,11 @@
 # Screenshot to the clipboard: `screenshot region` drags a region (Esc cancels),
 # `screenshot output` takes the whole focused monitor. A region pick already
 # running makes `region` do nothing (no second slurp on top of the first).
+# Overlay: ink 70 %, border: ice.
 case $1 in
 region)
 	pidof -q slurp && exit 0
-	g=$(slurp -b '#05080B66' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png
+	g=$(slurp -b '#05080BB3' -c '#BDE1FF' -w 2) && grim -g "$g" - | wl-copy --type image/png
 	;;
 output)
 	grim -o "$(mmsg get all-monitors | jq -r '.monitors[] | select(.active) | .name')" - |
