@@ -2,6 +2,9 @@
 //! of Amane types so they can be unit-tested with real samples (no JSON: the
 //! shell can only depend on `amane` and std).
 
+use std::path::PathBuf;
+use std::time::Duration;
+
 use crate::date::Date;
 
 /// The bar's app label for a Hyprland window class: the last
@@ -187,6 +190,64 @@ pub fn tasks(output: &str) -> Result<Vec<Task>, String> {
         .collect();
     tasks.sort_by(|a, b| (a.due, &a.time).cmp(&(b.due, &b.time)));
     Ok(tasks)
+}
+
+/// Where to get the cover a player advertises over MPRIS.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ArtSource {
+    File(PathBuf),
+    Web(String),
+}
+
+/// Only web URLs and local files with an absolute path. Each percent escape
+/// is one byte, so decode them all before reading the path as UTF-8.
+pub fn art_source(url: &str) -> Option<ArtSource> {
+    if url.starts_with("https://") || url.starts_with("http://") {
+        return Some(ArtSource::Web(url.to_owned()));
+    }
+    let path = url.strip_prefix("file://")?;
+    if !path.starts_with('/') {
+        return None;
+    }
+    let mut bytes = path.bytes();
+    let mut decoded = Vec::with_capacity(path.len());
+    while let Some(byte) = bytes.next() {
+        if byte == b'%' {
+            let high = char::from(bytes.next()?).to_digit(16)?;
+            let low = char::from(bytes.next()?).to_digit(16)?;
+            decoded.push((high * 16 + low) as u8);
+        } else {
+            decoded.push(byte);
+        }
+    }
+    Some(ArtSource::File(String::from_utf8(decoded).ok()?.into()))
+}
+
+/// The cache file's extension, from the image itself (players can omit it).
+pub fn image_ext(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("png")
+    } else if bytes.starts_with(b"\xff\xd8\xff") {
+        Some("jpg")
+    } else {
+        None
+    }
+}
+
+/// Elapsed or total track time, with hours only from an hour on.
+pub fn media_time(d: Duration) -> String {
+    let minutes = d.as_secs() / 60;
+    let seconds = d.as_secs() % 60;
+    if minutes < 60 {
+        format!("{minutes}:{seconds:02}")
+    } else {
+        format!("{}:{:02}:{seconds:02}", minutes / 60, minutes % 60)
+    }
+}
+
+/// Fraction played, or no progress line when the player gives no length.
+pub fn progress(position: Duration, length: Duration) -> Option<f32> {
+    (!length.is_zero()).then(|| position.div_duration_f32(length).clamp(0.0, 1.0))
 }
 
 /// Speaker glyph: muted or 0 → off, below 50 → low, else high.
@@ -404,6 +465,65 @@ mod tests {
             super::tasks("2026-12-22\t15:30\t\tDentist\nerror\tCould not read tasks\n"),
             Err("Could not read tasks".into())
         );
+    }
+
+    #[test]
+    fn cover_files() {
+        assert_eq!(
+            art_source("file:///tmp/cover.png"),
+            Some(ArtSource::File("/tmp/cover.png".into()))
+        );
+        assert_eq!(
+            art_source("file:///tmp/Canci%C3%B3n%20cover.jpg"),
+            Some(ArtSource::File("/tmp/Canción cover.jpg".into()))
+        );
+        for url in [
+            "file:///tmp/%xy",
+            "file:///tmp/%2",
+            "file:///tmp/%FF",
+            "file://relative",
+            "cover.png",
+            "ftp://example.org/cover.png",
+            "data:image/png;base64,",
+            "",
+        ] {
+            assert_eq!(art_source(url), None, "{url}");
+        }
+    }
+
+    #[test]
+    fn web_covers() {
+        for url in ["http://example.org/a%20b.jpg", "https://example.org/art"] {
+            assert_eq!(art_source(url), Some(ArtSource::Web(url.into())));
+        }
+    }
+
+    #[test]
+    fn image_signatures() {
+        assert_eq!(image_ext(b"\x89PNG\r\n\x1a\n..."), Some("png"));
+        assert_eq!(image_ext(b"\xff\xd8\xff\xe0"), Some("jpg"));
+        assert_eq!(image_ext(b"\x89PNG"), None);
+        assert_eq!(image_ext(b"\xff\xd8"), None);
+        assert_eq!(image_ext(b"GIF89a"), None);
+        assert_eq!(image_ext(b""), None);
+    }
+
+    #[test]
+    fn track_times() {
+        assert_eq!(media_time(Duration::ZERO), "0:00");
+        assert_eq!(media_time(Duration::from_secs(83)), "1:23");
+        assert_eq!(media_time(Duration::from_secs(3599)), "59:59");
+        assert_eq!(media_time(Duration::from_secs(3600)), "1:00:00");
+        assert_eq!(media_time(Duration::from_secs(3723)), "1:02:03");
+    }
+
+    #[test]
+    fn track_progress() {
+        let second = Duration::from_secs(1);
+        assert_eq!(progress(second, Duration::ZERO), None);
+        assert_eq!(progress(Duration::ZERO, second), Some(0.0));
+        assert_eq!(progress(Duration::from_millis(500), second), Some(0.5));
+        assert_eq!(progress(second * 2, second), Some(1.0));
     }
 
     #[test]

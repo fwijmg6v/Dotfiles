@@ -125,7 +125,7 @@ pub mod cc {
     /// Round icon at the start of a connection row.
     pub const BUBBLE: f32 = 30.0;
     pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
-    /// Row subtitles and the song line.
+    /// Row subtitles, player, artist and track times.
     pub const SMALL: f32 = 12.0;
     /// Spacing inside a row, a slider line or the media row.
     pub const INNER_GAP: f32 = 10.0;
@@ -135,6 +135,16 @@ pub mod cc {
     pub const LABEL_GAP: f32 = 2.0;
     pub const SECTION_GAP: f32 = 8.0;
     pub const MEDIA_GAP: f32 = 28.0;
+    /// Side of the square cover beside the track title.
+    pub const ART: f32 = 56.0;
+    /// Cover corners, inside CARD_RADIUS.
+    pub const ART_RADIUS: f32 = RADIUS * 0.5;
+    /// Decoded thumbnail size, enough for ART at 1.6× scale.
+    pub const ART_THUMB: u32 = 96;
+    /// Cover placeholder (nf-md-music_note).
+    pub const MUSIC: &str = "\u{f0387}";
+    /// Thickness of the track's progress line, thinner than a slider.
+    pub const PROGRESS: f32 = 4.0;
     /// Media buttons.
     pub const MEDIA_PAD_Y: f32 = 4.0;
     pub const MEDIA_PAD_X: f32 = 8.0;

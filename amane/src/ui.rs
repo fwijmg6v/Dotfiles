@@ -43,22 +43,27 @@ pub fn line_height(size: f32, bold: bool) -> f32 {
     text.height_in(10_000.0)
 }
 
-/// A level meter: a 10 px rounded track with a sky fill for `value` (0..=1,
-/// clamped). The slider's look, and the OSD's volume.
+/// The slider's track and the OSD's volume meter.
 pub fn meter(width: f32, value: f32) -> Rectangle {
+    line_meter(width, value, theme::slider::TRACK)
+}
+
+/// A rounded track with a sky fill for `value` (0..=1, clamped).
+pub fn line_meter(width: f32, value: f32, thickness: f32) -> Rectangle {
     let value = value.clamp(0.0, 1.0);
+    let radius = thickness / 2.0;
     Rectangle::new()
         .width(width)
-        .height(theme::slider::TRACK)
+        .height(thickness)
         .fill(theme::slider::TRACK_BG)
-        .radius(theme::slider::TRACK / 2.0)
+        .radius(radius)
         .align_child(Start, Center)
         .child(
             Rectangle::new()
                 .width(width * value)
-                .height(theme::slider::TRACK)
+                .height(thickness)
                 .fill(theme::FG)
-                .radius(theme::slider::TRACK / 2.0),
+                .radius(radius),
         )
 }
 

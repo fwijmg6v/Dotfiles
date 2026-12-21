@@ -2,6 +2,7 @@
 
 pub mod calendar;
 pub mod clock;
+pub mod cover_art;
 pub mod ddc;
 pub mod dock_animation;
 pub mod focus;

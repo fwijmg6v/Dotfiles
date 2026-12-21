@@ -7,12 +7,16 @@
 //! Rectangles need explicit heights in Amane, so every card returns its height
 //! (built from measured text line heights) and the window is exactly that tall.
 
+use std::time::Duration;
+
 use amane::{
-    Audio, Center, Column, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Media, Monitor,
-    Padding, Rectangle, Row, Service, Start, Vertical, Widget, children,
+    Audio, Center, Column, End, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin,
+    Media, MediaPlayer, Monitor, Padding, Parent, Rectangle, Row, Service, Start, Text, Vertical,
+    Widget, children,
 };
 
 use crate::parse::{Tailnet, Vpn};
+use crate::services::cover_art::CoverArt;
 use crate::services::ddc::{self, Ddc};
 use crate::services::mic::MicUse;
 use crate::services::net::{self, Mullvad, Tailscale, Wired};
@@ -329,30 +333,40 @@ fn sound(monitor: &str) -> Card {
 
 // ---------------- now playing ----------------
 
-/// Song and prev / play-pause / next, only while a player has something.
+/// The active player, track and controls, only while there's a title.
 fn now_playing(monitor: &str) -> Option<Card> {
     let media = Media::read();
-    let (title, artist, playing) = (
-        media.title().to_owned(),
-        media.artist().to_owned(),
-        media.playing(),
-    );
-    drop(media);
-    if title.is_empty() {
+    if media.title().is_empty() {
         return None;
     }
-    let song = if artist.is_empty() {
-        title
-    } else {
-        format!("{artist} - {title}")
-    };
+    let player = media.active().map_or("", MediaPlayer::identity).to_owned();
+    let title = media.title().to_owned();
+    let artist = media.artist().to_owned();
+    let art_url = media.art_url().to_owned();
+    let (position, length) = (media.position(), media.length());
+    let playing = media.playing();
+    drop(media);
 
+    let title_h = ui::line_height(theme::TEXT_SIZE, true);
     let small_h = ui::line_height(cc::SMALL, false);
+    let mut header = children![ui::bold("Now Playing", theme::TEXT_SIZE)];
+    if !player.is_empty() {
+        header.push(Box::new(dim(&player).elide()));
+    }
+    let header = Row::new(header).gap(cc::INNER_GAP).align(Center);
+
+    let cover = cover_square(&CoverArt::read(), &art_url);
+    let text = track_text(&title, &artist, title_h, small_h);
+    let track = Row::new(children![cover, text])
+        .gap(cc::INNER_GAP)
+        .align(Center);
+    let mut rows = children![header, track];
+    let progress = parse::progress(position, length);
+    if let Some(fraction) = progress {
+        rows.push(Box::new(progress_row(position, length, fraction, small_h)));
+    }
+
     let button_height = ui::line_height(theme::ICON_SIZE, false) + 2.0 * cc::MEDIA_PAD_Y;
-    let song_line = Rectangle::new()
-        .width(cc::CARD_INNER)
-        .height(small_h)
-        .child(dim(&song).elide());
     let buttons = Row::new(children![
         media_button(monitor, "cc-prev", cc::PREV, button_height, Media::previous),
         media_button(
@@ -372,17 +386,92 @@ fn now_playing(monitor: &str) -> Option<Card> {
         .align_child(Center, Center)
         .child(buttons);
 
-    let height =
-        ui::line_height(theme::TEXT_SIZE, true) + small_h + button_height + 2.0 * cc::SECTION_GAP;
-    Some(card(
-        Column::new(children![
-            ui::bold("Now Playing", theme::TEXT_SIZE),
-            song_line,
-            controls
-        ])
-        .gap(cc::SECTION_GAP),
-        height,
-    ))
+    rows.push(Box::new(controls));
+    let height = now_playing_height(
+        title_h,
+        small_h,
+        button_height,
+        !artist.is_empty(),
+        progress.is_some(),
+    );
+    Some(card(Column::new(rows).gap(cc::SECTION_GAP), height))
+}
+
+/// Height inside the card's padding. The header and track title use the
+/// same line height, and only a known length adds a row and its gap.
+fn now_playing_height(
+    title_h: f32,
+    small_h: f32,
+    button_height: f32,
+    has_artist: bool,
+    has_progress: bool,
+) -> f32 {
+    let text_h = title_h + if has_artist { small_h } else { 0.0 };
+    let mut height = title_h + cc::ART.max(text_h) + button_height + 2.0 * cc::SECTION_GAP;
+    if has_progress {
+        height += cc::SECTION_GAP + small_h.max(cc::PROGRESS);
+    }
+    height
+}
+
+/// A note while the cover is missing or still belongs to the last track.
+fn cover_square(art: &CoverArt, url: &str) -> Rectangle {
+    let square = Rectangle::new()
+        .width(cc::ART)
+        .height(cc::ART)
+        .radius(cc::ART_RADIUS)
+        .fill(cc::BUBBLE_BG);
+    match &art.path {
+        Some(path) if art.url == url => square.child(
+            Rectangle::new()
+                .width(Parent)
+                .height(Parent)
+                .radius(cc::ART_RADIUS)
+                .fill(Image::cover(path).thumbnail(cc::ART_THUMB, cc::ART_THUMB)),
+        ),
+        _ => square
+            .align_child(Center, Center)
+            .child(ui::dim(cc::MUSIC, theme::ICON_SIZE)),
+    }
+}
+
+/// Title and optional artist, each cut to fit beside the cover.
+fn track_text(title: &str, artist: &str, title_h: f32, small_h: f32) -> Column {
+    let line = |text: Text, height: f32| {
+        Rectangle::new()
+            .width(cc::CARD_INNER - cc::ART - cc::INNER_GAP)
+            .height(height)
+            .child(text.elide())
+    };
+    let mut lines = children![line(ui::bold(title, theme::TEXT_SIZE), title_h)];
+    if !artist.is_empty() {
+        lines.push(Box::new(line(dim(artist), small_h)));
+    }
+    Column::new(lines)
+}
+
+/// Both times get the total's width, so the line stays put as the song plays.
+fn progress_row(position: Duration, length: Duration, fraction: f32, small_h: f32) -> Row {
+    let total = parse::media_time(length);
+    let time_w = ui::text_width(&total, cc::SMALL);
+    let line_w = cc::CARD_INNER - 2.0 * time_w - 2.0 * cc::INNER_GAP;
+    let elapsed = Rectangle::new()
+        .width(time_w)
+        .height(small_h)
+        .align_child(End, Center)
+        .child(dim(&parse::media_time(position)));
+    let total = Rectangle::new()
+        .width(time_w)
+        .height(small_h)
+        .align_child(Start, Center)
+        .child(dim(&total));
+    Row::new(children![
+        elapsed,
+        ui::line_meter(line_w, fraction, cc::PROGRESS),
+        total
+    ])
+    .gap(cc::INNER_GAP)
+    .align(Center)
 }
 
 fn media_button(monitor: &str, key: &str, glyph: &str, height: f32, action: fn()) -> Rectangle {
@@ -396,4 +485,33 @@ fn media_button(monitor: &str, key: &str, glyph: &str, height: f32, action: fn()
         move |_| action(),
     )
     .radius(cc::MEDIA_RADIUS) // `.media { border-radius: 8px }`
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{cc, now_playing_height};
+
+    #[test]
+    fn now_playing_rows_and_gaps() {
+        let (title, small, buttons) = (16.0, 14.0, 32.0);
+        let base = title + cc::ART + buttons + 2.0 * cc::SECTION_GAP;
+        assert_eq!(
+            now_playing_height(title, small, buttons, false, false),
+            base
+        );
+        assert_eq!(now_playing_height(title, small, buttons, true, false), base);
+        assert_eq!(
+            now_playing_height(title, small, buttons, true, true),
+            base + cc::SECTION_GAP + small
+        );
+        assert_eq!(
+            now_playing_height(title, cc::PROGRESS / 2.0, buttons, false, true),
+            base + cc::SECTION_GAP + cc::PROGRESS
+        );
+        // A tall font can put the text column past the cover.
+        assert_eq!(
+            now_playing_height(cc::ART, small, buttons, true, false),
+            2.0 * cc::ART + small + buttons + 2.0 * cc::SECTION_GAP
+        );
+    }
 }
