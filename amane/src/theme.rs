@@ -48,7 +48,7 @@ pub const BAR_HEIGHT: f32 = 36.0;
 pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
 /// Opacity of things shown but not active: disconnected ethernet, calendar
 /// days outside the shown month.
-pub const FADED: f32 = 0.35;
+pub const FADED: f32 = 0.5;
 /// Microphone (nf-md-microphone / nf-md-microphone_off): the bar's in-use
 /// indicator and the mic OSD.
 pub const MIC: &str = "\u{f036c}";
