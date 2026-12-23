@@ -106,8 +106,8 @@ pub mod slider {
 }
 
 /// Control center. Position, margin and border are the shared EDGE and POPUP_*;
-/// the radii follow RADIUS, but the cards and so the panel around them are
-/// rounder than the other popups.
+/// the radii follow RADIUS: cards as round as windows, the panel as round as the
+/// calendar.
 pub mod cc {
     use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
 
@@ -116,7 +116,7 @@ pub mod cc {
     pub const PAD: f32 = 12.0;
     pub const CARD_GAP: f32 = 10.0;
     pub const CARD_PAD: f32 = 10.0;
-    pub const CARD_RADIUS: f32 = RADIUS * 2.0;
+    pub const CARD_RADIUS: f32 = RADIUS * 0.8;
     /// The panel's corners run parallel to the cards' ones, PAD further out.
     pub const PANEL_RADIUS: f32 = CARD_RADIUS + PAD;
     /// Edge of every card, in the popups' LINE: it lifts them off the panel,
