@@ -1,6 +1,7 @@
 [opener]
-# text goes to nvim 1 if it's running, else opens right here
-edit = [{ run = "~/.config/yazi/nvim-send 1 --or-here %s", desc = "nvim 1", block = true, for = "unix" }]
+# text goes to nvim 1 if it's running, else opens right here. No `block`: the
+# script asks for the terminal itself when it needs it
+edit = [{ run = "~/.config/yazi/nvim-send 1 --or-here %s", desc = "nvim 1", for = "unix" }]
 edit-here = [{ run = "nvim %s", desc = "nvim here", block = true, for = "unix" }]
 
 [open]

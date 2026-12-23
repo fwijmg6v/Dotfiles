@@ -2,7 +2,7 @@
 # Open files in the nvim listening on a slot (nvim/lua/config/slots.lua):
 #   nvim-send SLOT [--or-here] FILE...
 # If that nvim isn't running or is busy (a :! command, a prompt): a notification,
-# or with --or-here a plain nvim in this terminal.
+# or with --or-here a plain nvim inside the yazi that ran this.
 slot=$1
 shift
 or_here=
@@ -18,7 +18,14 @@ socket="${XDG_RUNTIME_DIR:-}/nvim-$slot.sock"
 if timeout --foreground 2 nvim --server "$socket" --remote-expr 1 >/dev/null 2>&1; then
 	exec nvim --server "$socket" --remote "$@"
 elif [ "$or_here" ]; then
-	exec nvim -- "$@"
+	# only now take over yazi's terminal: that can stall yazi for seconds, so
+	# the usual send must not (no `block` in yazi.toml)
+	command="nvim --"
+	for file; do
+		# quoted for the shell, with % doubled for yazi
+		command="$command '$(printf '%s\n' "$file" | sed "s/'/'\\\\''/g; s/%/%%/g")'"
+	done
+	exec ya emit shell "$command" --block
 fi
 notify-send "yazi" "nvim $slot isn't running, or is busy"
 exit 0 # a failed task would stay in yazi's status bar
