@@ -2,3 +2,4 @@
 --ignore=palette\.toml
 --ignore=palette-apply
 --ignore=\.palette-applied\.toml
+--ignore=claude

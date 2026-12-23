@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Claude Code's status line, drawn like the starship prompt (starship.toml):
+#   ✻ > model effort > directory > git ... context used
+# Claude Code runs it after every message with the session as JSON on stdin.
+# Enable in ~/.claude/settings.json:
+#   "statusLine": { "type": "command", "command": "~/.claude/statusline" }
+# claude/mods/powerline then moves it above the prompt and adds the permission mode.
+set -u
+export LC_ALL=C.UTF-8 # the arrows and their widths need it, whatever the session has
+
+# palette.toml names
+ice=#BDE1FF      # model, context
+sky=#E6F0F9      # directory
+slate=#A4B9CB    # git
+steel=#6C7D8B    # the arrows the bar fades out with
+iron=#424F5A
+frame=#1B2329    # both ends
+charcoal=#0F151A # text on ice and sky
+ink=#05080B      # text on slate
+yellow=#D7AE52   # context filling up
+coral=#F7939B    # context almost full
+
+CONTEXT_WARN=70 # percent used
+CONTEXT_FULL=85
+MAX_NAME=28 # longest directory or branch name
+MARGIN=4    # columns Claude Code keeps for itself
+
+arrow=$'\ue0b0' notch=$'\ue0b2' folder=$'\uf07c' branch_icon=$'\uf418'
+
+{ read -r model; read -r effort; read -r dir; read -r used; } < <(jq -r '
+	(.model.display_name // "Claude" | sub(" \\(.*"; "")),
+	(.effort.level // ""),
+	(.workspace.current_dir // .cwd // "."),
+	(.context_window.used_percentage // 0 | floor)')
+
+plain="" # the visible text, to measure the width
+line=""
+rgb() { printf '%d;%d;%d' "0x${1:1:2}" "0x${1:3:2}" "0x${1:5:2}"; }
+paint() { # paint <text colour> <background or ""> <text> [bold]
+	local style="38;2;$(rgb "$1")"
+	[ -n "$2" ] && style+=";48;2;$(rgb "$2")"
+	[ -n "${4-}" ] && style+=";1"
+	line+=$'\e['"${style}m$3"$'\e[0m'
+	plain+=$3
+}
+place() { # folder name; at the top of a linked worktree the repo's, as its own is usually the branch again
+	local git_dir="" common="" prefix=""
+	{ read -r git_dir; read -r common; read -r prefix; } < <(
+		git -C "$dir" rev-parse --path-format=absolute --git-dir --git-common-dir --show-prefix 2>/dev/null)
+	if [ "$git_dir" != "$common" ] && [ -z "$prefix" ] && [ "${common##*/}" = .git ]; then
+		basename "${common%/.git}"
+	else
+		basename "$dir"
+	fi
+}
+short() { if [ ${#1} -gt $MAX_NAME ]; then printf '%s…' "${1:0:MAX_NAME-1}"; else printf %s "$1"; fi; }
+
+paint $frame "" "$notch"
+paint $ice $frame " ✻ "
+paint $frame $ice "$arrow"
+paint $charcoal $ice " $model" bold
+paint $charcoal $ice "${effort:+ $effort} "
+paint $ice $sky "$arrow"
+paint $charcoal $sky " $folder  $(short "$(place)") "
+
+# same marks as starship: ! changed, + staged, ? new, ⇡ ahead, ⇣ behind,
+# [+lines/-lines]; a detached commit shows its hash
+if git_out=$(git --no-optional-locks -C "$dir" status --porcelain=v2 --branch 2>/dev/null); then
+	head="" oid="" marks="" ahead="" behind="" staged="" changed="" new=""
+	while read -r kind a b c _; do
+		case $kind in
+		'#')
+			case $a in
+			branch.oid) oid=${b:0:8} ;;
+			branch.head) head=$b ;;
+			branch.ab)
+				[ "$b" != +0 ] && ahead=⇡
+				[ "$c" != -0 ] && behind=⇣
+				;;
+			esac
+			;;
+		1 | 2)
+			[ "${a:0:1}" != . ] && staged=+
+			[ "${a:1:1}" != . ] && changed=!
+			;;
+		u) changed=! ;;
+		'?') new='?' ;;
+		esac
+	done <<<"$git_out"
+	[ "$head" = "(detached)" ] && head=$oid
+	marks=$changed$staged$new$ahead$behind
+	stat=$(git --no-optional-locks -C "$dir" diff --shortstat HEAD 2>/dev/null)
+	added="" removed=""
+	[[ $stat =~ ([0-9]+)\ insertion ]] && added=${BASH_REMATCH[1]}
+	[[ $stat =~ ([0-9]+)\ deletion ]] && removed=${BASH_REMATCH[1]}
+	paint $sky $slate "$arrow"
+	paint $ink $slate " $branch_icon $(short "$head")${marks:+ $marks} [+$added/-$removed] "
+	paint $slate $steel "$arrow"
+else
+	paint $sky $steel "$arrow"
+fi
+paint $steel $iron "$arrow"
+paint $iron "" "$arrow"
+
+colour=$ice
+[ "$used" -ge $CONTEXT_WARN ] && colour=$yellow
+[ "$used" -ge $CONTEXT_FULL ] && colour=$coral
+context=" context $used% "
+gap=$((${COLUMNS:-80} - MARGIN - ${#plain} - ${#context} - 3))
+[ $gap -lt 1 ] && gap=1 # too narrow: the mod puts this half on a second row
+paint $sky "" "$(printf '%*s' $gap '')"
+paint $colour "" "$notch"
+paint $charcoal $colour "$context"
+paint $frame $colour "$notch"
+paint $frame "" "$arrow"
+printf '%s\n' "$line"
