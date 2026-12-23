@@ -9,7 +9,7 @@
 
 local DOMAIN = "compact-tree" -- marks our search view: search://compact-tree//path
 local INDENT = "  "
-local OPEN_ICON = ""
+local OPEN_ICON = "\u{e5fe}" -- the open folder in theme.toml
 local POLL_SECONDS = 2
 local HOLD_SECONDS = 0.5 -- longest time an old frame may stand in for a rebuild
 
@@ -259,18 +259,21 @@ end
 local function filtered() return cx.active.current.files.filter ~= nil end
 
 function Entity:icon()
-	local icon = entity_icon(self)
-	if not running or not is_tree(self._file.url) or filtered() then
-		return icon
+	local file = self._file
+	if not running or not is_tree(file.url) or filtered() then
+		return entity_icon(self)
 	end
 
-	local prefix = self._file:prefix() or ""
+	local prefix = file:prefix() or ""
 	local _, slashes = prefix:gsub("/", "")
 	local depth = prefix == "" and 0 or slashes + 1
-	if self._file.cha.is_dir and open[path_of(self._file.url)] then
-		icon = ui.Span(OPEN_ICON .. " ")
-		local themed = th.icon:match(self._file, { hovered = self._file.is_hovered })
-		if themed and not self._file.is_hovered then
+	local icon = entity_icon(self)
+	if file.cha.is_dir then
+		-- the theme draws a hovered folder as open, here only an open one is
+		local themed = th.icon:match(file, { hovered = false })
+		local text = open[path_of(file.url)] and OPEN_ICON or themed and themed.text or ""
+		icon = ui.Span(text .. " ")
+		if themed and not file.is_hovered then
 			icon = icon:style(themed.style)
 		end
 	end
@@ -374,6 +377,34 @@ function keys.open()
 	end
 end
 
+local function root_up(cursor_on)
+	local root = path_of(cx.active.current.cwd)
+	if root ~= "/" then
+		open[root] = true
+		wanted = cursor_on or root
+		hold()
+		ya.emit("cd", { Url(root).parent })
+	end
+end
+
+-- the root moves up one folder, the cursor stays where it is
+function keys.back()
+	local hovered = cx.active.current.hovered
+	root_up(hovered and path_of(hovered.url))
+end
+
+-- the hovered folder, or the hovered file's, becomes the root
+function keys.forward()
+	local current = cx.active.current
+	local folder = hovered_folder() or current.hovered and path_of(current.hovered.url.parent)
+	if folder and folder ~= path_of(current.cwd) then
+		wanted = path_of(current.hovered.url)
+		last_root = folder
+		hold()
+		ya.emit("cd", { Url(folder) })
+	end
+end
+
 function keys.leave()
 	local current = cx.active.current
 	local root = path_of(current.cwd)
@@ -382,11 +413,8 @@ function keys.leave()
 		toggle(folder)
 	elseif current.hovered and path_of(current.hovered.url.parent) ~= root then
 		to_parent_row(current.hovered)
-	elseif root ~= "/" then
-		open[root] = true
-		wanted = root
-		hold()
-		ya.emit("cd", { Url(root).parent })
+	else
+		root_up()
 	end
 end
 
