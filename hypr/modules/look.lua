@@ -58,7 +58,7 @@ hl.config({
 			noise = 0.03, -- against banding on dark gradients
 
 			popups = true, -- context menus and tooltips
-			popups_ignorealpha = 0.6,
+			popups_ignorealpha = 0.4, -- below Ghostty's menu glass (0.45), above its shadow
 			ignore_opacity = true, -- blur behind translucent windows too
 		},
 		motion_blur = {
