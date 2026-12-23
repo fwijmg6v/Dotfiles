@@ -1,7 +1,7 @@
 --- @sync entry
--- Parent and current directory only, no preview: yazi as a file list beside nvim.
---   plugin two-panes          toggle
---   plugin two-panes enter    switch it on (yazi/nvim-send, after sending a file)
+-- Only the current directory, no parent or preview: yazi as a file list beside nvim.
+--   plugin compact          toggle
+--   plugin compact enter    switch it on (yazi/nvim-send, after sending a file)
 
 local function entry(state, job)
 	if state.full then
@@ -13,7 +13,7 @@ local function entry(state, job)
 	else
 		local ratio = rt.mgr.ratio
 		state.full = { ratio[1], ratio[2], ratio[3] }
-		rt.mgr.ratio = { ratio[1], ratio[2], 0 }
+		rt.mgr.ratio = { 0, ratio[2], 0 }
 	end
 	ya.emit("app:resize", {})
 end
