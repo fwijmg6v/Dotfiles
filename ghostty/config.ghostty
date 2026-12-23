@@ -30,8 +30,8 @@ palette = 15=#F4F8FB
 # Ghostty (hypr/modules/windowrules.lua) and blurs behind it
 background-opacity = 0.66
 background-blur = true
-# unfocused splits: a charcoal layer on top, stronger with a lower opacity
-unfocused-split-fill = #0F151A
+# unfocused splits: an ink layer on top, stronger with a lower opacity
+unfocused-split-fill = #05080B
 unfocused-split-opacity = 0.8
 
 # font and window
