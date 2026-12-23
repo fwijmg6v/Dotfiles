@@ -70,20 +70,3 @@ map("v", ">", ">gv")
 map("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
 map("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
 map("n", "<leader>e", vim.diagnostic.open_float, { desc = "Show diagnostic" })
-
--- snacks.picker; guarded so this file loads before the plugin is installed
-local function snacks_pick(picker)
-	return function()
-		local ok, snacks = pcall(require, "snacks")
-		if ok then
-			snacks.picker[picker]()
-		end
-	end
-end
-
-map("n", "<leader>ff", snacks_pick("files"), { desc = "Find files" })
-map("n", "<leader>fg", snacks_pick("grep"), { desc = "Grep in project" })
-map("n", "<leader>fb", snacks_pick("buffers"), { desc = "Find buffers" })
-map("n", "<leader>fr", snacks_pick("recent"), { desc = "Recent files" })
-map("n", "<leader>fs", snacks_pick("lsp_symbols"), { desc = "Document symbols" })
-map("n", "<leader>fd", snacks_pick("diagnostics"), { desc = "Diagnostics" })

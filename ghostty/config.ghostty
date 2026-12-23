@@ -30,7 +30,7 @@ palette = 15=#F4F8FB
 # Ghostty (hypr/modules/windowrules.lua) and blurs behind it
 background-opacity = 0.66
 background-blur = true
-
+unfocused-split-opacity = 0.9
 
 # font and window
 font-family = "JetBrainsMono Nerd Font"

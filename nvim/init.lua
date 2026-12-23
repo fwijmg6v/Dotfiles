@@ -14,6 +14,7 @@ vim.opt.rtp:prepend(lazy_path)
 -- options first: it sets the colorscheme the statusline builds on
 require("config.options")
 require("config.statusline").setup()
+require("config.slots").setup()
 require("config.autocmds")
 require("config.keymaps")
 

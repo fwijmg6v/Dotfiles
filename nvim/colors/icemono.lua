@@ -192,17 +192,6 @@ hl(0, "BlinkCmpLabelMatch",    { fg = palette.focus, bold = true })
 hl(0, "BlinkCmpLabelDetail",   { fg = palette.steel })
 hl(0, "BlinkCmpKind",          { fg = palette.slate })
 
--- snacks.nvim
--- Pickers and the file tree (<leader>t) sit on the editor background. Every
--- picker window links to SnacksPicker, which would otherwise be NormalFloat.
-hl(0, "SnacksPicker",       { fg = palette.sky, bg = canvas })
-hl(0, "SnacksPickerBorder", { fg = palette.border, bg = canvas })
-hl(0, "SnacksPickerTitle",  { fg = palette.ice, bg = canvas, bold = true })
-hl(0, "SnacksPickerFooter", { fg = palette.steel, bg = canvas })
-hl(0, "SnacksNotifierInfo",  { fg = palette.slate })
-hl(0, "SnacksNotifierWarn",  { fg = palette.yellow })
-hl(0, "SnacksNotifierError", { fg = palette.coral })
-
 -- dadbod-ui
 hl(0, "db_ui_saved_query_name", { fg = palette.ice, bold = true })
 hl(0, "db_ui_table",            { fg = palette.slate })
