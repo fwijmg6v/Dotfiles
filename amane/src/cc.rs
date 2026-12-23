@@ -1,6 +1,6 @@
 //! Control center, cards in a frosted panel at the top right. First a grid of two
-//! columns: the connection toggles on the left; on the right the player, two
-//! toggles tall, and two buttons (clipboard to the phone, and a free one). Under it
+//! columns: the connection toggles on the left; on the right the player, a square
+//! two toggles tall, and two buttons (clipboard to the phone, and a free one). Under it
 //! DDC brightness of its own monitor and sound (speaker level, and which apps
 //! record the mic). Opens from the bar's control-center button or `amane ipc call
 //! toggle-cc`; closes like the menus (button again, Escape after clicking into
@@ -11,7 +11,7 @@
 
 use amane::{
     Audio, Center, Color, Column, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin,
-    Media, Monitor, Parent, Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
+    Media, Monitor, Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
 };
 
 use crate::parse::{Tailnet, Vpn};
@@ -94,23 +94,11 @@ fn dim(text: &str) -> amane::Text {
 
 /// The tiles at the top, and their height.
 fn grid(monitor: &str) -> (Row, f32) {
-    let tile_h = tile_height();
-    let player_h = 2.0 * tile_h + cc::CARD_GAP;
-    let buttons = Row::new(children![
-        push_button(monitor, tile_h),
-        spare_button(tile_h)
-    ])
-    .gap(cc::CARD_GAP);
-    let right = Column::new(children![player(monitor, player_h), buttons]).gap(cc::CARD_GAP);
-    let left = Column::new(connections(monitor, tile_h)).gap(cc::CARD_GAP);
+    let buttons = Row::new(children![push_button(monitor), spare_button()]).gap(cc::CARD_GAP);
+    let right = Column::new(children![player(monitor), buttons]).gap(cc::CARD_GAP);
+    let left = Column::new(connections(monitor)).gap(cc::CARD_GAP);
     let row = Row::new(children![left, right]).gap(cc::CARD_GAP);
-    (row, player_h + cc::CARD_GAP + tile_h)
-}
-
-/// Height of a connection tile: its bubble or two lines of text, and padding.
-fn tile_height() -> f32 {
-    let text = ui::line_height(theme::TEXT_SIZE, true) + ui::line_height(cc::SMALL, false);
-    2.0 * cc::CARD_PAD + cc::BUBBLE.max(text)
+    (row, cc::PLAYER + cc::CARD_GAP + cc::TILE_HEIGHT)
 }
 
 /// A card in the grid, `width` × `height`.
@@ -123,16 +111,16 @@ fn tile(width: f32, height: f32) -> Rectangle {
 }
 
 /// A tile that lights up on hover (`key` names it) and runs `action`.
-fn tile_button(monitor: &str, key: String, width: f32, height: f32, action: fn()) -> Rectangle {
+fn tile_button(monitor: &str, key: String, width: f32, action: fn()) -> Rectangle {
     let hovered = hover::amount(monitor, &key);
-    tile(width, height)
+    tile(width, cc::TILE_HEIGHT)
         .fill(ui::mix(theme::CARD, cc::TILE_HOVER, hovered))
         .on_hover(hover::track(monitor, key))
         .on_click(move |_| action())
 }
 
 /// The three connection toggles, top to bottom.
-fn connections(monitor: &str, height: f32) -> Vec<Box<dyn Widget>> {
+fn connections(monitor: &str) -> Vec<Box<dyn Widget>> {
     let wired = Wired::read();
     let ethernet_on = wired.shown_on();
     let ethernet_subtitle = match wired.pending_on() {
@@ -170,7 +158,6 @@ fn connections(monitor: &str, height: f32) -> Vec<Box<dyn Widget>> {
             "Ethernet",
             &ethernet_subtitle,
             ethernet_on,
-            height,
             net::toggle_ethernet,
         ),
         connection_tile(
@@ -179,7 +166,6 @@ fn connections(monitor: &str, height: f32) -> Vec<Box<dyn Widget>> {
             "Tailscale",
             tailscale_subtitle,
             tailscale_on,
-            height,
             net::toggle_tailscale,
         ),
         connection_tile(
@@ -188,7 +174,6 @@ fn connections(monitor: &str, height: f32) -> Vec<Box<dyn Widget>> {
             "Mullvad",
             vpn_subtitle,
             vpn_on,
-            height,
             net::toggle_mullvad,
         ),
     ]
@@ -211,7 +196,6 @@ fn connection_tile(
     title: &str,
     subtitle: &str,
     on: bool,
-    height: f32,
     toggle: fn(),
 ) -> Rectangle {
     let icon_name = if on {
@@ -226,12 +210,12 @@ fn connection_tile(
         .fill(if on { theme::ACCENT } else { cc::BUBBLE_BG })
         .align_child(Center, Center)
         .child(ui::icon(&icon_name, theme::bar::STATUS_ICON));
-    let text_w = cc::TILE_INNER - cc::BUBBLE - cc::INNER_GAP;
+    let text_w = cc::TILE_WIDTH - 2.0 * cc::CARD_PAD - cc::BUBBLE - cc::INNER_GAP;
     let text = Column::new(children![
         line(ui::bold(title, theme::TEXT_SIZE), text_w, theme::TEXT_SIZE),
         line(dim(subtitle), text_w, cc::SMALL),
     ]);
-    tile_button(monitor, format!("cc-{icon}"), cc::TILE, height, toggle)
+    tile_button(monitor, format!("cc-{icon}"), cc::TILE_WIDTH, toggle)
         .padding(cc::CARD_PAD)
         .align_child(Start, Center)
         .child(
@@ -250,7 +234,7 @@ fn line(text: Text, width: f32, size: f32) -> Rectangle {
 }
 
 /// Sends the clipboard to the phone; the icon tells how it went.
-fn push_button(monitor: &str, height: f32) -> Rectangle {
+fn push_button(monitor: &str) -> Rectangle {
     let state = ClipboardPush::read().state;
     let icon = match state {
         Push::Idle => ui::label(cc::PUSH, theme::ICON_SIZE),
@@ -259,14 +243,14 @@ fn push_button(monitor: &str, height: f32) -> Rectangle {
         Push::Failed => ui::label(cc::PUSH_FAILED, theme::ICON_SIZE),
     };
     let key = String::from("cc-push");
-    tile_button(monitor, key, cc::SMALL_TILE, height, clipboard_push::push)
+    tile_button(monitor, key, cc::TILE_HEIGHT, clipboard_push::push)
         .align_child(Center, Center)
         .child(icon)
 }
 
 /// Holds the place of a button that doesn't exist yet.
-fn spare_button(height: f32) -> Rectangle {
-    tile(cc::SMALL_TILE, height)
+fn spare_button() -> Rectangle {
+    tile(cc::TILE_HEIGHT, cc::TILE_HEIGHT)
         .opacity(theme::FADED)
         .align_child(Center, Center)
         .child(ui::label(cc::SPARE, theme::ICON_SIZE))
@@ -345,10 +329,10 @@ fn sound(monitor: &str) -> Card {
 
 // ---------------- player ----------------
 
-/// The active player: cover, title and artist, progress and controls. Without a
-/// title it only says so, to keep the grid whole.
-fn player(monitor: &str, height: f32) -> Rectangle {
-    let tile = tile(cc::TILE, height).padding(cc::CARD_PAD);
+/// The active player, a square: title, artist, progress and controls over the
+/// cover. Without a title it only says so, to keep the grid whole.
+fn player(monitor: &str) -> Rectangle {
+    let tile = tile(cc::PLAYER, cc::PLAYER);
     let media = Media::read();
     if media.title().is_empty() {
         return tile
@@ -362,31 +346,7 @@ fn player(monitor: &str, height: f32) -> Rectangle {
     let playing = media.playing();
     drop(media);
 
-    // the cover takes the height that the rows under it leave
     let button_h = ui::line_height(theme::ICON_SIZE, false);
-    let art = height - 2.0 * cc::CARD_PAD - button_h - cc::PROGRESS - 2.0 * cc::SECTION_GAP;
-    let text_w = cc::TILE_INNER - art - cc::INNER_GAP;
-    let mut text = children![line(
-        ui::bold(&title, theme::TEXT_SIZE),
-        text_w,
-        theme::TEXT_SIZE
-    )];
-    if !artist.is_empty() {
-        text.push(Box::new(line(dim(&artist), text_w, cc::SMALL)));
-    }
-    let track = Row::new(children![
-        cover_square(&CoverArt::read(), &art_url, art),
-        Column::new(text)
-    ])
-    .gap(cc::INNER_GAP)
-    .align(Center);
-
-    // a stream has no length: its line stays empty, the rest where it is
-    let progress = match progress {
-        Some(fraction) => ui::line_meter(cc::TILE_INNER, fraction, cc::PROGRESS),
-        None => Rectangle::new().width(cc::TILE_INNER).height(cc::PROGRESS),
-    };
-
     let play = if playing { cc::PAUSE } else { cc::PLAY };
     let buttons = Row::new(children![
         media_button(monitor, "cc-prev", cc::PREV, button_h, Media::previous),
@@ -395,34 +355,58 @@ fn player(monitor: &str, height: f32) -> Rectangle {
     ])
     .gap(cc::MEDIA_GAP);
     let controls = Rectangle::new()
-        .width(cc::TILE_INNER)
+        .width(cc::PLAYER_INNER)
         .height(button_h)
         .align_child(Center, Center)
         .child(buttons);
+    let progress = match progress {
+        Some(fraction) => ui::line_meter(cc::PLAYER_INNER, fraction, cc::PROGRESS),
+        // a stream has no length: its line stays empty, the rest where it is
+        None => Rectangle::new()
+            .width(cc::PLAYER_INNER)
+            .height(cc::PROGRESS),
+    };
+    let artist_h = ui::line_height(cc::SMALL, false);
+    let text = Column::new(children![
+        line(
+            ui::bold(&title, theme::TEXT_SIZE),
+            cc::PLAYER_INNER,
+            theme::TEXT_SIZE
+        ),
+        line(ui::label(&artist, cc::SMALL), cc::PLAYER_INNER, cc::SMALL),
+    ]);
+    let text_h = ui::line_height(theme::TEXT_SIZE, false) + artist_h;
 
-    tile.child(Column::new(children![track, progress, controls]).gap(cc::SECTION_GAP))
+    // the text and controls sit at the bottom, the cover shows above them
+    let rows_h = text_h + cc::PROGRESS + button_h + 3.0 * cc::SECTION_GAP;
+    let top = Rectangle::new()
+        .width(cc::PLAYER_INNER)
+        .height((cc::PLAYER_INNER - rows_h).max(0.0));
+    let cover = cover(&CoverArt::read(), &art_url);
+    let top = if cover.is_some() {
+        top
+    } else {
+        top.align_child(Center, Center)
+            .child(ui::dim(cc::MUSIC, theme::ICON_SIZE))
+    };
+    let content = Rectangle::new()
+        .width(cc::PLAYER)
+        .height(cc::PLAYER)
+        .radius(cc::CARD_RADIUS)
+        .padding(cc::CARD_PAD)
+        .child(Column::new(children![top, text, progress, controls]).gap(cc::SECTION_GAP));
+
+    match cover {
+        Some(image) => tile.fill(image).child(content.fill(cc::COVER_SHADE)),
+        None => tile.child(content),
+    }
 }
 
-/// The cover, `size` px square. A note while it is missing or still belongs to
-/// the last track.
-fn cover_square(art: &CoverArt, url: &str, size: f32) -> Rectangle {
-    let square = Rectangle::new()
-        .width(size)
-        .height(size)
-        .radius(cc::ART_RADIUS)
-        .fill(cc::BUBBLE_BG);
-    match &art.path {
-        Some(path) if art.url == url => square.child(
-            Rectangle::new()
-                .width(Parent)
-                .height(Parent)
-                .radius(cc::ART_RADIUS)
-                .fill(Image::cover(path).thumbnail(cc::ART_THUMB, cc::ART_THUMB)),
-        ),
-        _ => square
-            .align_child(Center, Center)
-            .child(ui::dim(cc::MUSIC, theme::ICON_SIZE)),
-    }
+/// The cover at `url`; `None` while it is missing or still belongs to the last
+/// track.
+fn cover(art: &CoverArt, url: &str) -> Option<Image> {
+    let path = art.path.as_ref().filter(|_| art.url == url)?;
+    Some(Image::cover(path).thumbnail(cc::COVER_THUMB, cc::COVER_THUMB))
 }
 
 fn media_button(monitor: &str, key: &str, glyph: &str, height: f32, action: fn()) -> Rectangle {

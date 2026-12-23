@@ -111,7 +111,7 @@ pub mod slider {
 pub mod cc {
     use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
 
-    pub const WIDTH: f32 = 420.0;
+    pub const WIDTH: f32 = 360.0;
     /// Space between the panel's border and its cards.
     pub const PAD: f32 = 12.0;
     pub const CARD_GAP: f32 = 10.0;
@@ -124,15 +124,16 @@ pub mod cc {
     pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
     /// Subtitles, artist.
     pub const SMALL: f32 = 12.0;
-    /// Spacing inside a tile, a slider line or the track.
+    /// Spacing inside a tile or a slider line.
     pub const INNER_GAP: f32 = 10.0;
     /// Spacing in the player, Display and Sound cards.
     pub const SECTION_GAP: f32 = 8.0;
-    pub const MEDIA_GAP: f32 = 28.0;
-    /// Cover corners, inside CARD_RADIUS.
-    pub const ART_RADIUS: f32 = RADIUS * 0.5;
-    /// Decoded thumbnail size, enough for the cover (about 50 px) at 1.6× scale.
-    pub const ART_THUMB: u32 = 96;
+    pub const MEDIA_GAP: f32 = 12.0;
+    /// Decoded cover size, enough for PLAYER at 1.6× scale.
+    pub const COVER_THUMB: u32 = 256;
+    /// Shade over the cover, so the text on it stays readable. Flat, because
+    /// a gradient goes through Amane's slow renderer, which delays the first opening.
+    pub const COVER_SHADE: &str = "#05080BA6"; // ink 65 %
     /// Cover placeholder (nf-md-music_note).
     pub const MUSIC: &str = "\u{f0387}";
     /// Thickness of the track's progress line, thinner than a slider.
@@ -158,10 +159,13 @@ pub mod cc {
     pub const INNER: f32 = WIDTH - 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD);
     /// Width inside a card.
     pub const CARD_INNER: f32 = INNER - 2.0 * CARD_PAD;
-    /// A tile takes one of the grid's two columns, a small one half of that.
-    pub const TILE: f32 = (INNER - CARD_GAP) / 2.0;
-    pub const TILE_INNER: f32 = TILE - 2.0 * CARD_PAD;
-    pub const SMALL_TILE: f32 = (TILE - CARD_GAP) / 2.0;
+    /// Side of the square player, which sets the grid: a connection tile is as
+    /// tall as half of it, the buttons under it are squares of that size, and the
+    /// connections get the width that is left.
+    pub const PLAYER: f32 = 140.0;
+    pub const PLAYER_INNER: f32 = PLAYER - 2.0 * CARD_PAD;
+    pub const TILE_HEIGHT: f32 = (PLAYER - CARD_GAP) / 2.0;
+    pub const TILE_WIDTH: f32 = INNER - CARD_GAP - PLAYER;
 }
 
 /// Calendar popup (click the clock). Position, margin, border and the panel's

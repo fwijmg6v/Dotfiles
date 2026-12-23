@@ -11,7 +11,7 @@ use crate::services::clock::Clock;
 use crate::services::focus::Focus;
 use crate::services::mic::MicUse;
 use crate::services::net::{Mullvad, Tailscale, Wired};
-use crate::state::{self, Menu};
+use crate::state::{self, Menu, Menus};
 use crate::theme::{self, bar};
 use crate::ui;
 
@@ -62,6 +62,7 @@ fn left(monitor: &str) -> Row {
         bar::LOGO_HEIGHT,
         toggle(Menu::Power, monitor),
     );
+    let logo = lit_while_open(logo, Menu::Power, monitor);
     let go = ui::pill_button(
         monitor,
         "go",
@@ -71,9 +72,19 @@ fn left(monitor: &str) -> Row {
         bar::ITEM_HEIGHT,
         toggle(Menu::Go, monitor),
     );
+    let go = lit_while_open(go, Menu::Go, monitor);
     Row::new(children![logo, ui::bold(&app, theme::TEXT_SIZE), go])
         .gap(bar::GAP)
         .align(Center)
+}
+
+/// Keeps `button` lit, as on hover, while its `menu` is open on `monitor`.
+fn lit_while_open(button: Rectangle, menu: Menu, monitor: &str) -> Rectangle {
+    if Menus::read().is_open(menu, monitor) {
+        button.fill(theme::HOVER)
+    } else {
+        button
+    }
 }
 
 /// A click handler that toggles `menu` on `monitor`.
@@ -103,6 +114,7 @@ fn right(monitor: &str) -> Row {
         bar::ITEM_HEIGHT,
         toggle(Menu::Cc, monitor),
     );
+    let cc = lit_while_open(cc, Menu::Cc, monitor);
     // `.status { margin: 0 6px }`: the 6px between the status row and the button
     let margin = Rectangle::new().width(bar::STATUS_MARGIN).height(1.0);
     Row::new(children![status(), margin, cc, clock(monitor)]).align(Center)
@@ -146,7 +158,7 @@ fn status() -> Row {
 /// (ITEM_PAD_X inside the bar's PAD_X), the hover pill around it.
 fn clock(monitor: &str) -> Rectangle {
     let clock = Clock::read().text.clone();
-    ui::pill_button(
+    let button = ui::pill_button(
         monitor,
         "clock",
         ui::label(&clock, theme::TEXT_SIZE),
@@ -154,7 +166,8 @@ fn clock(monitor: &str) -> Rectangle {
         bar::ITEM_PAD_X,
         bar::ITEM_HEIGHT,
         toggle(Menu::Calendar, monitor),
-    )
+    );
+    lit_while_open(button, Menu::Calendar, monitor)
 }
 
 #[cfg(test)]
