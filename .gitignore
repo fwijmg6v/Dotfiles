@@ -8,7 +8,3 @@ yazi/vfs.toml
 # Claude's plans and notes live outside the repo (memories), never here
 PLAN.md
 NOTES.md
-
-# Written by Claude Code when it loads a mod, for the editor
-claude/mods/*/tsconfig.json
-claude/mods/*/.claude-plugin/types/

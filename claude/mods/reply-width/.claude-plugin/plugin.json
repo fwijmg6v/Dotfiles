@@ -1,5 +1,0 @@
-{
-  "name": "reply-width",
-  "version": "0.1.0",
-  "description": "Wraps Claude's replies at a fixed width instead of the whole window"
-}
