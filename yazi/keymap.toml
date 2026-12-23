@@ -21,12 +21,14 @@ prepend_keymap = [
 	{ on = "N", run = "bulk_create",           desc = "Bulk create files" },
 	{ on = "k", run = "find_arrow",            desc = "Next found" },
 	{ on = "K", run = "find_arrow --previous", desc = "Previous found" },
-	# send the selected files to a running nvim; its number is in its statusline
+	# send the selected files to a running nvim (its number is in its statusline);
+	# that also hides the preview, l l brings it back
 	{ on = [ "l", "1" ], run = "shell -- ~/.config/yazi/nvim-send 1 %s", desc = "Open in nvim 1" },
 	{ on = [ "l", "2" ], run = "shell -- ~/.config/yazi/nvim-send 2 %s", desc = "Open in nvim 2" },
 	{ on = [ "l", "3" ], run = "shell -- ~/.config/yazi/nvim-send 3 %s", desc = "Open in nvim 3" },
 	{ on = [ "l", "4" ], run = "shell -- ~/.config/yazi/nvim-send 4 %s", desc = "Open in nvim 4" },
 	{ on = [ "l", "5" ], run = "shell -- ~/.config/yazi/nvim-send 5 %s", desc = "Open in nvim 5" },
+	{ on = [ "l", "l" ], run = "plugin two-panes", desc = "Two panes / with preview" },
 	# SFTP: number N = the `[sftp.nodeN]` entry in vfs.toml (gitignored, lives only on
 	# the PC); g s N here, g S N in a new tab, g T back to local ~ in a new tab
 	{ on = [ "g", "s", "1" ], run = "cd sftp://node1",         desc = "SFTP node1" },
