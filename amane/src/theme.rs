@@ -167,10 +167,19 @@ pub mod cc {
     /// Side of the square player, which sets the grid: a connection tile is as
     /// tall as half of it, the buttons under it are squares of that size, and the
     /// connections get the width that is left.
-    pub const PLAYER: f32 = 140.0;
+    pub const PLAYER: f32 = 142.0;
     pub const PLAYER_INNER: f32 = PLAYER - 2.0 * CARD_PAD;
     pub const TILE_HEIGHT: f32 = (PLAYER - CARD_GAP) / 2.0;
     pub const TILE_WIDTH: f32 = INNER - CARD_GAP - PLAYER;
+
+    // Things centred in a tile must start on a whole pixel: from a half one, icons
+    // that fill their box lose their last row on the monitors at scale 1.
+    const _: () = assert!(
+        (TILE_HEIGHT - BUBBLE) % 2.0 == 0.0
+            && (BUBBLE - BUBBLE_ICON) % 2.0 == 0.0
+            && (TILE_HEIGHT - PUSH_ICON) % 2.0 == 0.0,
+        "sizes centred in a tile must differ by an even number"
+    );
 }
 
 /// Calendar popup (click the clock). Position, margin and border are the shared
