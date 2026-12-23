@@ -1,4 +1,4 @@
-//! Control center: connection toggles, per-monitor DDC brightness, sound
+//! Control center: connection toggles, DDC brightness of its own monitor, sound
 //! (speaker and mic levels, and which apps record the mic) and now playing, as
 //! cards in a frosted panel at the top right. Opens from the bar's control-center button or `amane ipc call
 //! toggle-cc`; closes like the menus (button again, Escape after clicking into
@@ -37,7 +37,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     }
 
     let mut cards = vec![connections(monitor_name)];
-    cards.extend(display());
+    cards.extend(display(monitor_name));
     cards.push(sound(monitor_name));
     cards.extend(now_playing(monitor_name));
 
@@ -216,39 +216,44 @@ fn connection_row(
 
 // ---------------- display (DDC brightness) ----------------
 
-/// One brightness slider per monitor that answers DDC/CI; no card if none do.
-fn display() -> Option<Card> {
-    let displays = Ddc::read().displays.clone();
-    if displays.is_empty() {
-        return None;
-    }
-    let title_h = ui::line_height(theme::TEXT_SIZE, true);
+/// Brightness of the monitor this panel is on; no card if it doesn't answer
+/// DDC/CI.
+fn display(monitor: &str) -> Option<Card> {
+    let display = Ddc::read()
+        .displays
+        .iter()
+        .find(|display| display.name == monitor)?
+        .clone();
     let icon_w = ui::text_width(cc::BRIGHTNESS, theme::ICON_SIZE);
     let slider_w = cc::CARD_INNER - icon_w - cc::INNER_GAP;
     let line_h = ui::line_height(theme::ICON_SIZE, false).max(theme::slider::HEIGHT);
-    let display_h = ui::line_height(cc::SMALL, false) + 2.0 + line_h;
 
-    let mut items: Vec<Box<dyn Widget>> = vec![Box::new(ui::bold("Display", theme::TEXT_SIZE))];
-    for d in &displays {
-        let label = if d.model.is_empty() {
-            d.name.clone()
-        } else {
-            format!("{} ({})", d.model, d.name)
-        };
-        let bus = d.bus;
-        let slider = ui::slider(slider_w, d.value as f32 / d.max as f32, move |f| {
-            ddc::set(bus, f)
-        });
-        let line = Row::new(children![
-            ui::label(cc::BRIGHTNESS, theme::ICON_SIZE),
-            slider
-        ])
-        .gap(cc::INNER_GAP)
-        .align(Center);
-        items.push(Box::new(Column::new(children![dim(&label), line]).gap(2.0)));
-    }
-    let height = title_h + displays.len() as f32 * (cc::DISPLAY_GAP + display_h);
-    Some(card(Column::new(items).gap(cc::DISPLAY_GAP), height))
+    let label = if display.model.is_empty() {
+        &display.name
+    } else {
+        &display.model
+    };
+    let bus = display.bus;
+    let level = display.value as f32 / display.max as f32;
+    let slider = ui::slider(slider_w, level, move |f| ddc::set(bus, f));
+    let line = Row::new(children![
+        ui::label(cc::BRIGHTNESS, theme::ICON_SIZE),
+        slider
+    ])
+    .gap(cc::INNER_GAP)
+    .align(Center);
+
+    let height = ui::line_height(theme::TEXT_SIZE, true)
+        + cc::DISPLAY_GAP
+        + ui::line_height(cc::SMALL, false)
+        + cc::LABEL_GAP
+        + line_h;
+    let column = Column::new(children![
+        ui::bold("Display", theme::TEXT_SIZE),
+        Column::new(children![dim(label), line]).gap(cc::LABEL_GAP)
+    ])
+    .gap(cc::DISPLAY_GAP);
+    Some(card(column, height))
 }
 
 // ---------------- sound ----------------

@@ -131,6 +131,8 @@ pub mod cc {
     pub const INNER_GAP: f32 = 10.0;
     /// Spacing in the Display card, and in Sound / Now Playing.
     pub const DISPLAY_GAP: f32 = 6.0;
+    /// Between the monitor name and its slider.
+    pub const LABEL_GAP: f32 = 2.0;
     pub const SECTION_GAP: f32 = 8.0;
     pub const MEDIA_GAP: f32 = 28.0;
     /// Media buttons.
