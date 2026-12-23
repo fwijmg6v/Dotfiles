@@ -122,8 +122,8 @@ pub mod cc {
     /// thick as Hyprland's border on the active window (border_size, look.lua).
     pub const CARD_BORDER: f32 = 1.0;
     pub const CARD_BORDER_LIT: f32 = 2.0;
-    /// Hovered tile, over the resting CARD.
-    pub const TILE_HOVER: &str = "#E6F0F933"; // sky 20 %
+    /// Hovered card, over the resting CARD.
+    pub const CARD_HOVER: &str = "#E6F0F933"; // sky 20 %
     /// Connection tile while it is on, resting and hovered.
     pub const TILE_ON: &str = "#BDE1FF38"; // ice 22 %
     pub const TILE_ON_HOVER: &str = "#BDE1FF52"; // ice 32 %

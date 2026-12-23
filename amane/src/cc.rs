@@ -82,16 +82,17 @@ fn card(monitor: &str, key: &str, content: impl Widget + 'static, content_height
     (rect, height)
 }
 
-/// The box of every card: faint and rounded, its edge lights up on hover (also
-/// over the controls inside it). `key` names it for that.
+/// The box of every card: faint and rounded, it gets lighter and its edge lights
+/// up on hover (also over the controls inside it). `key` names it for that.
 fn card_box(monitor: &str, key: &str, width: f32, height: f32) -> Rectangle {
+    let hovered = hover::amount(monitor, key);
     let rect = Rectangle::new()
         .width(width)
         .height(height)
-        .fill(theme::CARD)
+        .fill(ui::mix(theme::CARD, cc::CARD_HOVER, hovered))
         .radius(cc::CARD_RADIUS)
         .on_hover(hover::track(monitor, key));
-    edge(rect, hover::amount(monitor, key))
+    edge(rect, hovered)
 }
 
 /// A card's border, from LINE to ice as `hovered` goes from 0 to 1.
@@ -116,17 +117,15 @@ fn grid(monitor: &str) -> (Row, f32) {
     (row, cc::PLAYER + cc::CARD_GAP + cc::TILE_HEIGHT)
 }
 
-/// A tile that lights up on hover (`key` names it) and runs `action`; ice
-/// while `on`.
+/// A card that runs `action` on click; ice while `on`.
 fn tile_button(monitor: &str, key: &str, width: f32, on: bool, action: fn()) -> Rectangle {
-    let (resting, lit) = if on {
-        (cc::TILE_ON, cc::TILE_ON_HOVER)
+    let tile = card_box(monitor, key, width, cc::TILE_HEIGHT).on_click(move |_| action());
+    if on {
+        let hovered = hover::amount(monitor, key);
+        tile.fill(ui::mix(cc::TILE_ON, cc::TILE_ON_HOVER, hovered))
     } else {
-        (theme::CARD, cc::TILE_HOVER)
-    };
-    card_box(monitor, key, width, cc::TILE_HEIGHT)
-        .fill(ui::mix(resting, lit, hover::amount(monitor, key)))
-        .on_click(move |_| action())
+        tile
+    }
 }
 
 /// The three connection toggles, top to bottom.
