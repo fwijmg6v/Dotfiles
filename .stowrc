@@ -4,3 +4,4 @@
 --ignore=palette-apply
 --ignore=palette-gen
 --ignore=\.palette-applied\.toml
+--ignore=claude

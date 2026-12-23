@@ -38,6 +38,15 @@ soft_magenta = "#E7BAFB"
 blue = "#6EBCFC"         # yazi file icons
 orange = "#EF9F67"       # yazi file icons
 
+# Backgrounds of changed lines (claude/themes/ice.json)
+[diff]
+added = "#1C2B18"
+removed = "#381E20"
+added_word = "#2D4B27"   # the changed words in a line
+removed_word = "#623236"
+added_dim = "#151C13"    # an edit that was rejected
+removed_dim = "#221616"
+
 # Terminal ANSI colours as set in ghostty/config.ghostty (0-7 normal, 8-15 bright)
 [ansi]
 0 = "#05080B"
