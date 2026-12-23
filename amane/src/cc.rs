@@ -266,11 +266,12 @@ fn display(monitor: &str) -> Option<Card> {
     let (bus, level) = (display.bus, display.value as f32 / display.max as f32);
     drop(ddc);
 
-    let icon_w = ui::text_width(cc::BRIGHTNESS, theme::ICON_SIZE);
+    let sun = parse::brightness_glyph(level);
+    let icon_w = ui::text_width(sun, theme::ICON_SIZE);
     let slider_w = cc::CARD_INNER - icon_w - cc::INNER_GAP;
     let line_h = ui::line_height(theme::ICON_SIZE, false).max(theme::slider::HEIGHT);
     let line = Row::new(children![
-        ui::label(cc::BRIGHTNESS, theme::ICON_SIZE),
+        ui::label(sun, theme::ICON_SIZE),
         ui::slider(slider_w, level, move |f| ddc::set(bus, f))
     ])
     .gap(cc::INNER_GAP)

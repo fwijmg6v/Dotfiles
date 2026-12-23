@@ -250,6 +250,18 @@ pub fn volume_glyph(volume: u8, muted: bool) -> &'static str {
     }
 }
 
+/// Brightness glyph for a level of 0..=1, a sun that fills up: hollow, half
+/// (from a third), full (from two thirds). nf-md-brightness_5 / _6 / _7.
+pub fn brightness_glyph(level: f32) -> &'static str {
+    if level < 1.0 / 3.0 {
+        "\u{f00de}"
+    } else if level < 2.0 / 3.0 {
+        "\u{f00df}"
+    } else {
+        "\u{f00e0}"
+    }
+}
+
 /// Apps recording a microphone right now, each once, in the order
 /// `pactl list source-outputs` lists them. `sources` is `pactl list short
 /// sources` (tab-separated: index, name, ...), `outputs` is `pactl list
@@ -512,6 +524,16 @@ mod tests {
         assert_eq!(volume_glyph(80, true), "\u{f026}");
         assert_eq!(volume_glyph(49, false), "\u{f027}");
         assert_eq!(volume_glyph(50, false), "\u{f028}");
+    }
+
+    #[test]
+    fn brightness_glyphs() {
+        assert_eq!(brightness_glyph(0.0), "\u{f00de}");
+        assert_eq!(brightness_glyph(0.33), "\u{f00de}");
+        assert_eq!(brightness_glyph(0.34), "\u{f00df}");
+        assert_eq!(brightness_glyph(0.66), "\u{f00df}");
+        assert_eq!(brightness_glyph(0.67), "\u{f00e0}");
+        assert_eq!(brightness_glyph(1.0), "\u{f00e0}");
     }
 
     #[test]

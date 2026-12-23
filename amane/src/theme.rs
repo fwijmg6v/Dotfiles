@@ -106,8 +106,8 @@ pub mod slider {
 }
 
 /// Control center. Position, margin, border and the panel's corner radius are
-/// the shared EDGE, POPUP_* and RADIUS; the radii inside are fractions of
-/// RADIUS, panel > card > button.
+/// the shared EDGE, POPUP_* and RADIUS; the radii inside follow
+/// RADIUS too. The cards are rounder than the panel on purpose.
 pub mod cc {
     use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
 
@@ -116,7 +116,7 @@ pub mod cc {
     pub const PAD: f32 = 12.0;
     pub const CARD_GAP: f32 = 10.0;
     pub const CARD_PAD: f32 = 10.0;
-    pub const CARD_RADIUS: f32 = RADIUS * 0.7;
+    pub const CARD_RADIUS: f32 = RADIUS * 1.4;
     /// Hovered tile, over the resting CARD.
     pub const TILE_HOVER: &str = "#E6F0F92E"; // sky 18 %
     /// Round icon at the start of a connection tile.
@@ -141,8 +141,7 @@ pub mod cc {
     /// Media buttons.
     pub const MEDIA_PAD_X: f32 = 8.0;
     pub const MEDIA_RADIUS: f32 = RADIUS * 0.5;
-    /// Brightness glyph (nf-md-brightness_6) and the media glyphs.
-    pub const BRIGHTNESS: &str = "\u{f00e0}";
+    /// Media glyphs.
     pub const PREV: &str = "\u{f048}";
     pub const PLAY: &str = "\u{f04b}";
     pub const PAUSE: &str = "\u{f04c}";
