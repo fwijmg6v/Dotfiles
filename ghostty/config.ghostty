@@ -110,3 +110,8 @@ keybind = ctrl+alt+equal=equalize_splits
 # r = rename the tab (needs ghostty 1.3+). Default ctrl+shift+page_up/down moves a tab
 keybind = ctrl+shift+o=toggle_tab_overview
 keybind = ctrl+shift+r=prompt_tab_title
+
+# for macros
+keybind = performable:ctrl+alt+shift+super+]=new_split:right
+keybind = chain=resize_split:right,440
+# keybind = chain=goto_split:left doesnt work in my testing.

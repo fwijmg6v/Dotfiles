@@ -136,6 +136,14 @@ function mirror_dir --description 'Mirror SRC into DEST (rsync --delete) after a
     rsync -avh --delete -- "$source/" "$destination/"
 end
 
+function nvide --description 'Set up a neovim workspace in an epty tab'
+    hyprctl dispatch 'hl.dsp.send_shortcut({mods = "CTRL SHIFT ALT SUPER", key = "bracketright"})' > /dev/null
+    sleep 0.07 #Lowest it goes on my computer
+    # launch yazi in compact mode and in the files dir. this means we can take out auto compact mode from yazi
+    hyprctl dispatch 'hl.dsp.send_shortcut({mods = "CTRL ALT", key = "Y"})' > /dev/null
+    nvim $argv[1]
+end
+
 
 if command -q zoxide
     zoxide init fish | source
