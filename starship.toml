@@ -2,7 +2,7 @@
 #   os > user@host > directory > git > language > docker ... duration
 # Started from someone else's preset; comments and colour names are mine.
 format = """
-[╭─](charcoal)\
+[╭─](steel)[](charcoal)\
 $os\
 [ ](bg:ice fg:charcoal)\
 $username\
@@ -34,21 +34,17 @@ $docker_context\
 $conda\
 [](fg:border)\
 $fill\
-[](fg:ice)\
-${env_var.ZMX_SESSION}\
-$cmd_duration\
-[](bg:ice fg:charcoal)\
-$time\
-[─╮](fg:charcoal)\
+([](fg:ice)${env_var.ZMX_SESSION}$cmd_duration[](fg:ice))\
+[─╮](steel)\
 $line_break\
-[╰─](charcoal)\
+[╰─](steel)\
 $character\
 """
 
 right_format = """
 $jobs\
 $status\
-[─╯](charcoal)\
+[─╯](steel)\
 """
 palette = 'ice_mono'
 
@@ -57,9 +53,9 @@ palette = 'ice_mono'
 ice = "#BDE1FF"      # accent: os/user/time blocks, prompt arrows
 sky = "#E6F0F9"      # main text colour: directory block
 slate = "#A4B9CB"    # git block
-steel = "#6C7D8B"    # language/toolchain block
+steel = "#6C7D8B"    # language/toolchain block, frame lines
 border = "#161D23"   # docker/conda block
-charcoal = "#0F151A" # frame lines, dark text on light blocks
+charcoal = "#0F151A" # dark text on light blocks, the os block
 ink = "#05080B"      # terminal background, text on mid-tone blocks
 coral = "#F7939B"    # errors only
 
@@ -255,11 +251,6 @@ number_threshold = 1
 symbol_threshold = 1
 format = "[$symbol$number ]($style)"
 style = "fg:slate"
-
-[time]
-format = "[ $time ]($style)"
-style = 'bg:charcoal fg:ice'
-disabled = true # off: cmd_duration already fills the right side
 
 # zmx session name (zmx itself shows nothing); hidden outside a session
 [env_var.ZMX_SESSION]
