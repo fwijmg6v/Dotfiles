@@ -18,7 +18,7 @@ pub const INK: &str = "#05080B"; // text on ice
 // above the blur rule's ignore_alpha (0.3, hypr/modules/windowrules.lua).
 pub const BAR_BG: &str = "#05080B73"; // ink 45 %: bar, dock, menus, panel
 pub const HOVER: &str = "#E6F0F91F"; // sky 12 %
-pub const CARD: &str = "#E6F0F912"; // sky 7 %
+pub const CARD: &str = "#E6F0F91A"; // sky 10 %
 pub const LINE: &str = "#E6F0F91A"; // sky 10 %: borders, separators
 pub const INACTIVE_BORDER: &str = "#0F151A"; // charcoal, like Hyprland's inactive_border
 
@@ -117,8 +117,14 @@ pub mod cc {
     pub const CARD_GAP: f32 = 10.0;
     pub const CARD_PAD: f32 = 10.0;
     pub const CARD_RADIUS: f32 = RADIUS * 1.4;
+    /// Edge of every card, in the popups' LINE: it lifts them off the panel,
+    /// which is nearly black over a dark wallpaper.
+    pub const CARD_BORDER: f32 = 1.0;
     /// Hovered tile, over the resting CARD.
-    pub const TILE_HOVER: &str = "#E6F0F92E"; // sky 18 %
+    pub const TILE_HOVER: &str = "#E6F0F933"; // sky 20 %
+    /// Connection tile while it is on, resting and hovered.
+    pub const TILE_ON: &str = "#BDE1FF38"; // ice 22 %
+    pub const TILE_ON_HOVER: &str = "#BDE1FF52"; // ice 32 %
     /// Round icon at the start of a connection tile.
     pub const BUBBLE: f32 = 30.0;
     pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
