@@ -107,11 +107,10 @@ colour=$ice
 [ "$used" -ge $CONTEXT_FULL ] && colour=$coral
 context=" context $used% "
 gap=$((${COLUMNS:-80} - MARGIN - ${#plain} - ${#context} - 3))
-if [ $gap -ge 1 ]; then # too narrow: the left bar alone
-	paint $sky "" "$(printf '%*s' $gap '')"
-	paint $colour "" "$notch"
-	paint $charcoal $colour "$context"
-	paint $frame $colour "$notch"
-	paint $frame "" "$arrow"
-fi
+[ $gap -lt 1 ] && gap=1 # too narrow: the mod puts this half on a second row
+paint $sky "" "$(printf '%*s' $gap '')"
+paint $colour "" "$notch"
+paint $charcoal $colour "$context"
+paint $frame $colour "$notch"
+paint $frame "" "$arrow"
 printf '%s\n' "$line"
