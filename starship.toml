@@ -29,10 +29,10 @@ $python\
 $zig\
 $typst\
 $lua\
-[](fg:steel bg:border)\
+[](fg:steel bg:iron)\
 $docker_context\
 $conda\
-[](fg:border)\
+[](fg:iron)\
 $fill\
 [](fg:ice)\
 ${env_var.ZMX_SESSION}\
@@ -58,8 +58,8 @@ ice = "#BDE1FF"      # accent: os/user/time blocks, prompt arrows
 sky = "#E6F0F9"      # main text colour: directory block
 slate = "#A4B9CB"    # git block
 steel = "#6C7D8B"    # language/toolchain block
-border = "#161D23"   # docker/conda block
-frame = "#424F5A"    # frame lines, the notches at both ends, os block
+iron = "#424F5A"     # docker/conda block, the last arrow of the bar
+frame = "#2F3941"    # frame lines, the notches at both ends, os block
 charcoal = "#0F151A" # dark text on light blocks
 ink = "#05080B"      # terminal background, text on mid-tone blocks
 coral = "#F7939B"    # errors only
@@ -229,15 +229,15 @@ format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [docker_context]
 symbol = ""
-style = "bg:border"
+style = "bg:iron"
 detect_files = ['docker-compose.yml', 'docker-compose.yaml', 'Dockerfile']
 only_with_files = true
-format = '[[ $symbol( $context) ](fg:ink bg:border)]($style)'
+format = '[[ $symbol( $context) ](fg:sky bg:iron)]($style)'
 disabled = false
 
 [conda]
 symbol = "  "
-style = "fg:ink bg:border"
+style = "fg:sky bg:iron"
 format = '[$symbol$environment ]($style)'
 ignore_base = false
 
