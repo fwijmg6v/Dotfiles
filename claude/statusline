@@ -42,6 +42,16 @@ paint() { # paint <text colour> <background or ""> <text> [bold]
 	line+=$'\e['"${style}m$3"$'\e[0m'
 	plain+=$3
 }
+place() { # folder name; at the top of a linked worktree the repo's, as its own is usually the branch again
+	local git_dir="" common="" prefix=""
+	{ read -r git_dir; read -r common; read -r prefix; } < <(
+		git -C "$dir" rev-parse --path-format=absolute --git-dir --git-common-dir --show-prefix 2>/dev/null)
+	if [ "$git_dir" != "$common" ] && [ -z "$prefix" ] && [ "${common##*/}" = .git ]; then
+		basename "${common%/.git}"
+	else
+		basename "$dir"
+	fi
+}
 short() { if [ ${#1} -gt $MAX_NAME ]; then printf '%s…' "${1:0:MAX_NAME-1}"; else printf %s "$1"; fi; }
 
 paint $frame "" "$notch"
@@ -50,7 +60,7 @@ paint $frame $ice "$arrow"
 paint $charcoal $ice " $model" bold
 paint $charcoal $ice "${effort:+ $effort} "
 paint $ice $sky "$arrow"
-paint $charcoal $sky " $folder  $(short "$(basename "$dir")") "
+paint $charcoal $sky " $folder  $(short "$(place)") "
 
 # same marks as starship: ! changed, + staged, ? new, ⇡ ahead, ⇣ behind,
 # [+lines/-lines]; a detached commit shows its hash
