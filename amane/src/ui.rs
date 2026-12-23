@@ -247,7 +247,9 @@ mod tests {
     fn icons_and_scripts_next_to_src() {
         let dir = icons_dir();
         assert!(dir.is_absolute(), "{dir:?}");
-        assert!(dir.join("mullvad.svg").is_file(), "{dir:?}");
+        for name in ["mullvad", "clipboard", "clipboard-sent", "clipboard-failed"] {
+            assert!(dir.join(format!("{name}.svg")).is_file(), "{name}");
+        }
         assert!(scripts_dir().join("brightness").is_file());
         assert!(scripts_dir().join("tasks").is_file());
         assert!(scripts_dir().join("clipboard-push").is_file());

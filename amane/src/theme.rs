@@ -127,7 +127,9 @@ pub mod cc {
     /// Hovered card, over the resting CARD.
     pub const CARD_HOVER: &str = "#E6F0F933"; // sky 20 %
     /// Round icon at the start of a connection tile.
-    pub const BUBBLE: f32 = 30.0;
+    pub const BUBBLE: f32 = 40.0;
+    /// Icon inside it.
+    pub const BUBBLE_ICON: f32 = 22.0;
     pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
     /// Subtitles, artist.
     pub const SMALL: f32 = 12.0;
@@ -153,11 +155,8 @@ pub mod cc {
     pub const PLAY: &str = "\u{f04b}";
     pub const PAUSE: &str = "\u{f04c}";
     pub const NEXT: &str = "\u{f051}";
-    /// Clipboard to the phone (nf-md-clipboard_arrow_right), then how it went
-    /// (nf-md-clipboard_check / _alert).
-    pub const PUSH: &str = "\u{f0cf9}";
-    pub const PUSH_SENT: &str = "\u{f014e}";
-    pub const PUSH_FAILED: &str = "\u{f0149}";
+    /// Icon of the clipboard button.
+    pub const PUSH_ICON: f32 = 32.0;
     /// The free button (nf-md-plus).
     pub const SPARE: &str = "\u{f0415}";
 

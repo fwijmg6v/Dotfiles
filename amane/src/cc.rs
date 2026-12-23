@@ -10,8 +10,8 @@
 //! (built from measured text line heights) and the window is exactly that tall.
 
 use amane::{
-    Audio, Center, Color, Column, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin,
-    Media, Monitor, Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
+    Audio, Center, Column, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin, Media,
+    Monitor, Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
 };
 
 use crate::parse::{Tailnet, Vpn};
@@ -213,7 +213,7 @@ fn connection_tile(
         .radius(cc::BUBBLE / 2.0)
         .fill(if on { theme::ACCENT } else { cc::BUBBLE_BG })
         .align_child(Center, Center)
-        .child(ui::icon(&icon_name, theme::bar::STATUS_ICON));
+        .child(ui::icon(&icon_name, cc::BUBBLE_ICON));
     let text_w = cc::TILE_WIDTH - 2.0 * cc::CARD_PAD - cc::BUBBLE - cc::INNER_GAP;
     let text = Column::new(children![
         line(ui::bold(title, theme::TEXT_SIZE), text_w, theme::TEXT_SIZE),
@@ -241,10 +241,10 @@ fn line(text: Text, width: f32, size: f32) -> Rectangle {
 fn push_button(monitor: &str) -> Rectangle {
     let state = ClipboardPush::read().state;
     let icon = match state {
-        Push::Idle => ui::label(cc::PUSH, theme::ICON_SIZE),
-        Push::Sending => ui::dim(cc::PUSH, theme::ICON_SIZE),
-        Push::Sent => ui::label(cc::PUSH_SENT, theme::ICON_SIZE).color(Color::from(theme::ACCENT)),
-        Push::Failed => ui::label(cc::PUSH_FAILED, theme::ICON_SIZE),
+        Push::Idle => ui::icon("clipboard", cc::PUSH_ICON),
+        Push::Sending => ui::icon("clipboard", cc::PUSH_ICON).opacity(theme::FADED),
+        Push::Sent => ui::icon("clipboard-sent", cc::PUSH_ICON),
+        Push::Failed => ui::icon("clipboard-failed", cc::PUSH_ICON),
     };
     tile_button(monitor, "cc-push", cc::TILE_HEIGHT, clipboard_push::push)
         .align_child(Center, Center)
