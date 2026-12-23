@@ -1,6 +1,6 @@
 --- @sync entry
--- Only the current directory, no parent, preview or status line: yazi as a file
--- list beside nvim. `plugin compact` toggles it, init.lua starts in it for nvide.
+-- Only the current directory as a tree, no parent, preview or status line: yazi as
+-- a file list beside nvim. `plugin compact` toggles it, init.lua starts in it for nvide.
 
 local root_layout = Root.layout
 
@@ -17,12 +17,14 @@ local function shrink(state)
 	state.full_ratio = { ratio[1], ratio[2], ratio[3] }
 	rt.mgr.ratio = { 0, ratio[2], 0 }
 	Root.layout = layout_without_status
+	require("tree").start()
 end
 
 local function expand(state)
 	rt.mgr.ratio = state.full_ratio
 	Root.layout = root_layout
 	state.full_ratio = nil
+	require("tree").stop()
 end
 
 local function entry(state)
