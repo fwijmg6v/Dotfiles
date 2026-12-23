@@ -4,6 +4,8 @@
 # change it here and run ./palette-apply (-n for a dry run first). It replaces the
 # old value with the new one across the repo, so entries that share a value (ansi.6
 # and ice) are one colour and change together. Not stowed (.stowrc).
+# The values come from ./palette-gen (one blue hue, even OKLCH steps): tweak its
+# tables and run it to regenerate this file, or just edit a colour here.
 
 # Greys/blues, darkest to lightest
 [base]
@@ -35,6 +37,15 @@ magenta = "#D19CE9"      # keywords
 soft_magenta = "#E7BAFB"
 blue = "#6EBCFC"         # yazi file icons
 orange = "#EF9F67"       # yazi file icons
+
+# Backgrounds of changed lines (claude/themes/ice.json)
+[diff]
+added = "#1C2B18"
+removed = "#381E20"
+added_word = "#2D4B27"   # the changed words in a line
+removed_word = "#623236"
+added_dim = "#151C13"    # an edit that was rejected
+removed_dim = "#221616"
 
 # Terminal ANSI colours as set in ghostty/config.ghostty (0-7 normal, 8-15 bright)
 [ansi]

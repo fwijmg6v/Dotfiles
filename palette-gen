@@ -39,6 +39,10 @@ STATUS = {"coral": 15, "orange": 55, "yellow": 85, "green": 140, "blue": 245, "m
 NORMAL = (0.77, 0.12)
 SOFT = (0.85, 0.10)
 
+# backgrounds of changed lines, on the hues of green and coral: whole line,
+# changed words in it, and a rejected edit
+DIFF = {"": (0.270, 0.040), "_word": (0.380, 0.070), "_dim": (0.215, 0.020)}
+
 
 def oklch_hex(lightness, chroma, hue):
     a = chroma * math.cos(math.radians(hue))
@@ -64,6 +68,9 @@ def colours():
     for k, h in STATUS.items():
         new[f"status.{k}"] = oklch_hex(*NORMAL, h)
         new[f"status.soft_{k}"] = oklch_hex(*SOFT, h)
+    for k, shade in DIFF.items():
+        new[f"diff.added{k}"] = oklch_hex(*shade, STATUS["green"])
+        new[f"diff.removed{k}"] = oklch_hex(*shade, STATUS["coral"])
     # ANSI with values of their own: normal red = coral, bright green = soft green,
     # the blue-greys keep their lightness on HUE
     new["ansi.1"] = new["status.coral"]
