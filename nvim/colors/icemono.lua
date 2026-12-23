@@ -180,18 +180,3 @@ hl(0, "DiffText",   { fg = palette.ice, bg = palette.border })
 hl(0, "GitSignsAdd",    { fg = palette.green })
 hl(0, "GitSignsChange", { fg = palette.yellow })
 hl(0, "GitSignsDelete", { fg = palette.coral })
-
--- blink.cmp
-hl(0, "BlinkCmpMenu",          { fg = palette.slate, bg = palette.charcoal })
-hl(0, "BlinkCmpMenuBorder",    { fg = palette.border, bg = palette.charcoal })
-hl(0, "BlinkCmpMenuSelection", { fg = palette.ink, bg = palette.ice, bold = true })
-hl(0, "BlinkCmpDoc",           { fg = palette.sky, bg = palette.charcoal })
-hl(0, "BlinkCmpDocBorder",     { fg = palette.border, bg = palette.charcoal })
-hl(0, "BlinkCmpLabel",         { fg = palette.sky })
-hl(0, "BlinkCmpLabelMatch",    { fg = palette.focus, bold = true })
-hl(0, "BlinkCmpLabelDetail",   { fg = palette.steel })
-hl(0, "BlinkCmpKind",          { fg = palette.slate })
-
--- dadbod-ui
-hl(0, "db_ui_saved_query_name", { fg = palette.ice, bold = true })
-hl(0, "db_ui_table",            { fg = palette.slate })
