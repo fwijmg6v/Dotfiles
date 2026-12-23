@@ -169,9 +169,10 @@ pub fn dim(text: &str, size: f32) -> Text {
 }
 
 /// A popup's box: POPUP_MARGIN of clear space around a frosted, rounded,
-/// bordered panel with `pad` between its border and `content`. Fills its window
+/// bordered panel (`radius`, usually RADIUS) with `pad` between its border and
+/// `content`. Fills its window
 /// (menus, control center, calendar).
-pub fn popup_box(pad: f32, content: impl Widget + 'static) -> Rectangle {
+pub fn popup_box(pad: f32, radius: f32, content: impl Widget + 'static) -> Rectangle {
     Rectangle::new()
         .width(Parent)
         .height(Parent)
@@ -181,7 +182,7 @@ pub fn popup_box(pad: f32, content: impl Widget + 'static) -> Rectangle {
                 .width(Parent)
                 .height(Parent)
                 .fill(theme::BAR_BG)
-                .radius(theme::RADIUS)
+                .radius(radius)
                 .border(theme::POPUP_BORDER, theme::LINE)
                 .padding(pad + theme::POPUP_BORDER)
                 .child(content),

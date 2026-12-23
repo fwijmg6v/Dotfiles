@@ -105,9 +105,9 @@ pub mod slider {
     pub const TRACK_BG: &str = "#E6F0F926"; // sky 15 %
 }
 
-/// Control center. Position, margin, border and the panel's corner radius are
-/// the shared EDGE, POPUP_* and RADIUS; the radii inside follow
-/// RADIUS too. The cards are rounder than the panel on purpose.
+/// Control center. Position, margin and border are the shared EDGE and POPUP_*;
+/// the radii follow RADIUS, but the cards and so the panel around them are
+/// rounder than the other popups.
 pub mod cc {
     use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
 
@@ -117,6 +117,8 @@ pub mod cc {
     pub const CARD_GAP: f32 = 10.0;
     pub const CARD_PAD: f32 = 10.0;
     pub const CARD_RADIUS: f32 = RADIUS * 2.0;
+    /// The panel's corners run parallel to the cards' ones, PAD further out.
+    pub const PANEL_RADIUS: f32 = CARD_RADIUS + PAD;
     /// Edge of every card, in the popups' LINE: it lifts them off the panel,
     /// which is nearly black over a dark wallpaper. On hover it turns ice and as
     /// thick as Hyprland's border on the active window (border_size, look.lua).

@@ -69,6 +69,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .namespace("amane-cc")
         .child(ui::popup_box(
             cc::PAD,
+            cc::PANEL_RADIUS,
             Column::new(column).gap(cc::CARD_GAP),
         ))
 }

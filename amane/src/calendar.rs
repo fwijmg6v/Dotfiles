@@ -72,6 +72,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .namespace("amane-cal")
         .child(ui::popup_box(
             cal::PAD,
+            theme::RADIUS,
             Column::new(column).gap(cal::SECTION_GAP),
         ))
 }
