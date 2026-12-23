@@ -4,6 +4,7 @@
 # Claude Code runs it after every message with the session as JSON on stdin.
 # Enable in ~/.claude/settings.json:
 #   "statusLine": { "type": "command", "command": "~/.claude/statusline" }
+# claude/mods/powerline then moves it above the prompt and adds the permission mode.
 set -u
 export LC_ALL=C.UTF-8 # the arrows and their widths need it, whatever the session has
 

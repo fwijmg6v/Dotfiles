@@ -1,0 +1,6 @@
+{
+  "name": "powerline",
+  "version": "0.1.0",
+  "description": "Moves the status line above the prompt, with the permission mode in it",
+  "types": "./types/index.d.ts"
+}
