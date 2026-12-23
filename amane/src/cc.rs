@@ -118,15 +118,9 @@ fn grid(monitor: &str) -> (Row, f32) {
     (row, cc::PLAYER + cc::CARD_GAP + cc::TILE_HEIGHT)
 }
 
-/// A card that runs `action` on click; ice while `on`.
-fn tile_button(monitor: &str, key: &str, width: f32, on: bool, action: fn()) -> Rectangle {
-    let tile = card_box(monitor, key, width, cc::TILE_HEIGHT).on_click(move |_| action());
-    if on {
-        let hovered = hover::amount(monitor, key);
-        tile.fill(ui::mix(cc::TILE_ON, cc::TILE_ON_HOVER, hovered))
-    } else {
-        tile
-    }
+/// A card that runs `action` on click.
+fn tile_button(monitor: &str, key: &str, width: f32, action: fn()) -> Rectangle {
+    card_box(monitor, key, width, cc::TILE_HEIGHT).on_click(move |_| action())
 }
 
 /// The three connection toggles, top to bottom.
@@ -198,8 +192,8 @@ fn transition(on: bool) -> &'static str {
     }
 }
 
-/// One connection: round icon, name and status; a click runs `toggle`. While it
-/// is on, the whole tile is tinted ice and the icon sits dark on solid ice.
+/// One connection: round icon (ice with a dark icon when on), name and status; a
+/// click runs `toggle`.
 fn connection_tile(
     monitor: &str,
     icon: &str,
@@ -221,17 +215,11 @@ fn connection_tile(
         .align_child(Center, Center)
         .child(ui::icon(&icon_name, theme::bar::STATUS_ICON));
     let text_w = cc::TILE_WIDTH - 2.0 * cc::CARD_PAD - cc::BUBBLE - cc::INNER_GAP;
-    // dim text is too weak on the lighter tint
-    let subtitle = if on {
-        ui::label(subtitle, cc::SMALL)
-    } else {
-        dim(subtitle)
-    };
     let text = Column::new(children![
         line(ui::bold(title, theme::TEXT_SIZE), text_w, theme::TEXT_SIZE),
-        line(subtitle, text_w, cc::SMALL),
+        line(dim(subtitle), text_w, cc::SMALL),
     ]);
-    tile_button(monitor, &format!("cc-{icon}"), cc::TILE_WIDTH, on, toggle)
+    tile_button(monitor, &format!("cc-{icon}"), cc::TILE_WIDTH, toggle)
         .padding(cc::CARD_PAD)
         .align_child(Start, Center)
         .child(
@@ -258,15 +246,9 @@ fn push_button(monitor: &str) -> Rectangle {
         Push::Sent => ui::label(cc::PUSH_SENT, theme::ICON_SIZE).color(Color::from(theme::ACCENT)),
         Push::Failed => ui::label(cc::PUSH_FAILED, theme::ICON_SIZE),
     };
-    tile_button(
-        monitor,
-        "cc-push",
-        cc::TILE_HEIGHT,
-        /* on= */ false,
-        clipboard_push::push,
-    )
-    .align_child(Center, Center)
-    .child(icon)
+    tile_button(monitor, "cc-push", cc::TILE_HEIGHT, clipboard_push::push)
+        .align_child(Center, Center)
+        .child(icon)
 }
 
 /// Holds the place of a button that doesn't exist yet.

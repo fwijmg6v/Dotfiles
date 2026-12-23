@@ -126,9 +126,6 @@ pub mod cc {
     pub const CARD_BORDER_LIT: f32 = 2.0;
     /// Hovered card, over the resting CARD.
     pub const CARD_HOVER: &str = "#E6F0F933"; // sky 20 %
-    /// Connection tile while it is on, resting and hovered.
-    pub const TILE_ON: &str = "#BDE1FF38"; // ice 22 %
-    pub const TILE_ON_HOVER: &str = "#BDE1FF52"; // ice 32 %
     /// Round icon at the start of a connection tile.
     pub const BUBBLE: f32 = 30.0;
     pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
@@ -177,9 +174,8 @@ pub mod cc {
     pub const TILE_WIDTH: f32 = INNER - CARD_GAP - PLAYER;
 }
 
-/// Calendar popup (click the clock). Position, margin, border and the panel's
-/// corner radius are the shared EDGE, POPUP_* and RADIUS; its padding and small
-/// text match the control center's.
+/// Calendar popup (click the clock). Position, margin and border are the shared
+/// EDGE and POPUP_*; its padding and small text are the control center's.
 pub mod cal {
     use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
 
@@ -187,13 +183,15 @@ pub mod cal {
     pub const CELL: f32 = 36.0;
     /// Space around a day's rounded box inside its cell.
     pub const CELL_INSET: f32 = 2.0;
-    pub const DAY_RADIUS: f32 = RADIUS * 0.6;
+    /// The panel, its days and arrow buttons, rounder like the control center.
+    pub const PANEL_RADIUS: f32 = RADIUS * 2.0;
+    pub const DAY_RADIUS: f32 = RADIUS;
     /// Marker under a day that has tasks due.
     pub const DOT: f32 = 4.0;
     pub const DOT_GAP: f32 = 2.0;
     /// Header row: the month title between two square arrow buttons.
     pub const HEADER: f32 = 28.0;
-    pub const HEADER_RADIUS: f32 = RADIUS * 0.5;
+    pub const HEADER_RADIUS: f32 = RADIUS * 0.8;
     /// nf-fa-chevron_left / _right
     pub const PREV: &str = "\u{f053}";
     pub const NEXT: &str = "\u{f054}";
