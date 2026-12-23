@@ -186,7 +186,9 @@ function M.render()
 
 	local mode = vim.api.nvim_get_mode().mode
 	local mode_info = modes[mode] or modes[mode:sub(1, 1)] or { mode, palette.ice }
-	add(palette.charcoal, mode_info[2], " " .. mode_info[1]) -- Arch logo, as starship's [os]
+	local number = require("config.slots").number -- for yazi's l 1 to l 5
+	local slot = number and number .. " " or ""
+	add(palette.charcoal, mode_info[2], " " .. slot .. mode_info[1]) -- Arch logo, as starship's [os]
 	add(palette.ice, palette.charcoal, file_segment(buf))
 	add(palette.sky, palette.charcoal, dir_segment(buf))
 	add(palette.slate, palette.ink, git_segment(buf))

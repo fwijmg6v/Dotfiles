@@ -1,7 +1,14 @@
 [opener]
-edit = [{ run = "nvim %s", block = true, for = "unix" }]
+# text goes to nvim 1 if it's running, else opens right here
+edit = [{ run = "~/.config/yazi/nvim-send 1 --or-here %s", desc = "nvim 1", block = true, for = "unix" }]
+edit-here = [{ run = "nvim %s", desc = "nvim here", block = true, for = "unix" }]
+
 [open]
-# prepend: text opens in nvim right here; everything else keeps yazi's built-in
+# prepend: text opens in nvim; everything else keeps yazi's built-in
 # rules (xdg-open -> ~/.config/mimeapps.list: imv, zathura, LibreOffice; mpv for
 # media; "Extract here" for archives). `rules` would replace those entirely.
-prepend_rules = [{ mime = "text/*", use = "edit" }]
+prepend_rules = [
+	# bulk rename / create wait for the editor to exit, so never nvim 1
+	{ url = "bulk-{create,rename}.txt", use = "edit-here" },
+	{ mime = "text/*", use = [ "edit", "edit-here" ] },
+]
