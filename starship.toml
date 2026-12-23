@@ -2,9 +2,9 @@
 #   os > user@host > directory > git > language > docker ... duration
 # Started from someone else's preset; comments and colour names are mine.
 format = """
-[╭─](charcoal)\
+[╭─](frame)\
 $os\
-[ ](bg:ice fg:charcoal)\
+[ ](bg:ice fg:frame)\
 $username\
 $hostname\
 [](bg:sky fg:ice)\
@@ -13,8 +13,8 @@ $directory\
 [ ](bg:sky)\
 [](bg:slate fg:sky)\
 $git_branch\
-$git_status\
 $git_commit\
+$git_status\
 $git_metrics\
 [](fg:slate bg:steel)\
 $c\
@@ -29,26 +29,26 @@ $python\
 $zig\
 $typst\
 $lua\
-[](fg:steel bg:border)\
+[](fg:steel bg:iron)\
 $docker_context\
 $conda\
-[](fg:border)\
+[](fg:iron)\
 $fill\
 [](fg:ice)\
 ${env_var.ZMX_SESSION}\
 $cmd_duration\
-[](bg:ice fg:charcoal)\
+[](bg:ice fg:frame)\
 $time\
-[─╮](fg:charcoal)\
+[─╮](frame)\
 $line_break\
-[╰─](charcoal)\
+[╰─](frame)\
 $character\
 """
 
 right_format = """
 $jobs\
 $status\
-[─╯](charcoal)\
+[─╯](frame)\
 """
 palette = 'ice_mono'
 
@@ -58,14 +58,15 @@ ice = "#BDE1FF"      # accent: os/user/time blocks, prompt arrows
 sky = "#E6F0F9"      # main text colour: directory block
 slate = "#A4B9CB"    # git block
 steel = "#6C7D8B"    # language/toolchain block
-border = "#161D23"   # docker/conda block
-charcoal = "#0F151A" # frame lines, dark text on light blocks
+iron = "#424F5A"     # docker/conda block, the last arrow of the bar
+frame = "#1B2329"    # frame lines, the notches at both ends, os block
+charcoal = "#0F151A" # dark text on light blocks
 ink = "#05080B"      # terminal background, text on mid-tone blocks
 coral = "#F7939B"    # errors only
 
 [os]
 format = "[ $symbol]($style)"
-style = "bg:charcoal fg:ice"
+style = "bg:frame fg:ice"
 disabled = false
 
 [os.symbols]
@@ -141,21 +142,22 @@ read_only = ' 🔒'
 read_only_style = 'bg:sky'
 
 [git_branch]
+only_attached = true # on a detached commit git_commit takes its place
 symbol = ""
 style = "bg:slate"
 format = '[[ $symbol $branch ](fg:ink bg:slate)]($style)'
 
 [git_commit]
-format = '[\($hash$tag\)]($style)[ ]()'
-style = 'bg:slate'
+format = '[  $hash$tag ]($style)'
+style = 'bg:slate fg:ink'
 commit_hash_length = 8
 tag_symbol = " \uf412 "
 tag_disabled = false
 disabled = false
 
 [git_metrics]
-# ( ) groups: a clean tree shows nothing
-format = '([+$added ]($added_style))([-$deleted ]($deleted_style))'
+# lines added/deleted, e.g. [+12/-3]; a clean tree shows [+/-]
+format = '[\[+$added/]($added_style)[-$deleted\] ]($deleted_style)'
 added_style = 'bg:slate fg:ink'
 deleted_style = 'bg:slate fg:ink'
 disabled = false
@@ -227,15 +229,15 @@ format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 [docker_context]
 symbol = ""
-style = "bg:border"
+style = "bg:iron"
 detect_files = ['docker-compose.yml', 'docker-compose.yaml', 'Dockerfile']
 only_with_files = true
-format = '[[ $symbol( $context) ](fg:ink bg:border)]($style)'
+format = '[[ $symbol( $context) ](fg:sky bg:iron)]($style)'
 disabled = false
 
 [conda]
 symbol = "  "
-style = "fg:ink bg:border"
+style = "fg:sky bg:iron"
 format = '[$symbol$environment ]($style)'
 ignore_base = false
 
@@ -258,7 +260,7 @@ style = "fg:slate"
 
 [time]
 format = "[ $time ]($style)"
-style = 'bg:charcoal fg:ice'
+style = 'bg:frame fg:ice'
 disabled = true # off: cmd_duration already fills the right side
 
 # zmx session name (zmx itself shows nothing); hidden outside a session

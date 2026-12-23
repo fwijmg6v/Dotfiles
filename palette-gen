@@ -24,6 +24,8 @@ BASE = {
     "border": (0.225, 0.016),
     "line": (0.260, 0.017),
     "inactive": (0.300, 0.018),
+    "frame": (0.250, 0.017),
+    "iron": (0.420, 0.024),
     "steel": (0.580, 0.030),      # text, dimmest to brightest
     "slate": (0.775, 0.035),
     "secondary": (0.865, 0.030),
