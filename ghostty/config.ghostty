@@ -111,7 +111,8 @@ keybind = ctrl+alt+equal=equalize_splits
 keybind = ctrl+shift+o=toggle_tab_overview
 keybind = ctrl+shift+r=prompt_tab_title
 
-# for macros
-keybind = performable:ctrl+alt+shift+super+]=new_split:right
+# pressed by Hyprland for `nvide` (fish/functions/nvide.fish), not by hand: a new
+# split on the left, which then takes the focus, and the old one shrunk to what
+# is 22 % on the laptop screen (the amount is in pixels, so more on wider ones)
+keybind = performable:ctrl+alt+shift+super+]=new_split:left
 keybind = chain=resize_split:right,440
-# keybind = chain=goto_split:left doesnt work in my testing.

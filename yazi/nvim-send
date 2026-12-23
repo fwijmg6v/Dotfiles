@@ -1,28 +1,24 @@
 #!/bin/sh
-# Open files in the nvim listening on a slot (nvim/lua/config/slots.lua):
-#   nvim-send SLOT [--or-here] FILE...
-# and shrink yazi to a single pane (plugins/compact.yazi).
-# If that nvim isn't running or is busy (a :! command, a prompt): a notification,
-# or with --or-here a plain nvim inside the yazi that ran this.
-slot=$1
+# Open files in a running nvim:
+#   nvim-send SLOT FILE...    the one on that slot (nvim/lua/config/slots.lua)
+#   nvim-send enter FILE...   the one beside this yazi (nvide), else slot 1
+# If it isn't running or is busy (a :! command, a prompt): a notification, or for
+# enter a plain nvim inside the yazi that ran this.
+target=$1
 shift
-or_here=
-if [ "$1" = --or-here ]; then
-	or_here=1
-	shift
-fi
-socket="${XDG_RUNTIME_DIR:-}/nvim-$slot.sock"
+slot_socket="${XDG_RUNTIME_DIR:-}/nvim"
+case $target in
+enter) socket=${NVIDE_SOCKET:-$slot_socket-1.sock} ;;
+*) socket=$slot_socket-$target.sock ;;
+esac
 
 # ask first: --remote alone would start a hidden nvim if nobody listens, and
 # wait forever on a busy one. --foreground: otherwise timeout moves nvim to the
 # background, where touching the terminal suspends it
 if timeout --foreground 2 nvim --server "$socket" --remote-expr 1 >/dev/null 2>&1; then
-	nvim --server "$socket" --remote "$@" || exit
-	# from here on yazi is a file list beside nvim: one pane
-	[ -z "$YAZI_ID" ] || ya emit plugin compact enter
-	exit
+	exec nvim --server "$socket" --remote "$@"
 fi
-if [ "$or_here" ]; then
+if [ "$target" = enter ]; then
 	# only now take over yazi's terminal: that can stall yazi for seconds, so
 	# the usual send must not (no `block` in yazi.toml)
 	command="nvim --"
@@ -32,5 +28,5 @@ if [ "$or_here" ]; then
 	done
 	exec ya emit shell "$command" --block
 fi
-notify-send "yazi" "nvim $slot isn't running, or is busy"
+notify-send "yazi" "nvim $target isn't running, or is busy"
 exit 0 # a failed task would stay in yazi's status bar

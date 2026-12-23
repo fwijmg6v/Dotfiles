@@ -1,8 +1,6 @@
 --- @sync entry
 -- Only the current directory, no parent, preview or status line: yazi as a file
--- list beside nvim.
---   plugin compact          toggle
---   plugin compact enter    switch it on (yazi/nvim-send, after sending a file)
+-- list beside nvim. `plugin compact` toggles it, init.lua starts in it for nvide.
 
 local root_layout = Root.layout
 
@@ -14,21 +12,26 @@ local function layout_without_status(self)
 	self._chunks[4] = ui.Rect { x = status.x, y = status.y + status.h, w = status.w, h = 0 }
 end
 
-local function entry(state, job)
+local function shrink(state)
+	local ratio = rt.mgr.ratio
+	state.full_ratio = { ratio[1], ratio[2], ratio[3] }
+	rt.mgr.ratio = { 0, ratio[2], 0 }
+	Root.layout = layout_without_status
+end
+
+local function expand(state)
+	rt.mgr.ratio = state.full_ratio
+	Root.layout = root_layout
+	state.full_ratio = nil
+end
+
+local function entry(state)
 	if state.full_ratio then
-		if job.args[1] == "enter" then
-			return
-		end
-		rt.mgr.ratio = state.full_ratio
-		Root.layout = root_layout
-		state.full_ratio = nil
+		expand(state)
 	else
-		local ratio = rt.mgr.ratio
-		state.full_ratio = { ratio[1], ratio[2], ratio[3] }
-		rt.mgr.ratio = { 0, ratio[2], 0 }
-		Root.layout = layout_without_status
+		shrink(state)
 	end
 	ya.emit("app:resize", {})
 end
 
-return { entry = entry }
+return { setup = shrink, entry = entry }
