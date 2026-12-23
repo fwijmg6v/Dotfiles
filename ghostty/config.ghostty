@@ -3,8 +3,8 @@ background = #05080B
 foreground = #E6F0F9
 cursor-color = #BDE1FF
 cursor-text  = #05080B
-selection-background = #0F151A
-selection-foreground = #BDE1FF
+selection-background = #BDE1FF
+selection-foreground = #05080B
 
 # normal
 palette = 0=#05080B
@@ -16,7 +16,7 @@ palette = 5=#D19CE9
 palette = 6=#BDE1FF
 palette = 7=#E6F0F9
 # bright
-palette = 8=#0F151A
+palette = 8=#6C7D8B
 palette = 9=#FFB3B9
 palette = 10=#ABDEA0
 palette = 11=#ECC980
