@@ -54,7 +54,7 @@ hl.config({
 			vibrancy = 1,
 			vibrancy_darkness = 0.0,
 			brightness = 0.4,
-			contrast = 2,
+			contrast = 1.2, -- 2 turned bright patches grey-green
 			noise = 0.03, -- against banding on dark gradients
 
 			popups = true, -- context menus and tooltips
