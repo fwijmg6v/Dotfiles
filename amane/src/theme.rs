@@ -97,9 +97,9 @@ pub mod menu {
     pub const SEP_MARGIN_X: f32 = 10.0;
 }
 
-/// Sliders: thick rounded track, sky fill, no knob.
+/// Sliders: rounded track, sky fill, no knob.
 pub mod slider {
-    pub const TRACK: f32 = 10.0;
+    pub const TRACK: f32 = 6.0;
     /// Hit area around the track, so it's easy to grab.
     pub const HEIGHT: f32 = 22.0;
     pub const TRACK_BG: &str = "#E6F0F926"; // sky 15 %
