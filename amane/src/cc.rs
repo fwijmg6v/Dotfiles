@@ -1,5 +1,5 @@
 //! Control center: connection toggles, DDC brightness of its own monitor, sound
-//! (speaker and mic levels, and which apps record the mic) and now playing, as
+//! (speaker level, and which apps record the mic) and now playing, as
 //! cards in a frosted panel at the top right. Opens from the bar's control-center button or `amane ipc call
 //! toggle-cc`; closes like the menus (button again, Escape after clicking into
 //! it, `amane ipc call close-menus`).
@@ -223,101 +223,59 @@ fn connection_row(
 /// Brightness of the monitor this panel is on; no card if it doesn't answer
 /// DDC/CI.
 fn display(monitor: &str) -> Option<Card> {
-    let display = Ddc::read()
-        .displays
-        .iter()
-        .find(|display| display.name == monitor)?
-        .clone();
+    let ddc = Ddc::read();
+    let display = ddc.displays.iter().find(|d| d.name == monitor)?;
+    let (bus, level) = (display.bus, display.value as f32 / display.max as f32);
+    drop(ddc);
+
     let icon_w = ui::text_width(cc::BRIGHTNESS, theme::ICON_SIZE);
     let slider_w = cc::CARD_INNER - icon_w - cc::INNER_GAP;
     let line_h = ui::line_height(theme::ICON_SIZE, false).max(theme::slider::HEIGHT);
-
-    let label = if display.model.is_empty() {
-        &display.name
-    } else {
-        &display.model
-    };
-    let bus = display.bus;
-    let level = display.value as f32 / display.max as f32;
-    let slider = ui::slider(slider_w, level, move |f| ddc::set(bus, f));
     let line = Row::new(children![
         ui::label(cc::BRIGHTNESS, theme::ICON_SIZE),
-        slider
+        ui::slider(slider_w, level, move |f| ddc::set(bus, f))
     ])
     .gap(cc::INNER_GAP)
     .align(Center);
 
-    let height = ui::line_height(theme::TEXT_SIZE, true)
-        + cc::DISPLAY_GAP
-        + ui::line_height(cc::SMALL, false)
-        + cc::LABEL_GAP
-        + line_h;
-    let column = Column::new(children![
-        ui::bold("Display", theme::TEXT_SIZE),
-        Column::new(children![dim(label), line]).gap(cc::LABEL_GAP)
-    ])
-    .gap(cc::DISPLAY_GAP);
+    let height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
+    let column =
+        Column::new(children![ui::bold("Display", theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP);
     Some(card(column, height))
 }
 
 // ---------------- sound ----------------
 
-/// Speaker and mic, each a mute button and a level slider; under them the apps
-/// recording the mic, while any do.
+/// Speaker mute button and volume slider; under them the apps recording the
+/// mic, while any do.
 fn sound(monitor: &str) -> Card {
     let audio = Audio::read();
     let (volume, muted) = (audio.volume(), audio.muted());
-    let (mic_volume, mic_muted) = (audio.microphone_volume(), audio.microphone_muted());
     drop(audio);
     let mic_apps = MicUse::read().apps.join(", ");
 
     let speaker = parse::volume_glyph(volume, muted);
-    let mic = if mic_muted {
-        theme::MIC_OFF
-    } else {
-        theme::MIC
-    };
-    // one width for both glyphs, so the sliders start at the same x
-    let glyph_w =
-        ui::text_width(speaker, theme::ICON_SIZE).max(ui::text_width(mic, theme::ICON_SIZE));
+    let glyph_w = ui::text_width(speaker, theme::ICON_SIZE);
     let line_h = ui::line_height(theme::ICON_SIZE, false).max(theme::slider::HEIGHT);
+    let button = ui::pill_button(
+        monitor,
+        "cc-mute",
+        ui::label(speaker, theme::ICON_SIZE),
+        glyph_w,
+        0.0,
+        line_h,
+        |_| Audio::toggle_mute(),
+    );
     let slider_w = cc::CARD_INNER - glyph_w - cc::INNER_GAP;
-    let level_line = |key: &str, glyph: &str, toggle: fn(), level: u8, set: fn(u8)| {
-        let button = ui::pill_button(
-            monitor,
-            key,
-            ui::label(glyph, theme::ICON_SIZE),
-            glyph_w,
-            0.0,
-            line_h,
-            move |_| toggle(),
-        );
-        let slider = ui::slider(slider_w, f32::from(level) / 100.0, move |f| {
-            set((f * 100.0).round() as u8)
-        });
-        Row::new(children![button, slider])
-            .gap(cc::INNER_GAP)
-            .align(Center)
-    };
+    let slider = ui::slider(slider_w, f32::from(volume) / 100.0, |f| {
+        Audio::set_volume((f * 100.0).round() as u8);
+    });
+    let line = Row::new(children![button, slider])
+        .gap(cc::INNER_GAP)
+        .align(Center);
 
-    let mut items: Vec<Box<dyn Widget>> = vec![
-        Box::new(ui::bold("Sound", theme::TEXT_SIZE)),
-        Box::new(level_line(
-            "cc-mute",
-            speaker,
-            Audio::toggle_mute,
-            volume,
-            Audio::set_volume,
-        )),
-        Box::new(level_line(
-            "cc-mic",
-            mic,
-            Audio::toggle_microphone_mute,
-            mic_volume,
-            Audio::set_microphone_volume,
-        )),
-    ];
-    let mut height = ui::line_height(theme::TEXT_SIZE, true) + 2.0 * (cc::SECTION_GAP + line_h);
+    let mut items = children![ui::bold("Sound", theme::TEXT_SIZE), line];
+    let mut height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
     if !mic_apps.is_empty() {
         let small_h = ui::line_height(cc::SMALL, false);
         items.push(Box::new(

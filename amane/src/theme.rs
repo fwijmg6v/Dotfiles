@@ -50,7 +50,7 @@ pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
 /// days outside the shown month.
 pub const FADED: f32 = 0.35;
 /// Microphone (nf-md-microphone / nf-md-microphone_off): the bar's in-use
-/// indicator, the control center's mic button and the mic OSD.
+/// indicator and the mic OSD.
 pub const MIC: &str = "\u{f036c}";
 pub const MIC_OFF: &str = "\u{f036d}";
 /// The bar's mic glyph while an app records it and it isn't muted, like
@@ -129,10 +129,7 @@ pub mod cc {
     pub const SMALL: f32 = 12.0;
     /// Spacing inside a row, a slider line or the media row.
     pub const INNER_GAP: f32 = 10.0;
-    /// Spacing in the Display card, and in Sound / Now Playing.
-    pub const DISPLAY_GAP: f32 = 6.0;
-    /// Between the monitor name and its slider.
-    pub const LABEL_GAP: f32 = 2.0;
+    /// Spacing in the Display, Sound and Now Playing cards.
     pub const SECTION_GAP: f32 = 8.0;
     pub const MEDIA_GAP: f32 = 28.0;
     /// Side of the square cover beside the track title.
