@@ -34,8 +34,12 @@ $docker_context\
 $conda\
 [](fg:border)\
 $fill\
-([](fg:ice)${env_var.ZMX_SESSION}$cmd_duration[](fg:ice))\
-[─╮](steel)\
+[](fg:ice)\
+${env_var.ZMX_SESSION}\
+$cmd_duration\
+[](bg:ice fg:charcoal)\
+$time\
+[](fg:charcoal)[─╮](steel)\
 $line_break\
 [╰─](steel)\
 $character\
@@ -251,6 +255,11 @@ number_threshold = 1
 symbol_threshold = 1
 format = "[$symbol$number ]($style)"
 style = "fg:slate"
+
+[time]
+format = "[ $time ]($style)"
+style = 'bg:charcoal fg:ice'
+disabled = true # off: cmd_duration already fills the right side
 
 # zmx session name (zmx itself shows nothing); hidden outside a session
 [env_var.ZMX_SESSION]
