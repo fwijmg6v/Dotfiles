@@ -5,15 +5,16 @@
 #   include ~/.config/task/ice.theme
 # Undo: delete that line. Keys left out keep Taskwarrior's defaults.
 #
-# Only the 16 ANSI slots (color0-color15, plus "bright black" = 8 once):
+# Only the 16 ANSI slots (color0-color15, plus "black" = 0 once):
 # they are Ghostty's palette = palette.toml [ansi], so ./palette-apply
 # recolours this file through ghostty/config.ghostty and it needs no hex.
-#   0 ink   1 coral   3 yellow   4 ansi.4   6 ice   7 sky   8 charcoal
+#   0 ink   1 coral   3 yellow   4 ansi.4   6 ice   7 sky
 #   12 ansi.12 (dim text, Amane theme::DIM)
 #
 # Roles (Taskwarrior has no variables, so each role is one index everywhere):
 #   ice = now / today, coral = late, dim = can't start / chrome,
-#   charcoal = row stripes and empty bar background.
+#   ink = row stripes and empty bar background (solid, over the see-through
+#   terminal).
 
 # Chrome: headers, footnotes and column labels are dim, the sort column ice
 color.header=color12
@@ -24,11 +25,11 @@ color.error=color1
 color.warning=color3
 color.debug=color12
 
-# Rows: charcoal stripes, the started task is one ice block. The stripe is
-# "on bright black" (= slot 8 by name), not "on color8": Taskwarrior drops
+# Rows: ink stripes, the started task is one ice block. The stripe is
+# "on black" (= slot 0 by name), not "on color0": Taskwarrior drops
 # bold when it blends a colorN stripe into a row, so +next, priority H and
 # blocking tasks would lose their bold on every other row.
-color.alternate=on bright black
+color.alternate=on black
 color.active=color0 on color6
 
 # Late = coral text, due today = ice. Due later this week stays plain (the
@@ -63,10 +64,10 @@ color.calendar.weekend=color12
 color.calendar.weeknumber=color4
 color.calendar.holiday=color3
 
-# Bars: done = ice, added = dim, deleted = coral, empty = charcoal.
-# Burndown pending is ansi.4 (charcoal vanishes on ink), started sky.
+# Bars: done = ice, added = dim, deleted = coral, empty = ink.
+# Burndown pending is ansi.4, started sky.
 color.summary.bar=on color6
-color.summary.background=on color8
+color.summary.background=on color0
 color.history.add=color0 on color12
 color.history.done=color0 on color6
 color.history.delete=color0 on color1
