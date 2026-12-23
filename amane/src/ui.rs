@@ -26,7 +26,7 @@ pub fn icons_dir() -> PathBuf {
     amane_dir().join("icons")
 }
 
-/// `amane/scripts/`: helper scripts (brightness).
+/// `amane/scripts/`: helper scripts.
 pub fn scripts_dir() -> PathBuf {
     amane_dir().join("scripts")
 }
@@ -249,6 +249,7 @@ mod tests {
         assert!(dir.join("mullvad.svg").is_file(), "{dir:?}");
         assert!(scripts_dir().join("brightness").is_file());
         assert!(scripts_dir().join("tasks").is_file());
+        assert!(scripts_dir().join("clipboard-push").is_file());
     }
 
     #[test]

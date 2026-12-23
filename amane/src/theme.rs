@@ -107,43 +107,37 @@ pub mod slider {
 
 /// Control center. Position, margin, border and the panel's corner radius are
 /// the shared EDGE, POPUP_* and RADIUS; the radii inside are fractions of
-/// RADIUS, panel > card > row.
+/// RADIUS, panel > card > button.
 pub mod cc {
     use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
 
-    pub const WIDTH: f32 = 320.0;
+    pub const WIDTH: f32 = 420.0;
     /// Space between the panel's border and its cards.
     pub const PAD: f32 = 12.0;
     pub const CARD_GAP: f32 = 10.0;
     pub const CARD_PAD: f32 = 10.0;
     pub const CARD_RADIUS: f32 = RADIUS * 0.7;
-    /// Connection rows: padding, radius and the space between them.
-    pub const ROW_PAD_Y: f32 = 4.0;
-    pub const ROW_PAD_X: f32 = 6.0;
-    pub const ROW_RADIUS: f32 = RADIUS * 0.6;
-    pub const ROW_GAP: f32 = 4.0;
-    /// Round icon at the start of a connection row.
+    /// Hovered tile, over the resting CARD.
+    pub const TILE_HOVER: &str = "#E6F0F92E"; // sky 18 %
+    /// Round icon at the start of a connection tile.
     pub const BUBBLE: f32 = 30.0;
     pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
-    /// Row subtitles, player, artist and track times.
+    /// Subtitles, artist.
     pub const SMALL: f32 = 12.0;
-    /// Spacing inside a row, a slider line or the media row.
+    /// Spacing inside a tile, a slider line or the track.
     pub const INNER_GAP: f32 = 10.0;
-    /// Spacing in the Display, Sound and Now Playing cards.
+    /// Spacing in the player, Display and Sound cards.
     pub const SECTION_GAP: f32 = 8.0;
     pub const MEDIA_GAP: f32 = 28.0;
-    /// Side of the square cover beside the track title.
-    pub const ART: f32 = 56.0;
     /// Cover corners, inside CARD_RADIUS.
     pub const ART_RADIUS: f32 = RADIUS * 0.5;
-    /// Decoded thumbnail size, enough for ART at 1.6× scale.
+    /// Decoded thumbnail size, enough for the cover (about 50 px) at 1.6× scale.
     pub const ART_THUMB: u32 = 96;
     /// Cover placeholder (nf-md-music_note).
     pub const MUSIC: &str = "\u{f0387}";
     /// Thickness of the track's progress line, thinner than a slider.
     pub const PROGRESS: f32 = 4.0;
     /// Media buttons.
-    pub const MEDIA_PAD_Y: f32 = 4.0;
     pub const MEDIA_PAD_X: f32 = 8.0;
     pub const MEDIA_RADIUS: f32 = RADIUS * 0.5;
     /// Brightness glyph (nf-md-brightness_6) and the media glyphs.
@@ -152,11 +146,22 @@ pub mod cc {
     pub const PLAY: &str = "\u{f04b}";
     pub const PAUSE: &str = "\u{f04c}";
     pub const NEXT: &str = "\u{f051}";
+    /// Clipboard to the phone (nf-md-clipboard_arrow_right), then how it went
+    /// (nf-md-clipboard_check / _alert).
+    pub const PUSH: &str = "\u{f0cf9}";
+    pub const PUSH_SENT: &str = "\u{f014e}";
+    pub const PUSH_FAILED: &str = "\u{f0149}";
+    /// The free button (nf-md-plus).
+    pub const SPARE: &str = "\u{f0415}";
 
     /// Width inside the panel (window − margin, border, padding).
     pub const INNER: f32 = WIDTH - 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD);
     /// Width inside a card.
     pub const CARD_INNER: f32 = INNER - 2.0 * CARD_PAD;
+    /// A tile takes one of the grid's two columns, a small one half of that.
+    pub const TILE: f32 = (INNER - CARD_GAP) / 2.0;
+    pub const TILE_INNER: f32 = TILE - 2.0 * CARD_PAD;
+    pub const SMALL_TILE: f32 = (TILE - CARD_GAP) / 2.0;
 }
 
 /// Calendar popup (click the clock). Position, margin, border and the panel's

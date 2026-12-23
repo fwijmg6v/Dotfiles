@@ -234,17 +234,6 @@ pub fn image_ext(bytes: &[u8]) -> Option<&'static str> {
     }
 }
 
-/// Elapsed or total track time, with hours only from an hour on.
-pub fn media_time(d: Duration) -> String {
-    let minutes = d.as_secs() / 60;
-    let seconds = d.as_secs() % 60;
-    if minutes < 60 {
-        format!("{minutes}:{seconds:02}")
-    } else {
-        format!("{}:{:02}:{seconds:02}", minutes / 60, minutes % 60)
-    }
-}
-
 /// Fraction played, or no progress line when the player gives no length.
 pub fn progress(position: Duration, length: Duration) -> Option<f32> {
     (!length.is_zero()).then(|| position.div_duration_f32(length).clamp(0.0, 1.0))
@@ -506,15 +495,6 @@ mod tests {
         assert_eq!(image_ext(b"\xff\xd8"), None);
         assert_eq!(image_ext(b"GIF89a"), None);
         assert_eq!(image_ext(b""), None);
-    }
-
-    #[test]
-    fn track_times() {
-        assert_eq!(media_time(Duration::ZERO), "0:00");
-        assert_eq!(media_time(Duration::from_secs(83)), "1:23");
-        assert_eq!(media_time(Duration::from_secs(3599)), "59:59");
-        assert_eq!(media_time(Duration::from_secs(3600)), "1:00:00");
-        assert_eq!(media_time(Duration::from_secs(3723)), "1:02:03");
     }
 
     #[test]

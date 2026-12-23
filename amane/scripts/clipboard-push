@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Send the clipboard to the phone with KDE Connect, for the control center's
+# button: to every paired device that is reachable now. Exits 1 and says why in
+# a notification if it reached none. Works with KDE Connect's automatic
+# clipboard sharing off, but its clipboard plugin must be on for the device.
+set -u -o pipefail
+
+fail() {
+	notify-send 'KDE Connect' "$1"
+	exit 1
+}
+
+command -v kdeconnect-cli >/dev/null 2>&1 || fail 'kdeconnect-cli not found'
+# a daemon that isn't running is started by D-Bus and knows no devices yet
+devices=$(timeout 5 kdeconnect-cli --list-available --id-only 2>/dev/null) || fail 'KDE Connect did not answer'
+[ -n "$devices" ] || fail 'No paired phone is reachable'
+
+sent=0
+while read -r device; do
+	timeout 5 kdeconnect-cli --device "$device" --send-clipboard >/dev/null 2>&1 && sent=1
+done <<<"$devices"
+[ "$sent" = 1 ] || fail 'Could not send the clipboard'

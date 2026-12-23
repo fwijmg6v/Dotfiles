@@ -1,6 +1,7 @@
 //! Data the shell shows, each as an Amane `Service` (one instance, its own thread).
 
 pub mod calendar;
+pub mod clipboard_push;
 pub mod clock;
 pub mod cover_art;
 pub mod ddc;
