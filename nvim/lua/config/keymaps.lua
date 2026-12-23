@@ -1,5 +1,4 @@
 local map = vim.keymap.set
-local sql_filetypes = require("config.filetypes").sql
 
 -- Graphite layout. Letters keep their vim meaning, except: movement on y h a e
 -- (QWERTY hjkl spot), append on n (mirrors i), and whatever those displace moves
@@ -24,37 +23,8 @@ map("x", "N", "A")
 -- shifted movement keys do what shifted hjkl did
 map(motion_modes, "Y", "H") -- screen top
 map({ "n", "x" }, "H", "J") -- join lines
-map({ "n", "x" }, "A", "K") -- keywordprg; LSP hover set below
+map({ "n", "x" }, "A", "K") -- keywordprg
 map(motion_modes, "E", "L") -- screen bottom
-
-vim.api.nvim_create_autocmd("LspAttach", {
-	desc = "LSP hover on A (Graphite shift-up)",
-	group = vim.api.nvim_create_augroup("graphite-lsp", { clear = true }),
-	callback = function(event)
-		map("n", "A", vim.lsp.buf.hover, { buffer = event.buf, desc = "LSP hover" })
-		map("n", "K", "N", { buffer = event.buf }) -- keep K = search prev over the LSP default
-	end,
-})
-
--- <leader>r runs the current file: the SQL query (dadbod), or the script/crate
--- in a terminal split
-local function run_in_split(command)
-	vim.cmd("w")
-	vim.cmd("split | terminal " .. command)
-	vim.cmd("startinsert")
-end
-map({ "n", "v" }, "<leader>r", function()
-	local filetype = vim.bo.filetype
-	if vim.tbl_contains(sql_filetypes, filetype) then
-		vim.cmd("DB")
-	elseif filetype == "python" then
-		run_in_split("python3 " .. vim.fn.expand("%"))
-	elseif filetype == "rust" then
-		run_in_split("cargo run")
-	else
-		print("No runner configured for filetype: " .. filetype)
-	end
-end, { silent = true, desc = "Run code / SQL query" })
 
 -- windows: the same y h a e as movement and Hyprland
 map("n", "<C-y>", "<C-w>h", { desc = "Go to left window" })
@@ -66,7 +36,3 @@ map({ "n", "x" }, "<C-k>", "<C-a>", { desc = "Increment number" }) -- displaced 
 -- keep the selection after indenting
 map("v", "<", "<gv")
 map("v", ">", ">gv")
-
-map("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
-map("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
-map("n", "<leader>e", vim.diagnostic.open_float, { desc = "Show diagnostic" })

@@ -1,6 +1,4 @@
 --target=~/.config
---ignore=firefox
 --ignore=palette\.toml
 --ignore=palette-apply
---ignore=palette-gen
 --ignore=\.palette-applied\.toml

@@ -1,15 +1,4 @@
 [opener]
-# text goes to the nvim beside this yazi (nvide) or nvim 1, else opens right here.
-# No `block`: the script asks for the terminal itself when it needs it
-edit = [{ run = "~/.config/yazi/nvim-send enter %s", desc = "nvim", for = "unix" }]
-edit-here = [{ run = "nvim %s", desc = "nvim here", block = true, for = "unix" }]
-
-[open]
-# prepend: text opens in nvim; everything else keeps yazi's built-in
-# rules (xdg-open -> ~/.config/mimeapps.list: imv, zathura, LibreOffice; mpv for
-# media; "Extract here" for archives). `rules` would replace those entirely.
-prepend_rules = [
-	# bulk rename / create wait for the editor to exit, so always here
-	{ url = "bulk-{create,rename}.txt", use = "edit-here" },
-	{ mime = "text/*", use = [ "edit", "edit-here" ] },
-]
+# yazi's rules hand what they don't know to xdg-open, and a server has none. This also
+# catches every file when `file` isn't installed, as yazi can't tell the type without it
+open = [{ run = "nvim %s", desc = "nvim", block = true, for = "unix" }]

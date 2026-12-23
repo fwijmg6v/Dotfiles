@@ -94,13 +94,6 @@ if ($dry) {
 copy($PALETTE, $APPLIED) or die "palette-apply: can't write $APPLIED: $!\n";
 
 my %reload = (
-	amane     => 'amane compile, then restart amane (pkill -x amane-shell; amane run &)',
-	firefox   => 'Firefox: restart (copy firefox/chrome into the profile if it is not linked)',
-	fuzzel    => 'fuzzel: next launch',
-	ghostty   => 'Ghostty: reload config',
-	'gtk-3.0' => 'GTK apps: restart them',
-	'gtk-4.0' => 'GTK apps: restart them',
-	hypr      => 'Hyprland: reloads on save (or hyprctl reload)',
 	nvim      => 'nvim: restart, or :colorscheme icemono',
 	yazi      => 'yazi: restart',
 );

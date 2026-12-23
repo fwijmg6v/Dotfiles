@@ -1,10 +1,10 @@
 -- Powerline statusline matching starship.toml: same ice_mono palette, same
 -- segment order and  arrows, so the prompt and the editor look alike.
 --
---   mode  file  dir  git  language + LSP  diagnostics   ...    line:col %
+--   mode  file  dir  git  filetype    ...    line:col %
 --
 -- Plain Lua, no plugin: vim.o.statusline calls M.render(). Needs a Nerd Font
--- (ghostty uses JetBrainsMono Nerd Font). laststatus = 3 draws one bar along
+-- in the terminal you SSH from. laststatus = 3 draws one bar along
 -- the bottom instead of one per split, like the prompt line.
 
 local M = {}
@@ -133,31 +133,8 @@ local function lang_segment(buf)
 	if filetype == "" then
 		return nil
 	end
-	local text = filetype_icons[filetype] and (filetype_icons[filetype] .. " " .. filetype) or filetype
-	local names = {}
-	for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
-		names[#names + 1] = client.name
-	end
-	if #names > 0 then
-		text = text .. " · " .. table.concat(names, ",")
-	end
-	return esc(text)
-end
-
-local function diag_segment(buf)
-	local counts = vim.diagnostic.count(buf)
-	local severity = vim.diagnostic.severity
-	local parts = {}
-	if (counts[severity.ERROR] or 0) > 0 then
-		parts[#parts + 1] = color(palette.coral, palette.border) .. " " .. counts[severity.ERROR]
-	end
-	if (counts[severity.WARN] or 0) > 0 then
-		parts[#parts + 1] = color(palette.sky, palette.border) .. " " .. counts[severity.WARN]
-	end
-	if #parts == 0 then
-		return nil
-	end
-	return table.concat(parts, " ")
+	local icon = filetype_icons[filetype]
+	return esc(icon and icon .. " " .. filetype or filetype)
 end
 
 -- segments left to right; each arrow is drawn in the segment's colour on the
@@ -186,14 +163,11 @@ function M.render()
 
 	local mode = vim.api.nvim_get_mode().mode
 	local mode_info = modes[mode] or modes[mode:sub(1, 1)] or { mode, palette.ice }
-	local number = require("config.slots").number -- for yazi's l 1 to l 5
-	local slot = number and number .. " " or ""
-	add(palette.charcoal, mode_info[2], " " .. slot .. mode_info[1]) -- Arch logo, as starship's [os]
+	add(palette.charcoal, mode_info[2], "\u{f32e} " .. mode_info[1]) -- Void logo, as starship's [os]
 	add(palette.ice, palette.charcoal, file_segment(buf))
 	add(palette.sky, palette.charcoal, dir_segment(buf))
 	add(palette.slate, palette.ink, git_segment(buf))
 	add(palette.steel, palette.ink, lang_segment(buf))
-	add(palette.border, palette.sky, diag_segment(buf))
 
 	-- right end like starship's cmd_duration: ice block behind a 
 	local right = color(palette.ice, fill) .. sep_left .. color(palette.charcoal, palette.ice) .. " %l:%c  %p%% "
@@ -213,7 +187,7 @@ function M.setup()
 			made = {}
 		end,
 	})
-	vim.api.nvim_create_autocmd({ "ModeChanged", "DiagnosticChanged", "LspAttach", "LspDetach" }, {
+	vim.api.nvim_create_autocmd("ModeChanged", {
 		group = group,
 		command = "redrawstatus",
 	})

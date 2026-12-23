@@ -1,6 +1,6 @@
 --- @sync entry
--- Only the current directory as a tree, no parent, preview or status line: yazi as
--- a file list beside nvim. `plugin compact` toggles it, init.lua starts in it for nvide.
+-- Only the current directory as a tree, no parent, preview or status line.
+-- `plugin compact` toggles it.
 
 local root_layout = Root.layout
 
@@ -36,4 +36,4 @@ local function entry(state)
 	ya.emit("app:resize", {})
 end
 
-return { setup = shrink, entry = entry }
+return { entry = entry }

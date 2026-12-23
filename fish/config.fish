@@ -1,7 +1,6 @@
 set -g fish_greeting ""
 
 if status is-interactive
-    # also set for the whole Hyprland session (hypr/modules/env.lua); this covers TTYs
     set -gx EDITOR nvim
     set -gx VISUAL nvim
 
@@ -50,7 +49,7 @@ set -g fish_pager_color_description $slate
 set -g fish_pager_color_progress $ansi_blue --background=$ink
 
 # fzf (fzf.fish pickers: ctrl-r history, ctrl-alt-f files ...; also zoxide zi and yazi)
-# in the same roles as fuzzel and the fish pager: sky text, ice matches, charcoal
+# in the same roles as the fish pager: sky text, ice matches, charcoal
 # selection, no grey gutter. Setting this turns off fzf.fish's built-in defaults
 # (_fzf_wrapper only applies them when FZF_DEFAULT_OPTS is unset), so the first
 # line repeats them.
@@ -80,18 +79,16 @@ else
 end
 
 alias bat="bat --paging=never"
-# bat (and fzf.fish file previews) use the terminal's 16 colours = the ice ANSI palette in config.ghostty
+# bat (and fzf.fish file previews) use the terminal's 16 colours = the ice ANSI palette when the terminal is my Ghostty
 set -gx BAT_THEME ansi
 alias ..="cd .."
 alias ...="cd ../.."
-alias hypr-config="nvim ~/.config/hypr/hyprland.lua"
-alias ghostty-config="nvim ~/.config/ghostty/config.ghostty"
 alias fish-config="nvim ~/.config/fish/config.fish"
-alias eq="numbat -e"
 
+# fish_clipboard_copy sends OSC 52, so this reaches the clipboard of the PC you SSH from
 function wl-yank --description 'pipe a file into clipboard'
-      bat $argv | wl-copy
-    end
+    bat $argv | fish_clipboard_copy
+end
 
 # Make DEST an exact copy of SRC (deletes what SRC doesn't have).
 # Guards: exactly 2 non-empty args, SRC must be a dir, refuses / and top-level
@@ -147,8 +144,3 @@ end
 
 # pipx installs here
 fish_add_path --global --append ~/.local/bin
-
-# this shell is the split nvide just opened: become its nvim
-if status is-interactive; and test -e "$XDG_RUNTIME_DIR/nvide-note"
-    nvide --pane
-end
