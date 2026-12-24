@@ -75,9 +75,10 @@ pub mod bar {
     pub const GAP: f32 = 6.0;
     /// Status icons, GTK's "menu" icon size.
     pub const STATUS_ICON: f32 = 16.0;
-    /// Space around the status group, and between its icons.
-    pub const STATUS_MARGIN: f32 = 6.0;
+    /// Space between the status icons.
     pub const STATUS_GAP: f32 = 14.0;
+    /// The speaker's hover pill is narrower, to keep clear of the icon before it.
+    pub const SPEAKER_PAD_X: f32 = 6.0;
     /// Disconnected ethernet is drawn faded.
     pub const OFF_OPACITY: f32 = super::FADED;
 }
@@ -246,6 +247,19 @@ pub mod osd {
     pub const PAD_X: f32 = super::dock::PAD_X;
     pub const PAD_Y: f32 = super::dock::PAD_Y;
     pub const BORDER: f32 = super::dock::BORDER;
-    /// Between the glyph, the meter and the number.
+    /// Between the glyph and the meter or text.
     pub const GAP: f32 = super::cc::INNER_GAP;
+}
+
+/// Volume popup (click the speaker in the bar): a pill with the OSD's padding.
+/// Position, margin and border are the shared POPUP_*.
+pub mod volume {
+    use super::{POPUP_BORDER, POPUP_MARGIN, osd};
+
+    pub const PAD_X: f32 = osd::PAD_X;
+    pub const PAD_Y: f32 = osd::PAD_Y;
+    pub const GAP: f32 = osd::GAP;
+    /// Speaker, gap and slider together.
+    pub const INNER: f32 = 200.0;
+    pub const WIDTH: f32 = INNER + 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD_X);
 }
