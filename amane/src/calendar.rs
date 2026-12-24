@@ -38,7 +38,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         bottom: 0,
         left: 0,
     };
-    if !Menus::read().is_open(Menu::Calendar, monitor) {
+    if !Menus::read().is_open(Menu::Calendar, monitor) || !Calendar::read().ready {
         return ui::closed_popup("amane-cal", Vertical::Top, Horizontal::Right, margin);
     }
 

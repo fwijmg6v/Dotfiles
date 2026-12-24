@@ -64,6 +64,10 @@ pub fn toggle(menu: Menu, monitor: &str) {
     } else {
         0
     };
+    // before it counts as open, so its view never sees the last opening's state
+    if menu == Menu::Calendar && !Menus::read().is_open(menu, monitor) {
+        calendar::open();
+    }
     let mut menus = Menus::write();
     if menus.is_open(menu, monitor) {
         menus.open = None;
@@ -72,10 +76,6 @@ pub fn toggle(menu: Menu, monitor: &str) {
     menus.open = Some((menu, monitor.to_owned()));
     if menu == Menu::Go {
         menus.go_x = go_x;
-    }
-    drop(menus);
-    if menu == Menu::Calendar {
-        calendar::open();
     }
 }
 
