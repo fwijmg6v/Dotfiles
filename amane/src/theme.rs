@@ -229,10 +229,12 @@ pub mod dock {
     pub const DOT: f32 = 8.0;
     pub const DOT_ACTIVE: f32 = 24.0;
     pub const GAP: f32 = 6.0;
-    /// The wave under the mouse: a dot right under it gets this much wider and
-    /// taller, less with distance, nothing from REACH on (dots are DOT + GAP
-    /// apart). It has to fit in the pill, whose height is fixed.
-    pub const GROW: f32 = 10.0;
+    /// The wave under the mouse: a dot right under it gets GROW wider and taller,
+    /// and the dock's top edge rises by RISE; less with distance, nothing from
+    /// REACH on (dots are DOT + GAP apart). RISE fills the gap to the windows
+    /// (gaps_out, hypr/modules/look.lua) without covering them.
+    pub const GROW: f32 = 12.0;
+    pub const RISE: f32 = 12.0;
     pub const REACH: f32 = 36.0;
     /// How long the dots take to stretch and shrink.
     pub const ANIMATION_MS: u64 = 150;
