@@ -17,8 +17,8 @@ end
 local pop = { speed = SPEED, spring = "cloud_pop" }
 local glide = { speed = 5.5, spring = "cloud_glide" }
 local slide = { speed = 5, spring = "cloud_slide" }
--- instant_out sits at its end state almost at once, so the exit speed barely
--- matters; it only has to be fast enough not to linger
+-- instant_out is nearly done after a third of its time; the rest is a faint tail,
+-- which shows as a ghost if the time (in tenths of a second) is long
 local function exit(speed)
 	return { speed = speed, bezier = "instant_out" }
 end
@@ -33,7 +33,7 @@ animation("windowsMove", glide)
 
 animation("layers", pop)
 animation("layersIn", pop, { style = "fade" })
-animation("layersOut", exit(16), { style = "fade" })
+animation("layersOut", exit(3), { style = "fade" })
 
 animation("fade", pop)
 animation("fadeIn", pop)
@@ -44,7 +44,7 @@ animation("fadeGlow", pop)
 animation("fadeDim", pop)
 animation("fadeLayers", pop)
 animation("fadeLayersIn", pop)
-animation("fadeLayersOut", exit(16))
+animation("fadeLayersOut", exit(3))
 animation("fadePopups", pop)
 animation("fadePopupsIn", pop)
 animation("fadePopupsOut", exit(16))
