@@ -3,3 +3,5 @@
 # when an update complains about the cache.
 --theme=ice
 --italic-text=always
+# like nvim and yazi (the default is 4, and fzf shows 8)
+--tabs=2
