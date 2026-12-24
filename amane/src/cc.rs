@@ -10,8 +10,8 @@
 //! (built from measured text line heights) and the window is exactly that tall.
 
 use amane::{
-    Center, Column, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin, Media, Monitor,
-    Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
+    Center, Color, Column, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin, Media,
+    Monitor, Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
 };
 
 use crate::parse::{Tailnet, Vpn};
@@ -103,7 +103,7 @@ fn edge(rect: Rectangle, hovered: f32) -> Rectangle {
 }
 
 fn dim(text: &str) -> amane::Text {
-    ui::dim(text, cc::SMALL)
+    ui::label(text, cc::SMALL).color(Color::from(cc::SUBTITLE))
 }
 
 // ---------------- grid ----------------
