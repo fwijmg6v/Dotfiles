@@ -6,6 +6,8 @@
 #   orange #EF9F67  blue #6EBCFC  (icons only, see recolor-icons.pl)
 
 [mgr]
+# code in previews: nvim's colours, the same file as bat
+syntect_theme = "~/.config/bat/themes/ice.tmTheme"
 cwd = { fg = "#BDE1FF", bold = true }
 
 find_keyword  = { fg = "#D7AE52", bold = true, underline = true }

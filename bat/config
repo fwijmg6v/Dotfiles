@@ -1,0 +1,5 @@
+# nvim's code colours (themes/ice.tmTheme), also in fzf's file previews. bat reads
+# themes from its cache: run `bat cache --build` once, after changing the theme and
+# when an update complains about the cache.
+--theme=ice
+--italic-text=always
