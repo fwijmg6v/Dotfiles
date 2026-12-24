@@ -1,9 +1,11 @@
 # mako, styled like Amane's popups (amane/src/theme.rs): frosted ink at 45 %
 # (blurred by the "mako-blur" layer rule in hypr/modules/windowrules.lua; keep
-# the alpha above its ignore_alpha 0.3 = 4d), a faint sky border, Amane's corner
+# the alpha above its ignore_alpha 0.3 = 4d), a faint border, Amane's corner
 # radius. Each box lines up with the control center's: 312 px wide, 12 px from
 # the screen edge (EDGE 8 + POPUP_MARGIN 4), 4 px under the bar. Colours are
 # palette.toml values, kept in sync by palette-apply.
+# The border is solid: mako draws it instead of the background, so a see-through
+# one isn't blurred and the bright border of the window below shows in it.
 # Repeats (same app and title) stack into one box with a dim ×N; right click
 # clears a whole stack. Overflow reads "+N more", like Amane's calendar.
 
@@ -11,7 +13,7 @@ font=JetBrainsMono Nerd Font 10
 background-color=#05080B73
 text-color=#E6F0F9
 border-size=1
-border-color=#E6F0F91A
+border-color=#1D252C
 border-radius=10
 progress-color=over #BDE1FF26
 
