@@ -15,7 +15,7 @@
 		<dict>
 			<key>name</key><string>Comment</string>
 			<key>scope</key><string>comment, punctuation.definition.comment</string>
-			<key>settings</key><dict><key>foreground</key><string>#6C7D8B</string><key>fontStyle</key><string>italic</string></dict>
+			<key>settings</key><dict><key>foreground</key><string>#8DA0B0</string><key>fontStyle</key><string>italic</string></dict>
 		</dict>
 		<dict>
 			<key>name</key><string>String</string>
