@@ -80,8 +80,6 @@ else
 end
 
 alias bat="bat --paging=never"
-# bat (and fzf.fish file previews) use the terminal's 16 colours = the ice ANSI palette in config.ghostty
-set -gx BAT_THEME ansi
 alias ..="cd .."
 alias ...="cd ../.."
 alias hypr-config="nvim ~/.config/hypr/hyprland.lua"
