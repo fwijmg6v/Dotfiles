@@ -11,15 +11,16 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use amane::{Animation, Service, Workspaces};
+use amane::{Animation, Easing, Service, Workspaces};
 
 use crate::theme::dock;
 
 pub struct DockAnimation {
     widths: HashMap<i64, Animation>,
     targets: HashMap<i64, f32>,
-    /// Per monitor: how far across the dock the mouse is (or last was), 0 to 1.
-    mouse: HashMap<String, f32>,
+    /// Per monitor: where the wave follows the mouse to, in px from the middle of
+    /// the dock (which stays put when the dock gets wider).
+    mouse: HashMap<String, Animation>,
 }
 
 impl Service for DockAnimation {
@@ -50,9 +51,10 @@ impl DockAnimation {
             .map_or_else(|| target(active), Animation::value)
     }
 
-    /// How far across `monitor`'s dock the mouse is or last was, 0 to 1.
+    /// Where the wave has followed the mouse to on `monitor`'s dock, in px from the
+    /// middle. After the mouse left it runs on to where that was.
     pub fn mouse(&self, monitor: &str) -> f32 {
-        self.mouse.get(monitor).copied().unwrap_or(0.5)
+        self.mouse.get(monitor).map_or(0.0, Animation::value)
     }
 
     /// Points each dot at its target width; true when any target changed.
@@ -81,10 +83,16 @@ impl DockAnimation {
     }
 }
 
-/// The mouse moved to `across` (0 to 1) on `monitor`'s dock.
-pub fn mouse_moved(monitor: &str, across: f32) {
+/// The mouse moved to `x` px from the middle of `monitor`'s dock. A wave that's up
+/// follows at dock::FOLLOW at most, a flat one (`up` is false) starts right there.
+pub fn mouse_moved(monitor: &str, x: f32, up: bool) {
     let mut animation = DockAnimation::write();
-    animation.mouse.insert(monitor.to_owned(), across);
+    let from = if up { animation.mouse(monitor) } else { x };
+    let mut follow = Animation::new(from)
+        .duration(Duration::from_secs_f32((x - from).abs() / dock::FOLLOW))
+        .easing(Easing::Linear);
+    follow.to(x);
+    animation.mouse.insert(monitor.to_owned(), follow);
 }
 
 fn target(active: bool) -> f32 {
