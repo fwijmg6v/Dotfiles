@@ -1,6 +1,6 @@
 # Ice palette (palette.toml names). Keys follow the yazi v26.9.1 preset;
 # anything not set here keeps the stock dark theme.
-#   ink #05080B   charcoal #0F151A   border #161D23   line #1D252C
+#   ink #05080B   charcoal #0F151A   line #1D252C     inactive #262F36
 #   sky #E6F0F9   ansi.12 #8DA0B0    ansi.4 #7C8B99   ice #BDE1FF
 #   coral #F7939B green #8AC77D      yellow #D7AE52   magenta #D19CE9
 #   orange #EF9F67  blue #6EBCFC  (icons only, see recolor-icons.pl)
@@ -40,7 +40,7 @@ unset_alt   = { fg = "#F7939B", bg = "#0F151A" }
 # Hovered row: same raised surface as the old fuzzel selection, not a reversed block
 [indicator]
 parent  = { fg = "#BDE1FF", bg = "#0F151A" }
-current = { fg = "#BDE1FF", bg = "#161D23", bold = true }
+current = { fg = "#BDE1FF", bg = "#262F36", bold = true }
 preview = { underline = true }
 
 [status]
@@ -70,7 +70,7 @@ btn_yes = { fg = "#05080B", bg = "#BDE1FF", bold = true }
 border   = { fg = "#BDE1FF" }
 title    = { fg = "#BDE1FF", bold = true }
 tbl_col  = { fg = "#BDE1FF" }
-tbl_cell = { fg = "#BDE1FF", bg = "#161D23" }
+tbl_cell = { fg = "#BDE1FF", bg = "#262F36" }
 
 [notify]
 title_info  = { fg = "#8AC77D" }
@@ -79,7 +79,7 @@ title_error = { fg = "#F7939B" }
 
 [pick]
 border = { fg = "#BDE1FF" }
-active = { fg = "#BDE1FF", bg = "#161D23", bold = true }
+active = { fg = "#BDE1FF", bg = "#262F36", bold = true }
 
 [input]
 border   = { fg = "#BDE1FF" }
@@ -88,17 +88,17 @@ selected = { fg = "#05080B", bg = "#BDE1FF" }
 
 [cmp]
 border = { fg = "#BDE1FF" }
-active = { fg = "#BDE1FF", bg = "#161D23", bold = true }
+active = { fg = "#BDE1FF", bg = "#262F36", bold = true }
 
 [tasks]
 border  = { fg = "#BDE1FF" }
 title   = { fg = "#BDE1FF" }
-hovered = { fg = "#BDE1FF", bg = "#161D23", bold = true }
+hovered = { fg = "#BDE1FF", bg = "#262F36", bold = true }
 
 [help]
 border  = { fg = "#BDE1FF" }
 chord   = { fg = "#BDE1FF" }
-hovered = { fg = "#BDE1FF", bg = "#161D23", bold = true }
+hovered = { fg = "#BDE1FF", bg = "#262F36", bold = true }
 
 # Replaces the whole stock list, so every rule is restated (first match wins).
 [filetype]
