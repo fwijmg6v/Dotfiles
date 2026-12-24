@@ -132,6 +132,8 @@ pub mod cc {
     pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
     /// Subtitles, artist.
     pub const SMALL: f32 = 12.0;
+    /// Subtitles, lighter than DIM because the cards are lighter than the bar.
+    pub const SUBTITLE: &str = "#A4B9CB"; // slate
     /// Spacing inside a tile or a slider line.
     pub const INNER_GAP: f32 = 10.0;
     /// Spacing in the player, Display and Sound cards.
