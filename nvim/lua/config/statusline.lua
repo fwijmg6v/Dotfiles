@@ -58,6 +58,7 @@ local filetype_icons = {
 	kotlin = "",
 	haskell = "",
 	python = "",
+	swift = "",
 	zig = "",
 	typst = "",
 	lua = "",

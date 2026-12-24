@@ -66,6 +66,11 @@ return {
 				openscad_lsp = {},
 				-- zls comes from pacman with zig, not mason: it must match the zig version
 				zls = {},
+				-- part of the Swift toolchain (swift-bin from the AUR), not in mason; it
+				-- would take C and C++ too. Formats on save through conform's LSP fallback
+				sourcekit = {
+					filetypes = { "swift" },
+				},
 				-- Typst; formats on save through conform's LSP fallback
 				tinymist = {
 					settings = { formatterMode = "typstyle" },
