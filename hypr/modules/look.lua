@@ -54,11 +54,11 @@ hl.config({
 			vibrancy = 1,
 			vibrancy_darkness = 0.0,
 			brightness = 0.4,
-			contrast = 2,
+			contrast = 1.2, -- 2 turned bright patches grey-green
 			noise = 0.03, -- against banding on dark gradients
 
 			popups = true, -- context menus and tooltips
-			popups_ignorealpha = 0.6,
+			popups_ignorealpha = 0.4, -- below Ghostty's menu glass (0.45), above its shadow
 			ignore_opacity = true, -- blur behind translucent windows too
 		},
 		motion_blur = {

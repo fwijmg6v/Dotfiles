@@ -35,11 +35,13 @@ sub ice {
 	$_->[0] > $h and return $_->[1] for @hues;
 }
 
-my $in = 0;
+my ($in, $dirs) = (0, 0);
 while (<>) {
 	$in ||= /^\[icon\]/;
 	next unless $in;
 	next if /^# (vim|: )/;
-	s/fg = "#([0-9a-fA-F]{6})"/'fg = "' . ice($1) . '"'/ge;
+	$dirs = /^dirs\b/ || $dirs && !/^\]/;    # folders are all ice, like their names
+	if ($dirs || /if = "dir/) { s/fg = "#[0-9a-fA-F]{6}"/fg = "#BDE1FF"/g }
+	else { s/fg = "#([0-9a-fA-F]{6})"/'fg = "' . ice($1) . '"'/ge }
 	print;
 }

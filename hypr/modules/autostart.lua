@@ -5,7 +5,6 @@ hl.on("hyprland.start", function()
 	-- Amane shell (amane/): runs the build `amane compile` saved. Full path, since
 	-- ~/.cargo/bin may not be on Hyprland's PATH. Stuck? `pkill -x amane-shell`.
 	hl.exec_cmd("~/.cargo/bin/amane run")
-	hl.exec_cmd("kanata --cfg ~/.config/hypr/assets/Graphite.kbd")
 	-- KDE Connect: Hyprland skips the package's /etc/xdg/autostart entry. Phones on
 	-- the LAN need Mullvad's local sharing: mullvad lan set allow
 	hl.exec_cmd("kdeconnectd")

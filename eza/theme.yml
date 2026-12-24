@@ -1,0 +1,126 @@
+# Ice theme for eza (fish: ls, ll, la, tree). Lands at ~/.config/eza/theme.yml.
+#
+# Colours come from palette.toml, by name in the block below; ./palette-apply
+# rewrites the hex values. Roles follow yazi/theme.toml, so a file has the same
+# colour in yazi and in `ls`.
+# Each key is merged over eza's built-in style: bold/underline/bg it sets there
+# stay unless switched off here (hence the explicit `bold: false`).
+# LS_COLORS and EZA_COLORS override this file. eza drops an invalid file without
+# a word and falls back to its defaults, so check a change with a render.
+
+# palette.toml names; eza ignores this key, everything below refers to it
+palette:
+  steel: &steel "#6C7D8B"
+  ansi_4: &ansi_4 "#7C8B99"
+  ansi_12: &ansi_12 "#8DA0B0"
+  slate: &slate "#A4B9CB"
+  sky: &sky "#E6F0F9"
+  ice: &ice "#BDE1FF"
+  ansi_14: &ansi_14 "#D3EBFF"
+  coral: &coral "#F7939B"
+  green: &green "#8AC77D"
+  yellow: &yellow "#D7AE52"
+  soft_yellow: &soft_yellow "#ECC980"
+  magenta: &magenta "#D19CE9"
+
+colourful: true
+
+filekinds:
+  normal: { fg: *sky }
+  directory: { fg: *ice, bold: true }
+  symlink: { fg: *slate }
+  executable: { fg: *green, bold: false }
+  pipe: { fg: *yellow }
+  special: { fg: *yellow }
+  block_device: { fg: *yellow, bold: true }
+  char_device: { fg: *yellow, bold: true }
+  socket: { fg: *magenta, bold: false }
+  mount_point: { fg: *ice, bold: true, underline: true }
+
+symlink_path: { fg: *ansi_4, italic: true }
+broken_symlink: { fg: *coral, italic: true }
+broken_path_overlay: { underline: true }
+control_char: { fg: *coral }
+
+# Same groups as yazi's [filetype] rules; source is plain sky, not a wall of yellow
+file_type:
+  image: { fg: *yellow }
+  video: { fg: *magenta, bold: false }
+  music: { fg: *magenta }
+  lossless: { fg: *magenta, bold: true }
+  document: { fg: *ansi_14 }
+  compressed: { fg: *coral }
+  crypto: { fg: *soft_yellow, bold: false }
+  temp: { fg: *steel, dimmed: false }
+  compiled: { fg: *ansi_4 }
+  build: { fg: *ice, bold: false, underline: true }
+  source: { fg: *sky, bold: false }
+
+# Calm by owner; a write bit for everyone is the one warning
+perms:
+  user_read: { fg: *slate, bold: false }
+  user_write: { fg: *sky, bold: false }
+  user_execute_file: { fg: *ice, bold: true, underline: false }
+  user_execute_other: { fg: *ice, bold: false }
+  group_read: { fg: *steel }
+  group_write: { fg: *steel }
+  group_execute: { fg: *steel }
+  other_read: { fg: *steel }
+  other_write: { fg: *coral }
+  other_execute: { fg: *steel }
+  special_user_file: { fg: *magenta }
+  special_other: { fg: *magenta }
+  attribute: { fg: *steel }
+
+# Dashes in -rw-r--r--, tree lines, the -> of links. inactive (#262F36) vanished
+# over the wallpaper at Ghostty's opacity; steel stays readable, like comments
+punctuation: { fg: *steel, bold: false }
+
+# Brighter means bigger; coral only for huge files
+size:
+  major: { fg: *slate, bold: false }
+  minor: { fg: *slate }
+  number_byte: { fg: *steel }
+  number_kilo: { fg: *slate, bold: false }
+  number_mega: { fg: *sky }
+  number_giga: { fg: *ice, bold: true }
+  number_huge: { fg: *coral, bold: true }
+  unit_byte: { fg: *ansi_4 }
+  unit_kilo: { fg: *ansi_4, bold: false }
+  unit_mega: { fg: *ansi_4 }
+  unit_giga: { fg: *ansi_4 }
+  unit_huge: { fg: *ansi_4 }
+
+users:
+  user_you: { fg: *slate, bold: false }
+  user_other: { fg: *steel }
+  user_root: { fg: *coral }
+  group_yours: { fg: *slate, bold: false }
+  group_other: { fg: *steel }
+  group_root: { fg: *coral }
+
+links:
+  normal: { fg: *slate, bold: false }
+  multi_link_file: { fg: *yellow, bg: default }
+
+date: { fg: *ansi_12 }
+header: { fg: *slate, underline: true }
+inode: { fg: *magenta }
+octal: { fg: *magenta }
+blocks: { fg: *steel }
+flags: { fg: *steel }
+
+git:
+  new: { fg: *green }
+  modified: { fg: *yellow }
+  deleted: { fg: *coral }
+  renamed: { fg: *ice }
+  typechange: { fg: *magenta }
+  ignored: { fg: *steel, dimmed: false }
+  conflicted: { fg: *coral, bold: true }
+
+git_repo:
+  branch_main: { fg: *slate }
+  branch_other: { fg: *ice }
+  git_clean: { fg: *green }
+  git_dirty: { fg: *yellow, bold: true }

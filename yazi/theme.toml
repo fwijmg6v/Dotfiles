@@ -6,6 +6,8 @@
 #   orange #EF9F67  blue #6EBCFC  (icons only, see recolor-icons.pl)
 
 [mgr]
+# code in previews: nvim's colours, the same file as bat
+syntect_theme = "~/.config/bat/themes/ice.tmTheme"
 cwd = { fg = "#BDE1FF", bold = true }
 
 find_keyword  = { fg = "#D7AE52", bold = true, underline = true }
@@ -43,12 +45,15 @@ parent  = { fg = "#BDE1FF", bg = "#0F151A" }
 current = { fg = "#BDE1FF", bg = "#161D23", bold = true }
 preview = { underline = true }
 
+# arrows like the prompt and nvim's bar; permissions as calm as in eza
 [status]
+sep_left   = { open = "", close = "" }
+sep_right  = { open = "", close = "" }
 perm_sep   = { fg = "#1D252C" }
 perm_type  = { fg = "#BDE1FF" }
-perm_read  = { fg = "#D7AE52" }
-perm_write = { fg = "#F7939B" }
-perm_exec  = { fg = "#8AC77D" }
+perm_read  = { fg = "#A4B9CB" }
+perm_write = { fg = "#E6F0F9" }
+perm_exec  = { fg = "#BDE1FF" }
 
 progress_label  = { fg = "#E6F0F9", bold = true }
 progress_normal = { fg = "#BDE1FF", bg = "#0F151A" }
@@ -122,20 +127,20 @@ rules = [
 [icon]
 globs = []
 dirs  = [
-	{ name = ".config", text = "", fg = "#EF9F67" },
-	{ name = ".git", text = "", fg = "#6EBCFC" },
-	{ name = ".github", text = "", fg = "#6EBCFC" },
-	{ name = ".npm", text = "", fg = "#6EBCFC" },
-	{ name = "Desktop", text = "", fg = "#6EBCFC" },
-	{ name = "Development", text = "", fg = "#6EBCFC" },
-	{ name = "Documents", text = "", fg = "#6EBCFC" },
-	{ name = "Downloads", text = "", fg = "#6EBCFC" },
-	{ name = "Library", text = "", fg = "#6EBCFC" },
-	{ name = "Movies", text = "", fg = "#6EBCFC" },
-	{ name = "Music", text = "", fg = "#6EBCFC" },
-	{ name = "Pictures", text = "", fg = "#6EBCFC" },
-	{ name = "Public", text = "", fg = "#6EBCFC" },
-	{ name = "Videos", text = "", fg = "#6EBCFC" },
+	{ name = ".config", text = "", fg = "#BDE1FF" },
+	{ name = ".git", text = "", fg = "#BDE1FF" },
+	{ name = ".github", text = "", fg = "#BDE1FF" },
+	{ name = ".npm", text = "", fg = "#BDE1FF" },
+	{ name = "Desktop", text = "", fg = "#BDE1FF" },
+	{ name = "Development", text = "", fg = "#BDE1FF" },
+	{ name = "Documents", text = "", fg = "#BDE1FF" },
+	{ name = "Downloads", text = "", fg = "#BDE1FF" },
+	{ name = "Library", text = "", fg = "#BDE1FF" },
+	{ name = "Movies", text = "", fg = "#BDE1FF" },
+	{ name = "Music", text = "", fg = "#BDE1FF" },
+	{ name = "Pictures", text = "", fg = "#BDE1FF" },
+	{ name = "Public", text = "", fg = "#BDE1FF" },
+	{ name = "Videos", text = "", fg = "#BDE1FF" },
 ]
 files = [
 	{ name = ".babelrc", text = "", fg = "#D7AE52" },
@@ -852,8 +857,8 @@ conds = [
 	{ if = "dummy", text = "", fg = "#F7939B" },
 
 	# Fallback
-	{ if = "dir & hovered", text = "", fg = "#6EBCFC" },
-	{ if = "dir", text = "", fg = "#6EBCFC" },
+	{ if = "dir & hovered", text = "", fg = "#BDE1FF" },
+	{ if = "dir", text = "", fg = "#BDE1FF" },
 	{ if = "exec", text = "", fg = "#8AC77D" },
 	{ if = "!dir", text = "", fg = "#E6F0F9" },
 ]

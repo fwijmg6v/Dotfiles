@@ -29,6 +29,9 @@ relative_menu_indices = false # numbers stay in the mail list (like nvim), not t
 sticky_headers = true
 html_filter = "w3m -I utf-8 -T text/html -dump" # HTML-only mail as text (pacman -S w3m)
 
+[notifications]
+enable = "system_only" # through mako, not also as a box inside meli
+
 [composing]
 editor_command = "nvim"
 

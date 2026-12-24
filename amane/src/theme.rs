@@ -16,9 +16,9 @@ pub const INK: &str = "#05080B"; // text on ice
 
 // Translucent fills; Hyprland's layer blur frosts them, so their alpha must stay
 // above the blur rule's ignore_alpha (0.3, hypr/modules/windowrules.lua).
-pub const BAR_BG: &str = "#05080B73"; // ink 45 %: bar, dock, menus, panel
+pub const BAR_BG: &str = "#05080B73"; // ink 45 %: bar, dock, menus, panel, volume pop-up
 pub const HOVER: &str = "#E6F0F91F"; // sky 12 %
-pub const CARD: &str = "#E6F0F912"; // sky 7 %
+pub const CARD: &str = "#E6F0F91A"; // sky 10 %
 pub const LINE: &str = "#E6F0F91A"; // sky 10 %: borders, separators
 pub const INACTIVE_BORDER: &str = "#0F151A"; // charcoal, like Hyprland's inactive_border
 
@@ -48,7 +48,14 @@ pub const BAR_HEIGHT: f32 = 36.0;
 pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
 /// Opacity of things shown but not active: disconnected ethernet, calendar
 /// days outside the shown month.
-pub const FADED: f32 = 0.35;
+pub const FADED: f32 = 0.5;
+/// Microphone (nf-md-microphone / nf-md-microphone_off): the bar's in-use
+/// indicator and the mic OSD.
+pub const MIC: &str = "\u{f036c}";
+pub const MIC_OFF: &str = "\u{f036d}";
+/// The bar's mic glyph while an app records it and it isn't muted, like
+/// macOS's orange dot. The only status colour in the bar.
+pub const MIC_LIVE: &str = "#EF9F67"; // orange (palette status)
 
 /// Bar contents: logo, app name, Go button, status icons, clock.
 pub mod bar {
@@ -68,9 +75,10 @@ pub mod bar {
     pub const GAP: f32 = 6.0;
     /// Status icons, GTK's "menu" icon size.
     pub const STATUS_ICON: f32 = 16.0;
-    /// Space around the status group, and between its icons.
-    pub const STATUS_MARGIN: f32 = 6.0;
+    /// Space between the status icons.
     pub const STATUS_GAP: f32 = 14.0;
+    /// The speaker's hover pill is narrower, to keep clear of the icon before it.
+    pub const SPEAKER_PAD_X: f32 = 6.0;
     /// Disconnected ethernet is drawn faded.
     pub const OFF_OPACITY: f32 = super::FADED;
 }
@@ -90,62 +98,93 @@ pub mod menu {
     pub const SEP_MARGIN_X: f32 = 10.0;
 }
 
-/// Sliders: thick rounded track, sky fill, no knob.
+/// Sliders: rounded track, sky fill, no knob.
 pub mod slider {
-    pub const TRACK: f32 = 10.0;
+    pub const TRACK: f32 = 6.0;
     /// Hit area around the track, so it's easy to grab.
     pub const HEIGHT: f32 = 22.0;
     pub const TRACK_BG: &str = "#E6F0F926"; // sky 15 %
 }
 
-/// Control center. Position, margin, border and the panel's corner radius are
-/// the shared EDGE, POPUP_* and RADIUS; the radii inside are fractions of
-/// RADIUS, panel > card > row.
+/// Control center. Position, margin and border are the shared EDGE and POPUP_*;
+/// the radii follow RADIUS, the panel as round as the calendar.
 pub mod cc {
     use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
 
-    pub const WIDTH: f32 = 320.0;
+    pub const WIDTH: f32 = 360.0;
     /// Space between the panel's border and its cards.
     pub const PAD: f32 = 12.0;
     pub const CARD_GAP: f32 = 10.0;
     pub const CARD_PAD: f32 = 10.0;
-    pub const CARD_RADIUS: f32 = RADIUS * 0.7;
-    /// Connection rows: padding, radius and the space between them.
-    pub const ROW_PAD_Y: f32 = 4.0;
-    pub const ROW_PAD_X: f32 = 6.0;
-    pub const ROW_RADIUS: f32 = RADIUS * 0.6;
-    pub const ROW_GAP: f32 = 4.0;
-    /// Round icon at the start of a connection row.
-    pub const BUBBLE: f32 = 30.0;
+    pub const CARD_RADIUS: f32 = RADIUS * 1.6;
+    pub const PANEL_RADIUS: f32 = RADIUS * 2.0;
+    /// Edge of every card, in the popups' LINE: it lifts them off the panel,
+    /// which is nearly black over a dark wallpaper. On hover it turns ice and as
+    /// thick as Hyprland's border on the active window (border_size, look.lua).
+    pub const CARD_BORDER: f32 = 1.0;
+    pub const CARD_BORDER_LIT: f32 = 2.0;
+    /// Hovered card, over the resting CARD.
+    pub const CARD_HOVER: &str = "#E6F0F933"; // sky 20 %
+    /// Round icon at the start of a connection tile.
+    pub const BUBBLE: f32 = 34.0;
+    /// Icon inside it.
+    pub const BUBBLE_ICON: f32 = 18.0;
     pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
-    /// Row subtitles and the song line.
+    /// Subtitles, artist.
     pub const SMALL: f32 = 12.0;
-    /// Spacing inside a row, a slider line or the media row.
+    /// Subtitles, lighter than DIM because the cards are lighter than the bar.
+    pub const SUBTITLE: &str = "#A4B9CB"; // slate
+    /// Spacing inside a tile or a slider line.
     pub const INNER_GAP: f32 = 10.0;
-    /// Spacing in the Display card, and in Sound / Now Playing.
-    pub const DISPLAY_GAP: f32 = 6.0;
+    /// Spacing in the player, Display and Sound cards.
     pub const SECTION_GAP: f32 = 8.0;
-    pub const MEDIA_GAP: f32 = 28.0;
+    pub const MEDIA_GAP: f32 = 12.0;
+    /// Decoded cover size, enough for PLAYER at 1.6× scale.
+    pub const COVER_THUMB: u32 = 256;
+    /// Shade over the cover, so the text on it stays readable. Flat, because
+    /// a gradient goes through Amane's slow renderer, which delays the first opening.
+    pub const COVER_SHADE: &str = "#05080BA6"; // ink 65 %
+    /// Cover placeholder (nf-md-music_note).
+    pub const MUSIC: &str = "\u{f0387}";
+    /// Thickness of the track's progress line, thinner than a slider.
+    pub const PROGRESS: f32 = 4.0;
     /// Media buttons.
-    pub const MEDIA_PAD_Y: f32 = 4.0;
     pub const MEDIA_PAD_X: f32 = 8.0;
     pub const MEDIA_RADIUS: f32 = RADIUS * 0.5;
-    /// Brightness glyph (nf-md-brightness_6) and the media glyphs.
-    pub const BRIGHTNESS: &str = "\u{f00e0}";
+    /// Media glyphs.
     pub const PREV: &str = "\u{f048}";
     pub const PLAY: &str = "\u{f04b}";
     pub const PAUSE: &str = "\u{f04c}";
     pub const NEXT: &str = "\u{f051}";
+    /// Icon of the clipboard button.
+    pub const PUSH_ICON: f32 = 26.0;
+    /// The free button (nf-md-plus).
+    pub const SPARE: &str = "\u{f0415}";
 
     /// Width inside the panel (window − margin, border, padding).
     pub const INNER: f32 = WIDTH - 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD);
     /// Width inside a card.
     pub const CARD_INNER: f32 = INNER - 2.0 * CARD_PAD;
+    /// Side of the square player, which sets the grid: a connection tile is as
+    /// tall as half of it, the buttons under it are squares of that size, and the
+    /// connections get the width that is left.
+    pub const PLAYER: f32 = 142.0;
+    pub const PLAYER_INNER: f32 = PLAYER - 2.0 * CARD_PAD;
+    pub const TILE_HEIGHT: f32 = (PLAYER - CARD_GAP) / 2.0;
+    pub const TILE_WIDTH: f32 = INNER - CARD_GAP - PLAYER;
+
+    // Things centred in a tile must start on a whole pixel: from a half one, icons
+    // that fill their box lose their last row on the monitors at scale 1.
+    const _: () = assert!(
+        (TILE_HEIGHT - BUBBLE) % 2.0 == 0.0
+            && (BUBBLE - BUBBLE_ICON) % 2.0 == 0.0
+            && (TILE_HEIGHT - PUSH_ICON) % 2.0 == 0.0,
+        "sizes centred in a tile must differ by an even number"
+    );
 }
 
-/// Calendar popup (click the clock). Position, margin, border and the panel's
-/// corner radius are the shared EDGE, POPUP_* and RADIUS; its padding and small
-/// text match the control center's.
+/// Calendar popup (click the clock). Position, margin and border are the shared
+/// EDGE and POPUP_*; its padding and small text are the control center's.
 pub mod cal {
     use super::{POPUP_BORDER, POPUP_MARGIN, RADIUS};
 
@@ -153,13 +192,15 @@ pub mod cal {
     pub const CELL: f32 = 36.0;
     /// Space around a day's rounded box inside its cell.
     pub const CELL_INSET: f32 = 2.0;
-    pub const DAY_RADIUS: f32 = RADIUS * 0.6;
+    /// The panel, its days and arrow buttons, rounder like the control center.
+    pub const PANEL_RADIUS: f32 = RADIUS * 2.0;
+    pub const DAY_RADIUS: f32 = RADIUS;
     /// Marker under a day that has tasks due.
     pub const DOT: f32 = 4.0;
     pub const DOT_GAP: f32 = 2.0;
     /// Header row: the month title between two square arrow buttons.
     pub const HEADER: f32 = 28.0;
-    pub const HEADER_RADIUS: f32 = RADIUS * 0.5;
+    pub const HEADER_RADIUS: f32 = RADIUS * 0.8;
     /// nf-fa-chevron_left / _right
     pub const PREV: &str = "\u{f053}";
     pub const NEXT: &str = "\u{f054}";
@@ -188,9 +229,52 @@ pub mod dock {
     pub const DOT: f32 = 8.0;
     pub const DOT_ACTIVE: f32 = 24.0;
     pub const GAP: f32 = 6.0;
+    /// The wave under the mouse: a dot right under it gets GROW wider and taller,
+    /// and the dock's top edge rises by RISE; less with distance, nothing from
+    /// REACH on (dots are DOT + GAP apart). RISE fills the gap to the windows
+    /// (gaps_out, hypr/modules/look.lua) without covering them.
+    pub const GROW: f32 = 12.0;
+    pub const RISE: f32 = 12.0;
+    pub const REACH: f32 = 36.0;
+    /// How much the crest clings to the dot under the mouse: 1 follows the mouse
+    /// evenly, higher holds still on a dot and hurries across the gaps.
+    pub const CLING: f32 = 3.0;
+    /// The fastest the wave follows the mouse, in px per second: after a quick
+    /// swipe it rolls out instead of dropping.
+    pub const FOLLOW: f32 = 500.0;
     /// How long the dots take to stretch and shrink.
     pub const ANIMATION_MS: u64 = 150;
     /// Dot fills: sky 35 %, hover 60 %; the active dot is ice.
     pub const DOT_FILL: &str = "#E6F0F959";
     pub const DOT_HOVER: &str = "#E6F0F999";
+}
+
+/// Volume and mic OSD: a short pill above the dock while the volume, mute or
+/// mic mute changes. Fully round like the dock, with the dock's padding and
+/// border.
+pub mod osd {
+    /// How long it stays after the last change.
+    pub const SHOW_MS: u64 = 1200;
+    /// How often the OSD service compares the audio state.
+    pub const TICK_MS: u64 = 50;
+    /// Width of the volume meter.
+    pub const METER: f32 = 140.0;
+    pub const PAD_X: f32 = super::dock::PAD_X;
+    pub const PAD_Y: f32 = super::dock::PAD_Y;
+    pub const BORDER: f32 = super::dock::BORDER;
+    /// Between the glyph and the meter or text.
+    pub const GAP: f32 = super::cc::INNER_GAP;
+}
+
+/// Volume popup (click the speaker in the bar): a pill with the OSD's padding.
+/// Position, margin and border are the shared POPUP_*.
+pub mod volume {
+    use super::{POPUP_BORDER, POPUP_MARGIN, osd};
+
+    pub const PAD_X: f32 = osd::PAD_X;
+    pub const PAD_Y: f32 = osd::PAD_Y;
+    pub const GAP: f32 = osd::GAP;
+    /// Speaker, gap and slider together.
+    pub const INNER: f32 = 240.0;
+    pub const WIDTH: f32 = INNER + 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD_X);
 }

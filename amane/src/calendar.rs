@@ -38,7 +38,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         bottom: 0,
         left: 0,
     };
-    if !Menus::read().is_open(Menu::Calendar, monitor) {
+    if !Menus::read().is_open(Menu::Calendar, monitor) || !Calendar::read().ready {
         return ui::closed_popup("amane-cal", Vertical::Top, Horizontal::Right, margin);
     }
 
@@ -72,6 +72,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .namespace("amane-cal")
         .child(ui::popup_box(
             cal::PAD,
+            cal::PANEL_RADIUS,
             Column::new(column).gap(cal::SECTION_GAP),
         ))
 }
@@ -182,11 +183,19 @@ fn day_cell(monitor: &str, calendar: &Calendar, day: Date, index: usize) -> Rect
     } else {
         (number, theme::ACCENT)
     };
-    let marker = Rectangle::new()
-        .width(cal::DOT)
-        .height(cal::DOT)
-        .radius(cal::DOT / 2.0)
-        .fill(if has_tasks { dot } else { ui::CLEAR });
+    let marker = |fill: &str| {
+        Rectangle::new()
+            .width(cal::DOT)
+            .height(cal::DOT)
+            .radius(cal::DOT / 2.0)
+            .fill(fill)
+    };
+    // a clear twin above balances the dot, so the number sits in the middle
+    let marked = children![
+        marker(ui::CLEAR),
+        number,
+        marker(if has_tasks { dot } else { ui::CLEAR })
+    ];
 
     let fill = if is_today {
         Color::from(theme::ACCENT)
@@ -202,11 +211,7 @@ fn day_cell(monitor: &str, calendar: &Calendar, day: Date, index: usize) -> Rect
         .align_child(Center, Center)
         .on_hover(hover::track(monitor, key))
         .on_click(move |_| calendar::select(day))
-        .child(
-            Column::new(children![number, marker])
-                .gap(cal::DOT_GAP)
-                .align(Center),
-        );
+        .child(Column::new(marked).gap(cal::DOT_GAP).align(Center));
     if selected && !is_today {
         day_box = day_box.border(theme::POPUP_BORDER, theme::ACCENT);
     }

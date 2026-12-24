@@ -2,6 +2,9 @@
 //! of Amane types so they can be unit-tested with real samples (no JSON: the
 //! shell can only depend on `amane` and std).
 
+use std::path::PathBuf;
+use std::time::Duration;
+
 use crate::date::Date;
 
 /// The bar's app label for a window class (Hyprland) or app id (Mango): the last
@@ -199,6 +202,53 @@ pub fn tasks(output: &str) -> Result<Vec<Task>, String> {
     Ok(tasks)
 }
 
+/// Where to get the cover a player advertises over MPRIS.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ArtSource {
+    File(PathBuf),
+    Web(String),
+}
+
+/// Only web URLs and local files with an absolute path. Each percent escape
+/// is one byte, so decode them all before reading the path as UTF-8.
+pub fn art_source(url: &str) -> Option<ArtSource> {
+    if url.starts_with("https://") || url.starts_with("http://") {
+        return Some(ArtSource::Web(url.to_owned()));
+    }
+    let path = url.strip_prefix("file://")?;
+    if !path.starts_with('/') {
+        return None;
+    }
+    let mut bytes = path.bytes();
+    let mut decoded = Vec::with_capacity(path.len());
+    while let Some(byte) = bytes.next() {
+        if byte == b'%' {
+            let high = char::from(bytes.next()?).to_digit(16)?;
+            let low = char::from(bytes.next()?).to_digit(16)?;
+            decoded.push((high * 16 + low) as u8);
+        } else {
+            decoded.push(byte);
+        }
+    }
+    Some(ArtSource::File(String::from_utf8(decoded).ok()?.into()))
+}
+
+/// The cache file's extension, from the image itself (players can omit it).
+pub fn image_ext(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("png")
+    } else if bytes.starts_with(b"\xff\xd8\xff") {
+        Some("jpg")
+    } else {
+        None
+    }
+}
+
+/// Fraction played, or no progress line when the player gives no length.
+pub fn progress(position: Duration, length: Duration) -> Option<f32> {
+    (!length.is_zero()).then(|| position.div_duration_f32(length).clamp(0.0, 1.0))
+}
+
 /// Speaker glyph: muted or 0 → off, below 50 → low, else high.
 pub fn volume_glyph(volume: u8, muted: bool) -> &'static str {
     if muted || volume == 0 {
@@ -208,6 +258,108 @@ pub fn volume_glyph(volume: u8, muted: bool) -> &'static str {
     } else {
         "\u{f028}"
     }
+}
+
+/// Brightness glyph for a level of 0..=1, a sun that fills up: hollow, half
+/// (from a third), full (from two thirds). nf-md-brightness_5 / _6 / _7.
+pub fn brightness_glyph(level: f32) -> &'static str {
+    if level < 1.0 / 3.0 {
+        "\u{f00de}"
+    } else if level < 2.0 / 3.0 {
+        "\u{f00df}"
+    } else {
+        "\u{f00e0}"
+    }
+}
+
+/// Apps recording a microphone right now, each once, in the order
+/// `pactl list source-outputs` lists them. `sources` is `pactl list short
+/// sources` (tab-separated: index, name, ...), `outputs` is `pactl list
+/// source-outputs`; both read with LC_ALL=C (pactl's text is localised).
+///
+/// A capture stream counts unless it records a sink's `.monitor` (desktop
+/// audio, not the mic), is a level meter (`stream.monitor = "true"`, which
+/// PipeWire sets for pavucontrol's and mixers' peak meters) or is corked
+/// (paused). A stream on a source missing from `sources` (one that came and
+/// went between the two calls) doesn't count; the next event reads again.
+/// The name is `application.name`, else `application.process.binary`, else
+/// "Unknown app".
+pub fn mic_users(sources: &str, outputs: &str) -> Vec<String> {
+    let mics: Vec<&str> = sources
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split('\t');
+            let index = fields.next()?.trim();
+            let name = fields.next()?.trim();
+            (!name.ends_with(".monitor")).then_some(index)
+        })
+        .collect();
+
+    let mut streams: Vec<SourceOutput<'_>> = Vec::new();
+    for line in outputs.lines() {
+        if line.starts_with("Source Output #") {
+            streams.push(SourceOutput::default());
+            continue;
+        }
+        let Some(stream) = streams.last_mut() else {
+            continue;
+        };
+        let line = line.trim();
+        if let Some(index) = line.strip_prefix("Source: ") {
+            stream.source = Some(index.trim());
+        } else if let Some(corked) = line.strip_prefix("Corked: ") {
+            stream.corked = corked.trim() == "yes";
+        } else if let Some(value) = property(line, "stream.monitor") {
+            stream.level_meter = value == "true";
+        } else if let Some(name) = property(line, "application.name") {
+            stream.name = Some(name);
+        } else if let Some(binary) = property(line, "application.process.binary") {
+            stream.binary = Some(binary);
+        }
+    }
+
+    let mut apps: Vec<String> = Vec::new();
+    for stream in &streams {
+        let on_mic = stream.source.is_some_and(|index| mics.contains(&index));
+        if !on_mic || stream.corked || stream.level_meter {
+            continue;
+        }
+        let app = stream.name.or(stream.binary).unwrap_or("Unknown app");
+        if !apps.iter().any(|seen| seen == app) {
+            apps.push(app.to_owned());
+        }
+    }
+    apps
+}
+
+/// Whether a `pactl subscribe` line (LC_ALL=C) can change `mic_users`: any
+/// capture stream (source-output) or server event (default source), and a
+/// source coming or going. A source's `change` (its volume, which call apps'
+/// auto gain moves all the time) can't, so it's skipped.
+pub fn mic_event(line: &str) -> bool {
+    line.contains(" on source-output ")
+        || line.contains(" on server")
+        || (line.contains(" on source ") && !line.starts_with("Event 'change'"))
+}
+
+/// The parts of one `pactl list source-outputs` block that `mic_users` needs.
+#[derive(Debug, Default)]
+struct SourceOutput<'a> {
+    /// Index of the source it records.
+    source: Option<&'a str>,
+    corked: bool,
+    /// `stream.monitor = "true"`: a peak / level meter, not a recording.
+    level_meter: bool,
+    name: Option<&'a str>,
+    binary: Option<&'a str>,
+}
+
+/// The value of a property line `key = "value"` (quotes removed), if `line`
+/// is that property.
+fn property<'a>(line: &'a str, key: &str) -> Option<&'a str> {
+    line.strip_prefix(key)?
+        .strip_prefix(" = \"")?
+        .strip_suffix('"')
 }
 
 #[cfg(test)]
@@ -327,11 +479,71 @@ mod tests {
     }
 
     #[test]
+    fn cover_files() {
+        assert_eq!(
+            art_source("file:///tmp/cover.png"),
+            Some(ArtSource::File("/tmp/cover.png".into()))
+        );
+        assert_eq!(
+            art_source("file:///tmp/Canci%C3%B3n%20cover.jpg"),
+            Some(ArtSource::File("/tmp/Canción cover.jpg".into()))
+        );
+        for url in [
+            "file:///tmp/%xy",
+            "file:///tmp/%2",
+            "file:///tmp/%FF",
+            "file://relative",
+            "cover.png",
+            "ftp://example.org/cover.png",
+            "data:image/png;base64,",
+            "",
+        ] {
+            assert_eq!(art_source(url), None, "{url}");
+        }
+    }
+
+    #[test]
+    fn web_covers() {
+        for url in ["http://example.org/a%20b.jpg", "https://example.org/art"] {
+            assert_eq!(art_source(url), Some(ArtSource::Web(url.into())));
+        }
+    }
+
+    #[test]
+    fn image_signatures() {
+        assert_eq!(image_ext(b"\x89PNG\r\n\x1a\n..."), Some("png"));
+        assert_eq!(image_ext(b"\xff\xd8\xff\xe0"), Some("jpg"));
+        assert_eq!(image_ext(b"\x89PNG"), None);
+        assert_eq!(image_ext(b"\xff\xd8"), None);
+        assert_eq!(image_ext(b"GIF89a"), None);
+        assert_eq!(image_ext(b""), None);
+    }
+
+    #[test]
+    fn track_progress() {
+        let second = Duration::from_secs(1);
+        assert_eq!(progress(second, Duration::ZERO), None);
+        assert_eq!(progress(Duration::ZERO, second), Some(0.0));
+        assert_eq!(progress(Duration::from_millis(500), second), Some(0.5));
+        assert_eq!(progress(second * 2, second), Some(1.0));
+    }
+
+    #[test]
     fn volume_glyphs() {
         assert_eq!(volume_glyph(0, false), "\u{f026}");
         assert_eq!(volume_glyph(80, true), "\u{f026}");
         assert_eq!(volume_glyph(49, false), "\u{f027}");
         assert_eq!(volume_glyph(50, false), "\u{f028}");
+    }
+
+    #[test]
+    fn brightness_glyphs() {
+        assert_eq!(brightness_glyph(0.0), "\u{f00de}");
+        assert_eq!(brightness_glyph(0.33), "\u{f00de}");
+        assert_eq!(brightness_glyph(0.34), "\u{f00df}");
+        assert_eq!(brightness_glyph(0.66), "\u{f00df}");
+        assert_eq!(brightness_glyph(0.67), "\u{f00e0}");
+        assert_eq!(brightness_glyph(1.0), "\u{f00e0}");
     }
 
     #[test]
@@ -370,5 +582,124 @@ mod tests {
         assert_eq!(mango_appid(r#"{"id":null,"title":null,"appid":null}"#), "");
         assert_eq!(mango_appid(r#"{"error":"no focused client"}"#), "");
         assert_eq!(mango_appid(""), "");
+    }
+
+    /// `pactl list short sources` from pulseaudio 17 on the box: a null sink's
+    /// monitor and a null source named "mic".
+    const SOURCES: &str = "0\tnull.monitor\tmodule-null-sink.c\ts16le 2ch 44100Hz\tRUNNING\n\
+                           1\tmic\tmodule-null-source.c\ts16le 2ch 44100Hz\tRUNNING\n";
+
+    #[test]
+    fn mic_users_pulseaudio_sample() {
+        // pulseaudio 17: `parecord -d mic --client-name=TestCall` and a plain
+        // `parecord -d null.monitor` (desktop audio: not the mic)
+        let outputs = "Source Output #0\n\
+            \tDriver: protocol-native.c\n\
+            \tOwner Module: 0\n\
+            \tClient: 2\n\
+            \tSource: 1\n\
+            \tSample Specification: s16le 2ch 44100Hz\n\
+            \tChannel Map: front-left,front-right\n\
+            \tFormat: pcm, format.sample_format = \"\\\"s16le\\\"\"  format.rate = \"44100\"  format.channels = \"2\"  format.channel_map = \"\\\"front-left,front-right\\\"\"\n\
+            \tCorked: no\n\
+            \tMute: no\n\
+            \tVolume: front-left: 65536 / 100% / 0.00 dB,   front-right: 65536 / 100% / 0.00 dB\n\
+            \t        balance 0.00\n\
+            \tBuffer Latency: 0 usec\n\
+            \tSource Latency: 1226033 usec\n\
+            \tResample method: n/a\n\
+            \tProperties:\n\
+            \t\tapplication.name = \"TestCall\"\n\
+            \t\tmedia.format = \"WAV (Microsoft)\"\n\
+            \t\tmedia.name = \"/dev/null\"\n\
+            \t\tnative-protocol.peer = \"UNIX socket client\"\n\
+            \t\tnative-protocol.version = \"35\"\n\
+            \t\tapplication.process.id = \"74129\"\n\
+            \t\tapplication.process.user = \"root\"\n\
+            \t\tapplication.process.binary = \"pacat\"\n\
+            \t\tapplication.language = \"C\"\n\
+            \n\
+            Source Output #1\n\
+            \tDriver: protocol-native.c\n\
+            \tOwner Module: 0\n\
+            \tClient: 3\n\
+            \tSource: 0\n\
+            \tCorked: no\n\
+            \tMute: no\n\
+            \tSource Latency: 0 usec\n\
+            \tProperties:\n\
+            \t\tmedia.format = \"WAV (Microsoft)\"\n\
+            \t\tapplication.name = \"parecord\"\n\
+            \t\tapplication.process.binary = \"pacat\"\n";
+        assert_eq!(mic_users(SOURCES, outputs), ["TestCall"]);
+    }
+
+    /// One source-output block on `source`, with extra lines.
+    fn stream(id: u32, source: u32, corked: &str, properties: &str) -> String {
+        format!(
+            "Source Output #{id}\n\tSource: {source}\n\tCorked: {corked}\n\tProperties:\n{properties}\n"
+        )
+    }
+
+    #[test]
+    fn mic_users_skip_level_meters() {
+        // pipewire-pulse marks pavucontrol's peak meters as stream.monitor
+        let meter = stream(
+            7,
+            1,
+            "no",
+            "\t\tapplication.name = \"pavucontrol\"\n\t\tstream.monitor = \"true\"",
+        );
+        assert!(mic_users(SOURCES, &meter).is_empty());
+    }
+
+    #[test]
+    fn mic_users_skip_corked() {
+        let paused = stream(3, 1, "yes", "\t\tapplication.name = \"Firefox\"");
+        assert!(mic_users(SOURCES, &paused).is_empty());
+    }
+
+    #[test]
+    fn mic_users_name_fallbacks() {
+        let outputs = [
+            stream(1, 1, "no", "\t\tapplication.process.binary = \"arecord\""),
+            stream(2, 1, "no", "\t\tmedia.name = \"capture\""),
+        ]
+        .concat();
+        assert_eq!(mic_users(SOURCES, &outputs), ["arecord", "Unknown app"]);
+    }
+
+    #[test]
+    fn mic_users_once_per_app_in_order() {
+        let outputs = [
+            stream(4, 1, "no", "\t\tapplication.name = \"Firefox\""),
+            stream(5, 1, "no", "\t\tapplication.name = \"Discord\""),
+            stream(6, 1, "no", "\t\tapplication.name = \"Firefox\""),
+        ]
+        .concat();
+        assert_eq!(mic_users(SOURCES, &outputs), ["Firefox", "Discord"]);
+    }
+
+    #[test]
+    fn mic_users_unknown_source_and_empty() {
+        let gone = stream(8, 9, "no", "\t\tapplication.name = \"Firefox\"");
+        assert!(mic_users(SOURCES, &gone).is_empty());
+        assert!(mic_users(SOURCES, "").is_empty());
+        assert!(mic_users("", "").is_empty());
+    }
+
+    #[test]
+    fn mic_events() {
+        // pactl 17 `subscribe` lines
+        assert!(mic_event("Event 'new' on source-output #2"));
+        assert!(mic_event("Event 'change' on source-output #2"));
+        assert!(mic_event("Event 'remove' on source-output #2"));
+        assert!(mic_event("Event 'new' on source #3"));
+        assert!(mic_event("Event 'remove' on source #3"));
+        assert!(mic_event("Event 'change' on server #4294967295"));
+        assert!(!mic_event("Event 'change' on source #1"));
+        assert!(!mic_event("Event 'new' on client #7"));
+        assert!(!mic_event("Event 'change' on sink-input #4"));
+        assert!(!mic_event("Event 'change' on sink #0"));
     }
 }

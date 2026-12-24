@@ -20,6 +20,9 @@
 
   --radius: 10px;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  /* ink 45 %, like Amane's popups; must stay above popups_ignorealpha
+   * (hypr/modules/look.lua) or Hyprland won't blur behind it */
+  --menu-glass: rgba(5, 8, 11, 0.45);
 }
 
 /* UI text (tab titles, menus, dialogs, toasts) in the terminal's font. The
@@ -32,6 +35,10 @@ popover {
 
 /* right-click menu, like Amane's power/Go menus */
 popover > contents {
+  background-color: var(--menu-glass);
+  /* GTK announces this box as the region to blur, so the shadow stays clear;
+   * Hyprland sets the strength */
+  backdrop-filter: blur(20px);
   padding: 5px;
   border-radius: var(--radius);
   border: 1px solid var(--border-color);

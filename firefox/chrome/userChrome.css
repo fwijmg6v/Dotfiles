@@ -27,6 +27,7 @@
   --ice-charcoal: #0F151A;
   --ice-border: #161D23;
   --ice-steel: #6C7D8B;
+  --ice-dim: #8DA0B0; /* ansi 12 */
   --ice-sky: #E6F0F9;
   --ice-ice: #BDE1FF;
   --ice-line: rgba(230, 240, 249, 0.10); /* same hairline as ghostty/custom.css */
@@ -78,6 +79,12 @@
 
   /* behind the page while it loads */
   --tabpanel-background-color: var(--ice-ink) !important;
+}
+
+/* the hint in an empty address bar; Firefox only has it as faded text */
+.urlbar-input::placeholder {
+  color: var(--ice-dim) !important;
+  opacity: 1 !important;
 }
 
 /* the one glass layer, under the tab strip, toolbars and sidebar */

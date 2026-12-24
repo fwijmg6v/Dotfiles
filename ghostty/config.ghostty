@@ -3,8 +3,8 @@ background = #05080B
 foreground = #E6F0F9
 cursor-color = #BDE1FF
 cursor-text  = #05080B
-selection-background = #0F151A
-selection-foreground = #BDE1FF
+selection-background = #BDE1FF
+selection-foreground = #05080B
 
 # normal
 palette = 0=#05080B
@@ -16,7 +16,7 @@ palette = 5=#D19CE9
 palette = 6=#BDE1FF
 palette = 7=#E6F0F9
 # bright
-palette = 8=#0F151A
+palette = 8=#6C7D8B
 palette = 9=#FFB3B9
 palette = 10=#ABDEA0
 palette = 11=#ECC980
@@ -30,7 +30,9 @@ palette = 15=#F4F8FB
 # Ghostty (hypr/modules/windowrules.lua) and blurs behind it
 background-opacity = 0.66
 background-blur = true
-
+# unfocused splits: an ink layer on top, stronger with a lower opacity
+unfocused-split-fill = #05080B
+unfocused-split-opacity = 0.8
 
 # font and window
 font-family = "JetBrainsMono Nerd Font"
@@ -110,3 +112,9 @@ keybind = ctrl+alt+equal=equalize_splits
 # r = rename the tab (needs ghostty 1.3+). Default ctrl+shift+page_up/down moves a tab
 keybind = ctrl+shift+o=toggle_tab_overview
 keybind = ctrl+shift+r=prompt_tab_title
+
+# pressed by Hyprland for `nvide` (fish/functions/nvide.fish), not by hand: a new
+# split on the left, which then takes the focus, and the old one shrunk to what
+# is 22 % on the laptop screen (the amount is in pixels, so more on wider ones)
+keybind = performable:ctrl+alt+shift+super+]=new_split:left
+keybind = chain=resize_split:right,440

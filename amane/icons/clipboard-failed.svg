@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="-11.5 0 122 122">
+<!-- Clipboard not sent: an exclamation mark instead of the arrow -->
+<g fill="none" stroke="#E6F0F9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#E6F0F9" d="M40.1 2.6h42.2a14.2 14.2 0 0 1 14.2 14.2v67.7a14.2 14.2 0 0 1-14.2 14.2h-9V37.3a14.2 14.2 0 0 0-14.2-14.2H25.9v-6.3a14.2 14.2 0 0 1 14.2-14.2zM48.9 7a5.7 5.7 0 0 0 0 11.4h24.5a5.7 5.7 0 0 0 0-11.4z"/>
+  <rect x="2.7" y="23.1" width="70.6" height="96.1" rx="14.2"/>
+  <path stroke-width="7.2" d="M38 47v31M38 95.2v.1"/>
+</g>
+</svg>

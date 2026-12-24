@@ -1,4 +1,4 @@
--- ice_mono for nvim (palette.toml names). Roles: steel comments, slate
+-- ice_mono for nvim (palette.toml names). Roles: dim comments, slate
 -- identifiers, sky text, ice strings and accents, focus functions, magenta
 -- keywords, yellow constants and types, coral errors.
 
@@ -16,6 +16,7 @@ local palette = {
 	border = "#161D23",
 	inactive = "#262F36",
 	steel = "#6C7D8B",
+	dim = "#8DA0B0", -- comments (ansi 12)
 	slate = "#A4B9CB",
 	secondary = "#C3D5E5", -- parameters, punctuation
 	sky = "#E6F0F9",
@@ -82,7 +83,7 @@ hl(0, "ModeMsg",      { fg = palette.slate })
 hl(0, "MoreMsg",      { fg = palette.ice })
 
 -- Syntax
-hl(0, "Comment",       { fg = palette.steel, italic = true })
+hl(0, "Comment",       { fg = palette.dim, italic = true })
 hl(0, "Constant",      { fg = palette.yellow })
 hl(0, "String",        { fg = palette.ice })
 hl(0, "Character",     { fg = palette.ice })
@@ -111,7 +112,7 @@ hl(0, "Special",       { fg = palette.focus })
 hl(0, "SpecialChar",   { fg = palette.focus })
 hl(0, "Tag",           { fg = palette.magenta })
 hl(0, "Delimiter",     { fg = palette.secondary })
-hl(0, "SpecialComment", { fg = palette.steel, italic = true, bold = true })
+hl(0, "SpecialComment", { fg = palette.dim, italic = true, bold = true })
 hl(0, "Debug",         { fg = palette.coral })
 hl(0, "Underlined",    { underline = true, fg = palette.ice })
 hl(0, "Ignore",        { fg = palette.inactive })
@@ -191,17 +192,6 @@ hl(0, "BlinkCmpLabel",         { fg = palette.sky })
 hl(0, "BlinkCmpLabelMatch",    { fg = palette.focus, bold = true })
 hl(0, "BlinkCmpLabelDetail",   { fg = palette.steel })
 hl(0, "BlinkCmpKind",          { fg = palette.slate })
-
--- snacks.nvim
--- Pickers and the file tree (<leader>t) sit on the editor background. Every
--- picker window links to SnacksPicker, which would otherwise be NormalFloat.
-hl(0, "SnacksPicker",       { fg = palette.sky, bg = canvas })
-hl(0, "SnacksPickerBorder", { fg = palette.border, bg = canvas })
-hl(0, "SnacksPickerTitle",  { fg = palette.ice, bg = canvas, bold = true })
-hl(0, "SnacksPickerFooter", { fg = palette.steel, bg = canvas })
-hl(0, "SnacksNotifierInfo",  { fg = palette.slate })
-hl(0, "SnacksNotifierWarn",  { fg = palette.yellow })
-hl(0, "SnacksNotifierError", { fg = palette.coral })
 
 -- dadbod-ui
 hl(0, "db_ui_saved_query_name", { fg = palette.ice, bold = true })

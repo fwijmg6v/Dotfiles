@@ -1,6 +1,6 @@
--- Amane layer namespaces (amane/src): the popups are power, go, cc and cal; scrim is
--- the invisible click-away layer under them.
-local AMANE_POPUPS = "power|go|cc|cal"
+-- Amane layer namespaces (amane/src): the popups are power, go, cc, cal, volume
+-- and osd (volume keys); scrim is the invisible click-away layer under them.
+local AMANE_POPUPS = "power|go|cc|cal|volume|osd"
 -- alpha below which blur skips a layer's pixels: the transparent margins around
 -- the dock pill and popups (Amane's fills must stay above this)
 local BLUR_IGNORE_ALPHA = 0.3
