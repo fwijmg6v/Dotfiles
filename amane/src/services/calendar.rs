@@ -3,7 +3,8 @@
 //!
 //! Nothing polls: each time the popup opens, a short-lived thread reads today's
 //! date and reloads the tasks (Taskwarrior takes tens of milliseconds, too slow
-//! for the drawing thread). Only the very first `new()` asks `date` on the
+//! for the drawing thread). The popup waits for them, at most HOLD, so it shows
+//! up at its final height instead of growing. Only the very first `new()` asks `date` on the
 //! drawing thread (about a millisecond, once), so the first frame already shows
 //! the right month. Read-only: the popup never changes tasks.
 //!
@@ -26,6 +27,9 @@ const FALLBACK_TODAY: Date = Date {
     day: 1,
 };
 
+/// Longest the popup waits for its tasks; after that it opens without them.
+const HOLD: Duration = Duration::from_millis(250);
+
 pub struct Calendar {
     pub today: Date,
     /// First day of the month on screen.
@@ -37,6 +41,8 @@ pub struct Calendar {
     pub problem: Option<String>,
     /// False until the first load finishes.
     pub loaded: bool,
+    /// The opened popup can show: its tasks are in, or HOLD is over.
+    pub ready: bool,
     /// Counts openings; a load only lands if no newer one started meanwhile.
     load: u64,
     /// Scroll not yet turned into a month step (touchpads send fractions).
@@ -63,6 +69,7 @@ impl Calendar {
             tasks: Vec::new(),
             problem: None,
             loaded: false,
+            ready: false,
             load: 0,
             scroll: 0.0,
         }
@@ -97,16 +104,29 @@ impl Calendar {
     }
 }
 
-/// The popup opened: back to today, and on a thread read the date (it may be
-/// a new day) and reload the tasks; the previous list stays up until then.
+/// The popup is about to open: back to today, and on a thread read the date (it
+/// may be a new day) and reload the tasks. Until then, or for HOLD, it isn't
+/// `ready`; past HOLD it shows the previous list.
 pub fn open() {
     let load = {
         let mut calendar = Calendar::write();
         calendar.reset_to_today();
         calendar.scroll = 0.0;
         calendar.load += 1;
+        calendar.ready = false;
         calendar.load
     };
+    thread::spawn(move || {
+        thread::sleep(HOLD);
+        let waiting = {
+            let calendar = Calendar::read();
+            calendar.load == load && !calendar.ready
+        };
+        if waiting {
+            let mut calendar = Calendar::write();
+            calendar.ready |= calendar.load == load; // unless reopened just now
+        }
+    });
     thread::spawn(move || {
         let today = today();
         let tasks = parse::tasks(&amane::output(&format!(
@@ -132,6 +152,7 @@ pub fn open() {
             }
         }
         calendar.loaded = true;
+        calendar.ready = true;
     });
 }
 
