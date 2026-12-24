@@ -260,6 +260,6 @@ pub mod volume {
     pub const PAD_Y: f32 = osd::PAD_Y;
     pub const GAP: f32 = osd::GAP;
     /// Speaker, gap and slider together.
-    pub const INNER: f32 = 200.0;
+    pub const INNER: f32 = 240.0;
     pub const WIDTH: f32 = INNER + 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD_X);
 }

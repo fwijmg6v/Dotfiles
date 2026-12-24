@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn volume_menu_under_speaker() {
-        // centre 10 + (17 × 7.8 + 20) + 36 + 6 + 6.6 = 211.2; half the window 119
-        assert_eq!(volume_menu_right("Thu 24 Dec  00:19"), 92);
+        // centre 10 + (17 × 7.8 + 20) + 36 + 6 + 6.6 = 211.2; half the window 139
+        assert_eq!(volume_menu_right("Thu 24 Dec  00:19"), 72);
     }
 }
