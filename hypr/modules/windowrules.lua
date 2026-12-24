@@ -1,6 +1,6 @@
--- Amane layer namespaces (amane/src): the popups are power, go, cc and cal; scrim is
--- the invisible click-away layer under them.
-local AMANE_POPUPS = "power|go|cc|cal"
+-- Amane layer namespaces (amane/src): the popups are power, go, cc, cal and osd
+-- (the volume pop-up); scrim is the invisible click-away layer under them.
+local AMANE_POPUPS = "power|go|cc|cal|osd"
 -- alpha below which blur skips a layer's pixels: the transparent margins around
 -- the dock pill and popups (Amane's fills must stay above this)
 local BLUR_IGNORE_ALPHA = 0.3
@@ -51,11 +51,11 @@ hl.layer_rule({
 	ignore_alpha = BLUR_IGNORE_ALPHA,
 })
 
--- popups and the volume pop-up (osd) appear and vanish instantly, like menus
--- (the layer animation played as a slide from the corner)
+-- popups appear and vanish instantly, like menus (the layer animation played as
+-- a slide from the corner)
 hl.layer_rule({
 	name = "amane-popups-instant",
-	match = { namespace = "amane-(" .. AMANE_POPUPS .. "|scrim|osd)" },
+	match = { namespace = "amane-(" .. AMANE_POPUPS .. "|scrim)" },
 	no_anim = true,
 })
 

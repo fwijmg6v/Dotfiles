@@ -16,7 +16,7 @@ pub const INK: &str = "#05080B"; // text on ice
 
 // Translucent fills; Hyprland's layer blur frosts them, so their alpha must stay
 // above the blur rule's ignore_alpha (0.3, hypr/modules/windowrules.lua).
-pub const BAR_BG: &str = "#05080B73"; // ink 45 %: bar, dock, menus, panel
+pub const BAR_BG: &str = "#05080B73"; // ink 45 %: bar, dock, menus, panel, volume pop-up
 pub const HOVER: &str = "#E6F0F91F"; // sky 12 %
 pub const CARD: &str = "#E6F0F91A"; // sky 10 %
 pub const LINE: &str = "#E6F0F91A"; // sky 10 %: borders, separators
@@ -248,7 +248,4 @@ pub mod osd {
     pub const BORDER: f32 = super::dock::BORDER;
     /// Between the glyph, the meter and the number.
     pub const GAP: f32 = super::cc::INNER_GAP;
-    /// Ink 86 % (Hyprland's active_opacity, Firefox's --ice-glass): denser than
-    /// BAR_BG, because no blur rule covers the OSD's namespace yet.
-    pub const BG: &str = "#05080BDB";
 }
