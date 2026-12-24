@@ -103,7 +103,7 @@ pub mod slider {
     pub const TRACK: f32 = 6.0;
     /// Hit area around the track, so it's easy to grab.
     pub const HEIGHT: f32 = 22.0;
-    pub const TRACK_BG: &str = "#E6F0F940"; // sky 25 %
+    pub const TRACK_BG: &str = "#E6F0F926"; // sky 15 %
 }
 
 /// Control center. Position, margin and border are the shared EDGE and POPUP_*;
