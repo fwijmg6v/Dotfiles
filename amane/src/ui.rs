@@ -7,6 +7,7 @@ use amane::{
     Rectangle, Start, Text, Vertical, Weight, Widget,
 };
 
+use crate::services::focus;
 use crate::{hover, theme};
 
 /// The shell's folder (`amane/`), found from this source file's path. The
@@ -138,6 +139,10 @@ pub const CLEAR: &str = "#00000000";
 /// and margins (`vertical`, `horizontal`, `margin`): with no anchor it sat in
 /// the screen centre, and Hyprland animated each opening as a slide across the
 /// screen to the popup's real place.
+///
+/// On Mango it stays mapped, as that one clear pixel: wlroots forgets the
+/// configures it sent when a layer unmaps and then ends the connection when Amane
+/// acknowledges one, so closing one popup and opening another killed the shell.
 pub fn closed_popup(
     namespace: &'static str,
     vertical: Vertical,
@@ -153,7 +158,7 @@ pub fn closed_popup(
         .layer(Layer::Overlay)
         .keyboard(Keyboard::None)
         .click_through()
-        .visible(false)
+        .visible(focus::on_mango())
         .namespace(namespace)
         .child(Rectangle::new().width(Parent).height(Parent).fill(CLEAR))
 }

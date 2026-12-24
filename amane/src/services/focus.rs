@@ -19,7 +19,7 @@ const HYPRLAND_EVENTS: &str = "socat -u \
 const MANGO_EVENTS: &str = "mmsg watch focusing-client 2>/dev/null";
 
 /// Mango sets this for everything it starts (the path of its IPC socket).
-fn on_mango() -> bool {
+pub fn on_mango() -> bool {
     std::env::var_os("MANGO_INSTANCE_SIGNATURE").is_some()
 }
 
