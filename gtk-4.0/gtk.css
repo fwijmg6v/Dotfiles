@@ -86,3 +86,7 @@
   --warning-bg-color: @warning_bg_color;
   --error-bg-color: @error_bg_color;
 }
+
+/* Hyprland makes windows see-through (active_opacity), but since GTK 4.24 it only
+ * blurs what GTK asks for: ask for the whole window */
+window { backdrop-filter: blur(20px); }
