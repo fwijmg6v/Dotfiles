@@ -229,6 +229,10 @@ pub mod dock {
     pub const DOT: f32 = 8.0;
     pub const DOT_ACTIVE: f32 = 24.0;
     pub const GAP: f32 = 6.0;
+    /// Under the mouse a dot gets this much wider and taller, the ones beside it
+    /// this fraction of that. It has to fit in the pill, whose height is fixed.
+    pub const GROW: f32 = 6.0;
+    pub const GROW_BESIDE: f32 = 0.35;
     /// How long the dots take to stretch and shrink.
     pub const ANIMATION_MS: u64 = 150;
     /// Dot fills: sky 35 %, hover 60 %; the active dot is ice.
