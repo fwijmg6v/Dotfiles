@@ -62,7 +62,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
             Rectangle::new()
                 .width(Parent)
                 .height(Parent)
-                .fill(osd::BG)
+                .fill(theme::BAR_BG)
                 .radius(height / 2.0) // a pill, like the dock
                 .border(osd::BORDER, theme::INACTIVE_BORDER)
                 .padding(Padding {
