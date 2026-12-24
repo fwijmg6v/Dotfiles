@@ -30,9 +30,10 @@ color_aliases = { "ink" = "#05080B", "charcoal" = "#0F151A", "border" = "#161D23
 "mail.sidebar_divider" = { fg = "$border", bg = "Default" }
 "mail.sidebar_unread_count" = { fg = "$ice", bg = "Default" }
 "mail.sidebar_index" = { fg = "$steel", bg = "Default" }
-"mail.sidebar_highlighted" = { fg = "$ink", bg = "$ice" }
-"mail.sidebar_highlighted_unread_count" = { fg = "$ink", bg = "$ice", attrs = "Bold" }
-"mail.sidebar_highlighted_index" = { fg = "$ink", bg = "$ice" }
+# the open folder like yazi's selected row; only the selected mail is a solid ice block
+"mail.sidebar_highlighted" = { fg = "$ice", bg = "$border", attrs = "Bold" }
+"mail.sidebar_highlighted_unread_count" = { fg = "$ice", bg = "$border", attrs = "Bold" }
+"mail.sidebar_highlighted_index" = { fg = "$ice", bg = "$border" }
 "mail.sidebar_highlighted_account" = { fg = "$ice", bg = "Default", attrs = "Bold" }
 "mail.sidebar_highlighted_account_unread_count" = { fg = "$ice", bg = "Default" }
 "mail.sidebar_highlighted_account_index" = { fg = "$steel", bg = "Default" }
