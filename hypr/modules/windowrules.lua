@@ -51,11 +51,11 @@ hl.layer_rule({
 	ignore_alpha = BLUR_IGNORE_ALPHA,
 })
 
--- popups appear and vanish instantly, like menus (the layer animation played as
--- a slide from the corner)
+-- popups and the volume pop-up (osd) appear and vanish instantly, like menus
+-- (the layer animation played as a slide from the corner)
 hl.layer_rule({
 	name = "amane-popups-instant",
-	match = { namespace = "amane-(" .. AMANE_POPUPS .. "|scrim)" },
+	match = { namespace = "amane-(" .. AMANE_POPUPS .. "|scrim|osd)" },
 	no_anim = true,
 })
 
