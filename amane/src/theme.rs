@@ -236,6 +236,12 @@ pub mod dock {
     pub const GROW: f32 = 12.0;
     pub const RISE: f32 = 12.0;
     pub const REACH: f32 = 36.0;
+    /// How much the crest clings to the dot under the mouse: 1 follows the mouse
+    /// evenly, higher holds still on a dot and hurries across the gaps.
+    pub const CLING: f32 = 3.0;
+    /// The fastest the wave follows the mouse, in px per second: after a quick
+    /// swipe it rolls out instead of dropping.
+    pub const FOLLOW: f32 = 500.0;
     /// How long the dots take to stretch and shrink.
     pub const ANIMATION_MS: u64 = 150;
     /// Dot fills: sky 35 %, hover 60 %; the active dot is ice.

@@ -65,8 +65,9 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     let mut dots = dots(&monitor.name);
     let resting: Vec<f32> = dots.iter().map(|dot| dot.width).collect();
     let (resting_width, resting_height) = pill_size(&resting);
+    let mouse = resting_width / 2.0 + DockAnimation::read().mouse(&monitor.name);
     let wave = Wave {
-        crest: DockAnimation::read().mouse(&monitor.name),
+        crest: (cling(mouse, &resting) / resting_width).clamp(0.0, 1.0),
         strength: hover::amount(&monitor.name, HOVER_KEY),
         resting_width,
     };
@@ -102,13 +103,14 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .fill(theme::BAR_BG)
         .stroke(dock::BORDER, theme::INACTIVE_BORDER);
     let name = monitor.name.clone();
+    let up = wave.strength > 0.0;
     let body = Rectangle::new()
         .width(width)
         .height(height)
         .on_hover(hover::track(&monitor.name, HOVER_KEY))
-        // as a fraction, so the dock getting wider doesn't move the wave
+        // from the middle, so the dock getting wider doesn't move the wave
         .on_move(move |point| {
-            dock_animation::mouse_moved(&name, (point.x / width).clamp(0.0, 1.0));
+            dock_animation::mouse_moved(&name, point.x - width / 2.0, up);
         })
         .child(Stack::new(children![
             Canvas::new()
@@ -236,6 +238,22 @@ fn centres(widths: &[f32]) -> Vec<f32> {
         .collect()
 }
 
+/// Where the crest goes for the mouse at `x`, both in px across a resting dock with
+/// dots of these widths. Near the middle of a dot it hardly moves, so the dots,
+/// which move against the mouse as the wave passes, hold still to be clicked.
+fn cling(x: f32, widths: &[f32]) -> f32 {
+    let (total, _) = pill_size(widths);
+    for (width, across) in widths.iter().zip(centres(widths)) {
+        let centre = across * total;
+        let half = (width + dock::GAP) / 2.0;
+        let t = (x - centre) / half; // -1 to 1 from halfway one gap to halfway the next
+        if t.abs() < 1.0 {
+            return centre + half * t.signum() * t.abs().powf(dock::CLING);
+        }
+    }
+    x // in the padding at the ends
+}
+
 /// More than all dots together can grow: one GROW per dot on one side's reach,
 /// plus one.
 fn widest_wave() -> f32 {
@@ -291,7 +309,7 @@ pub fn pill_size(widths: &[f32]) -> (f32, f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Wave, centres, outline, pill_size, widest_wave};
+    use super::{Wave, centres, cling, outline, pill_size, widest_wave};
     use crate::theme::dock;
 
     const REST: f32 = 30.0;
@@ -311,6 +329,23 @@ mod tests {
         assert!(wave.at(0.5) > wave.at(0.6) && wave.at(0.6) > wave.at(0.7));
         assert!((wave.at(0.4) - wave.at(0.6)).abs() < 1e-4);
         assert!(wave.at(0.9).abs() < f32::EPSILON); // 40 px away
+    }
+
+    #[test]
+    fn crest_clings_to_dots_without_jumps() {
+        let widths = [8.0, 24.0, 8.0, 8.0];
+        let (total, _) = pill_size(&widths);
+        for across in centres(&widths) {
+            let centre = across * total;
+            assert!((cling(centre, &widths) - centre).abs() < 1e-3);
+            assert!((cling(centre + 3.0, &widths) - centre).abs() < 1.0); // holds still
+        }
+        let mut last = cling(0.0, &widths);
+        for tenth in 1..=(total * 10.0) as usize {
+            let crest = cling(tenth as f32 / 10.0, &widths);
+            assert!(crest >= last - 1e-3 && crest - last < 0.5, "{tenth}");
+            last = crest;
+        }
     }
 
     #[test]
