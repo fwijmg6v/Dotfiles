@@ -178,9 +178,10 @@ function M.render()
 	local buf = vim.api.nvim_win_get_buf(win)
 
 	local segments = {}
-	local function add(bg, fg, text)
+	-- in a narrow window the segment with the highest `drop` goes first
+	local function add(bg, fg, text, drop)
 		if text then
-			segments[#segments + 1] = { bg = bg, fg = fg, text = text }
+			segments[#segments + 1] = { bg = bg, fg = fg, text = text, drop = drop }
 		end
 	end
 
@@ -190,14 +191,23 @@ function M.render()
 	local slot = number and number .. " " or ""
 	add(palette.charcoal, mode_info[2], " " .. slot .. mode_info[1]) -- Arch logo, as starship's [os]
 	add(palette.ice, palette.charcoal, file_segment(buf))
-	add(palette.sky, palette.charcoal, dir_segment(buf))
-	add(palette.slate, palette.ink, git_segment(buf))
-	add(palette.steel, palette.ink, lang_segment(buf))
+	add(palette.sky, palette.charcoal, dir_segment(buf), 2)
+	add(palette.slate, palette.ink, git_segment(buf), 1)
+	add(palette.steel, palette.ink, lang_segment(buf), 3)
 	add(palette.border, palette.sky, diag_segment(buf))
 
 	-- right end like starship's cmd_duration: ice block behind a 
 	local right = color(palette.ice, fill) .. sep_left .. color(palette.charcoal, palette.ice) .. " %l:%c  %p%% "
 
+	for drop = 3, 1, -1 do
+		local bar = vim.api.nvim_eval_statusline(left(segments) .. right, { winid = win, maxwidth = 1000 })
+		if bar.width <= vim.o.columns then
+			break
+		end
+		segments = vim.tbl_filter(function(segment)
+			return segment.drop ~= drop
+		end, segments)
+	end
 	return left(segments) .. color(palette.sky, fill) .. "%=" .. right
 end
 
