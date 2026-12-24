@@ -180,6 +180,7 @@ hl(0, "DiffText",   { fg = palette.ice, bg = palette.border })
 hl(0, "GitSignsAdd",    { fg = palette.green })
 hl(0, "GitSignsChange", { fg = palette.yellow })
 hl(0, "GitSignsDelete", { fg = palette.coral })
+hl(0, "GitSignsCurrentLineBlame", { link = "Comment" }) -- else NonText, nearly invisible
 
 -- blink.cmp
 hl(0, "BlinkCmpMenu",          { fg = palette.slate, bg = palette.charcoal })
