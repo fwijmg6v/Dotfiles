@@ -1,41 +1,76 @@
 //! Workspace dock: a pill on the bottom edge of each monitor with that
 //! monitor's workspaces as dots. The active dot stretches
-//! into a short ice pill; clicking a dot switches to it. Under the mouse a dot
-//! grows, and its neighbours a little. The window is exactly
-//! as big as the pill and follows its width while the dots animate (Amane
-//! sends size changes to the compositor on redraw). Its height never changes:
+//! into a short ice pill; clicking a dot switches to it. The dots swell in a
+//! wave around the mouse, like the macOS dock, and the pill widens with them.
+//!
+//! The window is as wide as the pill can get, clear at the sides, so the wave
+//! doesn't resize it (that would jitter by a pixel). Its height never changes:
 //! it's reserved, so every window on the monitor would move.
+
+use std::f32::consts::PI;
 
 use amane::{
     Center, Horizontal, Layer, LayerWindow, Margin, Monitor, Padding, Parent, Rectangle, Row,
     Service, Vertical, Widget, Workspaces, Zone,
 };
 
-use crate::services::dock_animation::DockAnimation;
+use crate::services::dock_animation::{self, DockAnimation};
 use crate::theme::{self, dock};
 use crate::{hover, ui};
 
-/// One dot: workspace id, whether it's shown on this monitor, current size, and
-/// how far it's faded in as hovered (0 to 1).
+/// The dock's own name for the hover fade that the wave comes and goes with.
+const HOVER_KEY: &str = "dock";
+
+/// One dot: workspace id, whether it's shown on this monitor, current size.
 struct Dot {
     id: i64,
     active: bool,
     width: f32,
     height: f32,
-    hovered: f32,
 }
 
 pub fn view(monitor: &Monitor) -> LayerWindow {
-    let dots = dots(&monitor.name);
+    let mut dots = dots(&monitor.name);
+    let resting: Vec<f32> = dots.iter().map(|dot| dot.width).collect();
+    let (resting_width, height) = pill_size(&resting);
+
+    let strength = hover::amount(&monitor.name, HOVER_KEY);
+    let mouse = DockAnimation::read().mouse(&monitor.name) * resting_width;
+    for (dot, growth) in dots.iter_mut().zip(wave(&resting, mouse)) {
+        dot.width += growth * strength;
+        dot.height += growth * strength;
+    }
     let widths: Vec<f32> = dots.iter().map(|dot| dot.width).collect();
-    let (width, height) = pill_size(&widths);
+    let (width, _) = pill_size(&widths);
+
     let buttons: Vec<Box<dyn Widget>> = dots
         .iter()
         .map(|dot| Box::new(button(&monitor.name, dot)) as Box<dyn Widget>)
         .collect();
+    let name = monitor.name.clone();
+    let pill = Rectangle::new()
+        .width(width)
+        .height(height)
+        .fill(theme::BAR_BG)
+        .radius(height / 2.0) // a pill whatever its size
+        .border(dock::BORDER, theme::INACTIVE_BORDER)
+        // the buttons bring half a gap each, and fill the height
+        .padding(Padding {
+            top: 0.0,
+            right: dock::PAD_X - dock::GAP / 2.0,
+            bottom: 0.0,
+            left: dock::PAD_X - dock::GAP / 2.0,
+        })
+        .align_child(Center, Center)
+        .on_hover(hover::track(&monitor.name, HOVER_KEY))
+        // as a fraction, so the pill getting wider doesn't move the wave
+        .on_move(move |point| {
+            dock_animation::mouse_moved(&name, (point.x / width).clamp(0.0, 1.0));
+        })
+        .child(Row::new(buttons).align(Center));
 
     LayerWindow::new()
-        .width(width)
+        .width((resting_width + widest_wave()).ceil())
         .height(height)
         .anchor_vertical(Vertical::Bottom)
         .anchor_horizontal(Horizontal::Middle)
@@ -52,25 +87,16 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
             Rectangle::new()
                 .width(Parent)
                 .height(Parent)
-                .fill(theme::BAR_BG)
-                .radius(height / 2.0) // a pill whatever its size
-                .border(dock::BORDER, theme::INACTIVE_BORDER)
-                // the buttons bring half a gap each, and fill the height
-                .padding(Padding {
-                    top: 0.0,
-                    right: dock::PAD_X - dock::GAP / 2.0,
-                    bottom: 0.0,
-                    left: dock::PAD_X - dock::GAP / 2.0,
-                })
+                .fill(ui::CLEAR)
                 .align_child(Center, Center)
-                .child(Row::new(buttons).align(Center)),
+                .child(pill),
         )
 }
 
-/// This monitor's regular workspaces (positive ids), in order.
+/// This monitor's regular workspaces (positive ids), in order, at rest.
 fn dots(monitor: &str) -> Vec<Dot> {
     let animation = DockAnimation::read();
-    let mut dots: Vec<Dot> = Workspaces::read()
+    Workspaces::read()
         .list()
         .iter()
         .filter(|w| w.id() > 0 && w.output() == Some(monitor))
@@ -79,55 +105,54 @@ fn dots(monitor: &str) -> Vec<Dot> {
             active: w.active(),
             width: animation.width(w.id(), w.active()),
             height: dock::DOT,
-            hovered: 0.0,
-        })
-        .collect();
-    drop(animation);
-
-    for dot in &mut dots {
-        dot.hovered = hover::amount(monitor, &key(dot.id));
-    }
-    let hovered: Vec<f32> = dots.iter().map(|dot| dot.hovered).collect();
-    for (dot, growth) in dots.iter_mut().zip(growths(&hovered)) {
-        dot.width += growth;
-        dot.height += growth;
-    }
-    dots
-}
-
-/// A dot's name for its hover fade.
-fn key(id: i64) -> String {
-    format!("ws-{id}")
-}
-
-/// How much each dot grows, from how far each is faded in as hovered.
-fn growths(hovered: &[f32]) -> Vec<f32> {
-    let at = |index: Option<usize>| index.and_then(|i| hovered.get(i)).copied().unwrap_or(0.0);
-    hovered
-        .iter()
-        .enumerate()
-        .map(|(i, own)| {
-            let beside = at(i.checked_sub(1)) + at(Some(i + 1));
-            dock::GROW * (own + dock::GROW_BESIDE * beside).min(1.0)
         })
         .collect()
+}
+
+/// How much each dot grows with the mouse at `mouse`, measured on the resting
+/// pill: a cosine bump, GROW high and REACH to each side.
+fn wave(resting: &[f32], mouse: f32) -> Vec<f32> {
+    let mut left = dock::BORDER + dock::PAD_X;
+    resting
+        .iter()
+        .map(|width| {
+            let distance = (left + width / 2.0 - mouse).abs();
+            left += width + dock::GAP;
+            if distance < dock::REACH {
+                dock::GROW * (1.0 + (PI * distance / dock::REACH).cos()) / 2.0
+            } else {
+                0.0
+            }
+        })
+        .collect()
+}
+
+/// More than all dots together can grow: one GROW per dot on one side's reach,
+/// plus one.
+fn widest_wave() -> f32 {
+    dock::GROW * (dock::REACH / (dock::DOT + dock::GAP) + 1.0)
 }
 
 /// A workspace dot: 8 px round dot, ice pill when active, lighter on
 /// hover, click focuses the workspace. The area to hit is as tall as the dock and
 /// reaches halfway to the next dots.
 fn button(monitor: &str, dot: &Dot) -> Rectangle {
+    let key = format!("ws-{}", dot.id);
     let fill = if dot.active {
         amane::Color::from(theme::ACCENT)
     } else {
-        ui::mix(dock::DOT_FILL, dock::DOT_HOVER, dot.hovered)
+        ui::mix(
+            dock::DOT_FILL,
+            dock::DOT_HOVER,
+            hover::amount(monitor, &key),
+        )
     };
     let id = dot.id;
     Rectangle::new()
         .width(dot.width + dock::GAP)
         .height(Parent)
         .align_child(Center, Center)
-        .on_hover(hover::track(monitor, key(id)))
+        .on_hover(hover::track(monitor, key))
         .on_click(move |_| Workspaces::focus(id))
         .child(
             Rectangle::new()
@@ -150,19 +175,27 @@ pub fn pill_size(widths: &[f32]) -> (f32, f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::{growths, pill_size};
+    use super::{pill_size, wave, widest_wave};
     use crate::theme::dock;
 
     #[test]
-    fn hovered_dot_grows_most() {
-        let beside = dock::GROW * dock::GROW_BESIDE;
-        assert_eq!(
-            growths(&[0.0, 1.0, 0.0, 0.0]),
-            [beside, dock::GROW, beside, 0.0]
-        );
-        assert_eq!(growths(&[1.0]), [dock::GROW]);
-        // moving from one to the next, neither gets bigger than fully hovered
-        assert!(growths(&[1.0, 1.0]).iter().all(|&g| g <= dock::GROW));
+    fn wave_peaks_under_the_mouse() {
+        // five dots; the third's centre is 16 + 2 × 14 + 4 = 48
+        let grown = wave(&[8.0; 5], 48.0);
+        assert!((grown[2] - dock::GROW).abs() < 1e-4);
+        assert!(grown[2] > grown[1] && grown[1] > grown[0] && grown[0] > 0.0);
+        assert!((grown[1] - grown[3]).abs() < 1e-4);
+        // out of reach
+        assert_eq!(wave(&[8.0], 200.0), [0.0]);
+    }
+
+    #[test]
+    fn window_has_room_for_the_widest_wave() {
+        for mouse in 0..200 {
+            let total: f32 = wave(&[8.0; 12], mouse as f32).iter().sum();
+            assert!(total <= widest_wave(), "{total} at {mouse}");
+        }
+        assert!(dock::DOT + dock::GROW <= pill_size(&[]).1 - 2.0 * dock::BORDER);
     }
 
     #[test]
