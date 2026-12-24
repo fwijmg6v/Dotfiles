@@ -1,15 +1,15 @@
 //! Volume and mic OSD: a short pill above the dock, on the focused monitor,
 //! for a moment after the volume, mute or mic mute changes (from any source:
-//! keys, pavucontrol, the control center). Speaker glyph, level meter and
-//! percent; or the mic glyph and whether it's muted. Not shown on a monitor
-//! whose control center is open (its Sound card already shows the level).
+//! keys, pavucontrol, the control center). Speaker glyph and level meter; or
+//! the mic glyph and whether it's muted. Not shown on a monitor whose control
+//! center or volume popup is open (they already show the level).
 //!
 //! Feedback only: click-through, never takes the keyboard, and hidden it is the
 //! same inert 1×1 window as a closed popup.
 
 use amane::{
-    Center, End, Horizontal, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding, Parent,
-    Rectangle, Row, Service, Vertical, Zone, children,
+    Center, Horizontal, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding, Parent, Rectangle,
+    Row, Service, Vertical, Zone, children,
 };
 
 use crate::services::osd::{Kind, Osd, Sample};
@@ -33,7 +33,12 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     };
     let focused = state::focused_monitor();
     let elsewhere = !focused.is_empty() && focused != monitor.name;
-    if elsewhere || Menus::read().is_open(Menu::Cc, &monitor.name) {
+    let menus = Menus::read();
+    let level_shown = [Menu::Cc, Menu::Volume]
+        .iter()
+        .any(|&menu| menus.is_open(menu, &monitor.name));
+    drop(menus);
+    if elsewhere || level_shown {
         return ui::closed_popup(NAMESPACE, Vertical::Bottom, Horizontal::Middle, margin);
     }
 
@@ -76,35 +81,19 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         )
 }
 
-/// Speaker glyph, meter and percent, and their width. The percent sits in a
-/// box as wide as "100", so the pill keeps its width; muted, the meter fades
-/// and the percent dims (the glyph is the crossed-out speaker).
+/// Speaker glyph and meter, and their width. Muted, the meter fades (the glyph
+/// is the crossed-out speaker).
 fn volume(sample: Sample) -> (Row, f32) {
     let glyph = parse::volume_glyph(sample.volume, sample.muted);
     let glyph_width = ui::text_width(glyph, theme::ICON_SIZE);
-    let number_width = ui::text_width("100", theme::TEXT_SIZE);
-    let meter = ui::meter(osd::METER, f32::from(sample.volume) / 100.0);
-    let percent = sample.volume.to_string();
-    let (meter, number) = if sample.muted {
-        (
-            meter.opacity(theme::FADED),
-            ui::dim(&percent, theme::TEXT_SIZE),
-        )
-    } else {
-        (meter, ui::label(&percent, theme::TEXT_SIZE))
-    };
-    let number = Rectangle::new()
-        .width(number_width)
-        .height(ui::line_height(theme::TEXT_SIZE, false))
-        .align_child(End, Center)
-        .child(number);
-    let row = Row::new(children![ui::label(glyph, theme::ICON_SIZE), meter, number])
+    let mut meter = ui::meter(osd::METER, f32::from(sample.volume) / 100.0);
+    if sample.muted {
+        meter = meter.opacity(theme::FADED);
+    }
+    let row = Row::new(children![ui::label(glyph, theme::ICON_SIZE), meter])
         .gap(osd::GAP)
         .align(Center);
-    (
-        row,
-        glyph_width + osd::METER + number_width + 2.0 * osd::GAP,
-    )
+    (row, glyph_width + osd::GAP + osd::METER)
 }
 
 /// Mic glyph and its state, and their width (the pill fits the text, so

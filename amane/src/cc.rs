@@ -10,8 +10,8 @@
 //! (built from measured text line heights) and the window is exactly that tall.
 
 use amane::{
-    Audio, Center, Column, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin, Media,
-    Monitor, Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
+    Center, Column, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin, Media, Monitor,
+    Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
 };
 
 use crate::parse::{Tailnet, Vpn};
@@ -22,7 +22,7 @@ use crate::services::mic::MicUse;
 use crate::services::net::{self, Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, cc};
-use crate::{hover, parse, ui};
+use crate::{hover, parse, ui, volume};
 
 /// A card and its height.
 type Card = (Rectangle, f32);
@@ -291,30 +291,8 @@ fn display(monitor: &str) -> Option<Card> {
 /// Speaker mute button and volume slider; under them the apps recording the
 /// mic, while any do.
 fn sound(monitor: &str) -> Card {
-    let audio = Audio::read();
-    let (volume, muted) = (audio.volume(), audio.muted());
-    drop(audio);
     let mic_apps = MicUse::read().apps.join(", ");
-
-    let speaker = parse::volume_glyph(volume, muted);
-    let glyph_w = ui::text_width(speaker, theme::ICON_SIZE);
-    let line_h = ui::line_height(theme::ICON_SIZE, false).max(theme::slider::HEIGHT);
-    let button = ui::pill_button(
-        monitor,
-        "cc-mute",
-        ui::label(speaker, theme::ICON_SIZE),
-        glyph_w,
-        0.0,
-        line_h,
-        |_| Audio::toggle_mute(),
-    );
-    let slider_w = cc::CARD_INNER - glyph_w - cc::INNER_GAP;
-    let slider = ui::slider(slider_w, f32::from(volume) / 100.0, |f| {
-        Audio::set_volume((f * 100.0).round() as u8);
-    });
-    let line = Row::new(children![button, slider])
-        .gap(cc::INNER_GAP)
-        .align(Center);
+    let (line, line_h) = volume::line(monitor, "cc-mute", cc::CARD_INNER);
 
     let mut items = children![ui::bold("Sound", theme::TEXT_SIZE), line];
     let mut height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;

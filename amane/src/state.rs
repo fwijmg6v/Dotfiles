@@ -1,6 +1,6 @@
 //! Which popup is open, and on which monitor. Changed by bar clicks, IPC calls
 //! (`amane ipc call toggle-cc` / `close-menus`), menu items and Escape; read by
-//! the menu, control-center and calendar views.
+//! the menu, control-center, calendar and volume views.
 
 use std::time::Duration;
 
@@ -16,6 +16,7 @@ pub enum Menu {
     Go,
     Cc,
     Calendar,
+    Volume,
 }
 
 pub struct Menus {
@@ -86,7 +87,7 @@ pub fn close() {
 }
 
 /// IPC: `amane ipc call toggle-power [MONITOR]` (and toggle-go, toggle-cc,
-/// toggle-calendar).
+/// toggle-calendar, toggle-volume).
 /// Without a monitor, the one with the focused workspace.
 pub fn ipc_power(args: &[String]) -> String {
     ipc_toggle(Menu::Power, args)
@@ -102,6 +103,10 @@ pub fn ipc_cc(args: &[String]) -> String {
 
 pub fn ipc_calendar(args: &[String]) -> String {
     ipc_toggle(Menu::Calendar, args)
+}
+
+pub fn ipc_volume(args: &[String]) -> String {
+    ipc_toggle(Menu::Volume, args)
 }
 
 pub fn ipc_close(_: &[String]) -> String {

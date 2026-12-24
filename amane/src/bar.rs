@@ -12,7 +12,7 @@ use crate::services::focus::Focus;
 use crate::services::mic::MicUse;
 use crate::services::net::{Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
-use crate::theme::{self, bar};
+use crate::theme::{self, bar, volume};
 use crate::ui;
 
 pub fn view(monitor: &Monitor) -> LayerWindow {
@@ -103,7 +103,18 @@ pub fn go_menu_x(app: &str) -> i32 {
     (go_left - 2.0).round() as i32
 }
 
-/// Status icons, the control-center button and the clock.
+/// Right margin of the volume popup's window: centred under the speaker icon,
+/// which has the control-center button and the clock on its right.
+pub fn volume_menu_right(clock: &str) -> i32 {
+    let clock = ui::text_width(clock, theme::TEXT_SIZE) + 2.0 * bar::ITEM_PAD_X;
+    let cc = bar::STATUS_ICON + 2.0 * bar::ITEM_PAD_X;
+    // every volume glyph is one character wide
+    let speaker = ui::text_width(parse::volume_glyph(0, false), theme::ICON_SIZE);
+    let centre = bar::PAD_X + clock + cc + bar::SPEAKER_PAD_X + speaker / 2.0;
+    (centre - volume::WIDTH / 2.0).round() as i32
+}
+
+/// Status icons, the volume and control-center buttons and the clock.
 fn right(monitor: &str) -> Row {
     let cc = ui::pill_button(
         monitor,
@@ -115,14 +126,23 @@ fn right(monitor: &str) -> Row {
         toggle(Menu::Cc, monitor),
     );
     let cc = lit_while_open(cc, Menu::Cc, monitor);
-    // `.status { margin: 0 6px }`: the 6px between the status row and the button
-    let margin = Rectangle::new().width(bar::STATUS_MARGIN).height(1.0);
-    Row::new(children![status(), margin, cc, clock(monitor)]).align(Center)
+    // the speaker's pill takes SPEAKER_PAD_X of the space before its icon
+    let gap = Rectangle::new()
+        .width(bar::STATUS_GAP - bar::SPEAKER_PAD_X)
+        .height(1.0);
+    Row::new(children![
+        status(),
+        gap,
+        speaker(monitor),
+        cc,
+        clock(monitor)
+    ])
+    .align(Center)
 }
 
 /// Status indicators, not clickable: the mic while an app records it (orange
 /// while live, dim mic-off while muted), VPNs only while on (or just switched
-/// on), ethernet dim while off, then the volume glyph.
+/// on), then ethernet, dim while off.
 fn status() -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
     if !MicUse::read().apps.is_empty() {
@@ -148,10 +168,24 @@ fn status() -> Row {
     } else {
         ethernet.opacity(bar::OFF_OPACITY)
     }));
+    Row::new(items).gap(bar::STATUS_GAP).align(Center)
+}
+
+/// The volume glyph; a click opens the volume popup.
+fn speaker(monitor: &str) -> Rectangle {
     let audio = Audio::read();
     let glyph = parse::volume_glyph(audio.volume(), audio.muted());
-    items.push(Box::new(ui::label(glyph, theme::ICON_SIZE)));
-    Row::new(items).gap(bar::STATUS_GAP).align(Center)
+    drop(audio);
+    let button = ui::pill_button(
+        monitor,
+        "speaker",
+        ui::label(glyph, theme::ICON_SIZE),
+        ui::text_width(glyph, theme::ICON_SIZE),
+        bar::SPEAKER_PAD_X,
+        bar::ITEM_HEIGHT,
+        toggle(Menu::Volume, monitor),
+    );
+    lit_while_open(button, Menu::Volume, monitor)
 }
 
 /// The clock; a click opens the calendar. Its text ends where it always did
@@ -172,7 +206,7 @@ fn clock(monitor: &str) -> Rectangle {
 
 #[cfg(test)]
 mod tests {
-    use super::go_menu_x;
+    use super::{go_menu_x, volume_menu_right};
 
     #[test]
     fn go_menu_under_go_button() {
@@ -180,5 +214,11 @@ mod tests {
         assert_eq!(go_menu_x("Desktop"), 112);
         assert_eq!(go_menu_x("Ghostty"), 112);
         assert_eq!(go_menu_x(""), 57);
+    }
+
+    #[test]
+    fn volume_menu_under_speaker() {
+        // centre 10 + (17 × 7.8 + 20) + 36 + 6 + 6.6 = 211.2; half the window 139
+        assert_eq!(volume_menu_right("Thu 24 Dec  00:19"), 72);
     }
 }
