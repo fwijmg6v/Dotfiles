@@ -20,7 +20,6 @@ pub const BAR_BG: &str = "#05080B73"; // ink 45 %: bar, dock, menus, panel, volu
 pub const HOVER: &str = "#E6F0F91F"; // sky 12 %
 pub const CARD: &str = "#E6F0F91A"; // sky 10 %
 pub const LINE: &str = "#E6F0F91A"; // sky 10 %: borders, separators
-pub const INACTIVE_BORDER: &str = "#0F151A"; // charcoal, like Hyprland's inactive_border
 
 // Shape and spacing shared by the whole shell: change one value here and every
 // piece that uses it follows. Modules below derive from these, never copy them.
@@ -38,7 +37,7 @@ pub const POPUP_GAP: i32 = 0;
 pub const POPUP_MARGIN: f32 = 4.0;
 /// Border of the popup boxes.
 pub const POPUP_BORDER: f32 = 1.0;
-/// Edge of the popup boxes and the cards in them, a glassy rim like iOS icons have
+/// Edge of the popup boxes, the cards in them, the dock and the OSD, a glassy rim like iOS icons have
 /// (rim.wgsl): brighter at the top and bottom, faint like LINE at the sides, with a
 /// soft glow inwards. The colour is FG; these are alphas (0..=1) and pixels.
 pub mod rim {
@@ -234,6 +233,7 @@ pub mod cal {
 pub mod dock {
     pub const PAD_X: f32 = 14.0;
     pub const PAD_Y: f32 = 9.0;
+    /// Room for the edge around the padding (the rim itself is POPUP_BORDER thick).
     pub const BORDER: f32 = 2.0;
     /// Workspace dot: 8×8, the active one stretches to 24 wide.
     pub const DOT: f32 = 8.0;
