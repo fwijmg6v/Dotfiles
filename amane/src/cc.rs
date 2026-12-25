@@ -1,9 +1,9 @@
 //! Control center, cards in a frosted panel at the top right. First a grid of two
 //! columns: the connection toggles on the left; on the right the player, a square
 //! two toggles tall, and two buttons (clipboard to the phone, and a free one). Under it
-//! DDC brightness of its own monitor and the speaker level. Opens from the bar's control-center button or `amane ipc call
-//! toggle-cc`; closes like the menus (button again, Escape after clicking into
-//! it, `amane ipc call close-menus`).
+//! DDC brightness of its own monitor and the speaker level. Opens from the bar's
+//! control-center button or `amane ipc call toggle-cc`; closes like the menus
+//! (button again, Escape after clicking into it, `amane ipc call close-menus`).
 //!
 //! Rectangles need explicit heights in Amane, so every card returns its height
 //! (built from measured text line heights) and the window is exactly that tall.

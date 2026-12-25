@@ -37,9 +37,10 @@ pub const POPUP_GAP: i32 = 0;
 pub const POPUP_MARGIN: f32 = 4.0;
 /// Border of the popup boxes.
 pub const POPUP_BORDER: f32 = 1.0;
-/// Edge of the popup boxes, the cards in them, the dock and the OSD, a glassy rim like iOS icons have
-/// (rim.wgsl): brighter at the top and bottom, faint like LINE at the sides, with a
-/// soft glow inwards. The colour is FG; these are alphas (0..=1) and pixels.
+/// Edge of the popup boxes, the cards in them, the dock and the OSD, a glassy rim
+/// like iOS icons have (rim.wgsl): brighter at the top and bottom, faint like LINE
+/// at the sides, with a soft glow inwards. The colour is FG; these are alphas
+/// (0..=1) and pixels.
 pub mod rim {
     pub const BRIGHT: f32 = 0.23;
     pub const FAINT: f32 = 0.09;
