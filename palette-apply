@@ -95,14 +95,21 @@ copy($PALETTE, $APPLIED) or die "palette-apply: can't write $APPLIED: $!\n";
 
 my %reload = (
 	amane     => 'amane compile, then restart amane (pkill -x amane-shell; amane run &)',
+	bat       => 'bat: run `bat cache --build` (yazi uses the same theme: restart it)',
+	eza       => 'eza: next run',
 	firefox   => 'Firefox: restart (copy firefox/chrome into the profile if it is not linked)',
+	fish      => 'fish: open a new shell',
 	fuzzel    => 'fuzzel: next launch',
 	ghostty   => 'Ghostty: reload config',
 	'gtk-3.0' => 'GTK apps: restart them',
 	'gtk-4.0' => 'GTK apps: restart them',
 	hypr      => 'Hyprland: reloads on save (or hyprctl reload)',
+	mako      => 'mako: makoctl reload',
+	meli      => 'meli: restart',
 	nvim      => 'nvim: restart, or :colorscheme icemono',
+	'starship.toml' => 'starship: next prompt',
 	yazi      => 'yazi: restart',
+	zathura   => 'zathura: reopen the document',
 );
 my %seen;
 my @todo = grep { !$seen{$_}++ } map { $reload{$_} // () } sort keys %top;
