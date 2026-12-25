@@ -1,11 +1,10 @@
-local LAPTOP_SCALE = "1.6" -- HDMI-A-1, and the toolkits that need telling
+local LAPTOP_SCALE = "1.6" -- HDMI-A-1, and GTK
 
 hl.monitor({ output = "DP-2", mode = "2560x1440@180", position = "0x0", scale = "1" })
 hl.monitor({ output = "DP-1", mode = "2560x1440@180", position = "2560x0", scale = "1", bitdepth = 8 })
 hl.monitor({ output = "HDMI-A-1", mode = "2560x1600@120", position = "2560x1440", scale = LAPTOP_SCALE })
 hl.config({ xwayland = { force_zero_scaling = true } })
 hl.env("GDK_SCALE", LAPTOP_SCALE)
-hl.env("STEAM_FORCE_DESKTOPUI_SCALING", LAPTOP_SCALE) -- doesn't work
 
 -- What each screen is for, with its workspaces (pinned and always present; the
 -- Amane dock shows a dot for each, the first is that screen's default). If a
