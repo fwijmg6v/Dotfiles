@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Per-monitor backlight over DDC/CI (ddcutil), for the amane control center.
 #   brightness list         -> the monitors below, without asking them (instant):
-#                              NAME BUS MODEL 50 100
-#   brightness get          -> one line per monitor that answers: NAME BUS MODEL VALUE MAX
+#                              NAME BUS 50 100
+#   brightness get          -> one line per monitor that answers: NAME BUS VALUE MAX
 #                              (plain text: the shell can't depend on a JSON crate)
 #   brightness set BUS VAL  -> set VCP 10 (brightness); a fast slider drag only
 #                              ever runs one ddcutil per monitor, with the latest value
@@ -10,33 +10,33 @@ set -u
 dir="${XDG_RUNTIME_DIR:-/tmp}/amane-ddc"
 mkdir -p "$dir"
 
-# "connector bus model" per DDC-capable monitor; the shell's only list of them
+# "connector bus" per DDC-capable monitor; the shell's only list of them
 # (src/services/ddc.rs starts from `list`). Hardcoded, since `ddcutil detect`
 # takes seconds.
 # If a slider stops working (new GPU, kernel driver order), recheck the buses
 # with `ddcutil detect --brief`.
 displays() {
   cat <<'EOF'
-HDMI-A-1 5 MB16QHG
-DP-1 6 PG27QRT1B
-DP-2 8 PA278CV
+HDMI-A-1 5
+DP-1 6
+DP-2 8
 EOF
 }
 
 list() {
-  local con bus model
-  while read -r con bus model; do
-    echo "$con $bus $model 50 100"
+  local con bus
+  while read -r con bus; do
+    echo "$con $bus 50 100"
   done < <(displays)
 }
 
 get() {
-  local con bus model cur max
-  while read -r con bus model; do
+  local con bus cur max
+  while read -r con bus; do
     cur="" max=""
     read -r cur max < <(ddcutil --bus "$bus" getvcp 10 --brief 2>/dev/null | awk '/^VCP / { print $4, $5 }')
     [ -n "$cur" ] || continue
-    echo "$con $bus $model $cur $max"
+    echo "$con $bus $cur $max"
   done < <(displays)
 }
 
