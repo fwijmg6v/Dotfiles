@@ -78,6 +78,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
                 .align_child(Center, Center)
                 .child(content),
             height / 2.0,
+            0.0,
         ))
 }
 

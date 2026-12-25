@@ -159,9 +159,11 @@ pub fn closed_popup(
 }
 
 /// Draws the glassy rim (`theme::rim`) on `rect`, over its fill and under its child.
-/// `radius` is the rectangle's own corner radius.
-pub fn rim(rect: Rectangle, radius: f32) -> Rectangle {
-    rect.shader(rim_shader()).shader_values(rim_values(radius))
+/// `radius` is the rectangle's own corner radius. As `lit` goes from 0 to 1 (hover),
+/// the glow gets stronger, reaches further in and turns ice.
+pub fn rim(rect: Rectangle, radius: f32, lit: f32) -> Rectangle {
+    rect.shader(rim_shader())
+        .shader_values(rim_values(radius, lit))
 }
 
 /// The shader that draws the rim. It's next to this file, so it is always linked
@@ -171,13 +173,14 @@ pub fn rim_shader() -> PathBuf {
 }
 
 /// The rows of numbers it takes for a plain rim (rim.wgsl lists them).
-pub fn rim_values(radius: f32) -> Vec<[f32; 4]> {
-    use theme::rim::{BRIGHT, FAINT, GLOW, REACH};
-    let [r, g, b, _] = shader_color(Color::from(theme::FG));
+pub fn rim_values(radius: f32, lit: f32) -> Vec<[f32; 4]> {
+    use theme::rim::{BRIGHT, FAINT, GLOW, GLOW_LIT, REACH, REACH_LIT};
+    let lerp = |from: f32, to: f32| from + (to - from) * lit;
+    let [r, g, b, _] = shader_color(mix(theme::FG, theme::ACCENT, lit));
     vec![
         [r, g, b, BRIGHT],
         [radius, theme::POPUP_BORDER, FAINT, 0.0],
-        [GLOW, REACH, 0.0, 0.0],
+        [lerp(GLOW, GLOW_LIT), lerp(REACH, REACH_LIT), 0.0, 0.0],
     ]
 }
 
@@ -212,7 +215,7 @@ pub fn popup_box(pad: f32, radius: f32, content: impl Widget + 'static) -> Recta
         .width(Parent)
         .height(Parent)
         .padding(theme::POPUP_MARGIN)
-        .child(rim(panel, radius))
+        .child(rim(panel, radius, 0.0))
 }
 
 /// Bold text (the bar's app name, card titles).
