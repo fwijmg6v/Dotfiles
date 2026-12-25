@@ -1,5 +1,5 @@
--- Kanata sends Graphite letters. Movement uses y h a e (vim's hjkl spot); the other
--- binds use the Graphite letter at the old QWERTY position (comment = QWERTY key).
+-- Graphite letters. Movement uses y h a e (vim's hjkl spot); the other binds use
+-- the Graphite letter at the old QWERTY position (comment = QWERTY key).
 local MOD = "SUPER"
 local VOLUME_STEP = "5%"
 local BRIGHTNESS_STEP = "5%"
