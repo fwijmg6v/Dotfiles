@@ -145,7 +145,7 @@ fn right(monitor: &str) -> Row {
 /// on), then ethernet, dim while off.
 fn status() -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
-    if !MicUse::read().apps.is_empty() {
+    if MicUse::read().recording {
         let (glyph, color) = if Audio::read().microphone_muted() {
             (theme::MIC_OFF, theme::DIM)
         } else {
