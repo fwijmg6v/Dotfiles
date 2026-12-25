@@ -158,6 +158,24 @@ pub fn closed_popup(
         .child(Rectangle::new().width(Parent).height(Parent).fill(CLEAR))
 }
 
+/// Draws the glassy rim (rim.wgsl, `theme::rim`) on `rect`, over its fill and under
+/// its child. `radius` is the rectangle's own corner radius. As `lit` goes from 0 to
+/// 1 the line turns into a solid ice border.
+pub fn rim(rect: Rectangle, radius: f32, thickness: f32, lit: f32) -> Rectangle {
+    use theme::rim::{BRIGHT, FAINT, GLOW, REACH};
+    // next to this file, so it is always linked along with it: Amane exits when a
+    // shader is missing
+    let shader = amane_dir().join("src/rim.wgsl");
+    let lerp = |from: f32, to: f32| from + (to - from) * lit;
+    let color = mix(theme::FG, theme::ACCENT, lit);
+    let [r, g, b] = [color.red(), color.green(), color.blue()].map(|c| f32::from(c) / 255.0);
+    rect.shader(shader).shader_values(vec![
+        [r, g, b, lerp(BRIGHT, 1.0)],
+        [radius, thickness, lerp(FAINT, 1.0), 0.0],
+        [GLOW, REACH, 0.0, 0.0],
+    ])
+}
+
 /// Text in the UI colour.
 pub fn label(text: &str, size: f32) -> Text {
     Text::new(text).size(size).color(Color::from(theme::FG))
@@ -169,24 +187,22 @@ pub fn dim(text: &str, size: f32) -> Text {
 }
 
 /// A popup's box: POPUP_MARGIN of clear space around a frosted, rounded,
-/// bordered panel (`radius`, usually RADIUS) with `pad` between its border and
+/// rimmed panel (`radius`, usually RADIUS) with `pad` between its border and
 /// `content`. Fills its window
 /// (menus, control center, calendar).
 pub fn popup_box(pad: f32, radius: f32, content: impl Widget + 'static) -> Rectangle {
+    let panel = Rectangle::new()
+        .width(Parent)
+        .height(Parent)
+        .fill(theme::BAR_BG)
+        .radius(radius)
+        .padding(pad + theme::POPUP_BORDER)
+        .child(content);
     Rectangle::new()
         .width(Parent)
         .height(Parent)
         .padding(theme::POPUP_MARGIN)
-        .child(
-            Rectangle::new()
-                .width(Parent)
-                .height(Parent)
-                .fill(theme::BAR_BG)
-                .radius(radius)
-                .border(theme::POPUP_BORDER, theme::LINE)
-                .padding(pad + theme::POPUP_BORDER)
-                .child(content),
-        )
+        .child(rim(panel, radius, theme::POPUP_BORDER, 0.0))
 }
 
 /// Bold text (the bar's app name, card titles).

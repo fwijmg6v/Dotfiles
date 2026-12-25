@@ -96,10 +96,10 @@ fn card_box(monitor: &str, key: &str, width: f32, height: f32) -> Rectangle {
     edge(rect, hovered)
 }
 
-/// A card's border, from LINE to ice as `hovered` goes from 0 to 1.
+/// A card's rim, turning into an even ice border as `hovered` goes from 0 to 1.
 fn edge(rect: Rectangle, hovered: f32) -> Rectangle {
     let thickness = cc::CARD_BORDER + (cc::CARD_BORDER_LIT - cc::CARD_BORDER) * hovered;
-    rect.border(thickness, ui::mix(theme::LINE, theme::ACCENT, hovered))
+    ui::rim(rect, cc::CARD_RADIUS, thickness, hovered)
 }
 
 fn dim(text: &str) -> amane::Text {
