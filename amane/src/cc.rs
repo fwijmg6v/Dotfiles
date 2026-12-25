@@ -72,12 +72,15 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         ))
 }
 
-/// A full-width card with CARD_PAD around `content`.
-fn card(monitor: &str, key: &str, content: impl Widget + 'static, content_height: f32) -> Card {
-    let height = content_height + 2.0 * cc::CARD_PAD;
+/// A full-width card: a bold title over `line`, with CARD_PAD around them.
+fn titled_card(monitor: &str, key: &str, title: &str, line: Row, line_height: f32) -> Card {
+    let title_height = ui::line_height(theme::TEXT_SIZE, true);
+    let height = title_height + cc::SECTION_GAP + line_height + 2.0 * cc::CARD_PAD;
     let rect = card_box(monitor, key, cc::INNER, height)
         .padding(cc::CARD_PAD)
-        .child(content);
+        .child(
+            Column::new(children![ui::bold(title, theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP),
+        );
     (rect, height)
 }
 
@@ -272,10 +275,7 @@ fn display(monitor: &str) -> Option<Card> {
     .gap(cc::INNER_GAP)
     .align(Center);
 
-    let height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
-    let column =
-        Column::new(children![ui::bold("Display", theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP);
-    Some(card(monitor, "cc-display", column, height))
+    Some(titled_card(monitor, "cc-display", "Display", line, line_h))
 }
 
 // ---------------- sound ----------------
@@ -283,10 +283,7 @@ fn display(monitor: &str) -> Option<Card> {
 /// Speaker mute button and volume slider.
 fn sound(monitor: &str) -> Card {
     let (line, line_h) = volume::line(monitor, "cc-mute", cc::CARD_INNER);
-    let height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
-    let column =
-        Column::new(children![ui::bold("Sound", theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP);
-    card(monitor, "cc-sound", column, height)
+    titled_card(monitor, "cc-sound", "Sound", line, line_h)
 }
 
 // ---------------- player ----------------
