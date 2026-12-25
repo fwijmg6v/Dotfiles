@@ -132,7 +132,6 @@ fn dropdown(
         })
         .visible(true) // closed returned early (ui::closed_popup)
         .namespace(namespace)
-        // `.menu { margin: 4px }`: the window is 200 wide, the box inside 192
         .child(ui::popup_box(menu::PAD, theme::RADIUS, Column::new(items)))
 }
 

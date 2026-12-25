@@ -89,7 +89,7 @@ fn fraction(x: f32, width: f32) -> f32 {
     }
 }
 
-/// A coloured SVG from `amane/icons/` (`name` = "mullvad", "control-ink", ...),
+/// A coloured SVG from `amane/icons/` (`name` = "mullvad", "mullvad-ink", ...),
 /// `size` px square.
 pub fn icon(name: &str, size: f32) -> Rectangle {
     Rectangle::new()

@@ -387,5 +387,5 @@ fn media_button(monitor: &str, key: &str, glyph: &str, height: f32, action: fn()
         height,
         move |_| action(),
     )
-    .radius(cc::MEDIA_RADIUS) // `.media { border-radius: 8px }`
+    .radius(cc::MEDIA_RADIUS)
 }
