@@ -1,0 +1,6 @@
+#!/bin/sh
+# Ends the Hyprland session, closing the apps first if hyprshutdown is installed.
+if command -v hyprshutdown >/dev/null 2>&1; then
+	exec hyprshutdown
+fi
+exec hyprctl dispatch 'hl.dsp.exit()'

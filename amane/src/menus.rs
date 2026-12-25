@@ -33,10 +33,7 @@ const POWER: &[Entry] = &[
     Entry::Item("Restart", "systemctl reboot"),
     Entry::Item("Shut Down", "systemctl poweroff"),
     Entry::Separator,
-    Entry::Item(
-        "Log Out",
-        "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'",
-    ),
+    Entry::Item("Log Out", "~/.config/hypr/scripts/log-out"),
 ];
 
 const GO: &[Entry] = &[

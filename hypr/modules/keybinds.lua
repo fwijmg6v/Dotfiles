@@ -7,10 +7,7 @@ local held = { locked = true, repeating = true } -- works on the lock screen, re
 
 hl.bind(MOD .. " + B", hl.dsp.exec_cmd(Programs.terminal)) -- Q
 hl.bind(MOD .. " + M", hl.dsp.window.close()) -- C
-hl.bind(
-	MOD .. " + P", -- M
-	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
-)
+hl.bind(MOD .. " + P", hl.dsp.exec_cmd(Programs.log_out)) -- M
 hl.bind(MOD .. " + D", hl.dsp.exec_cmd(Programs.file_manager)) -- E
 hl.bind(MOD .. " + C", hl.dsp.window.float({ action = "toggle" })) -- V
 hl.bind(MOD .. " + SPACE", hl.dsp.exec_cmd(Programs.menu))
