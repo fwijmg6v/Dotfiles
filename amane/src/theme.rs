@@ -42,9 +42,9 @@ pub const POPUP_BORDER: f32 = 1.0;
 /// (rim.wgsl): brighter at the top and bottom, faint like LINE at the sides, with a
 /// soft glow inwards. The colour is FG; these are alphas (0..=1) and pixels.
 pub mod rim {
-    pub const BRIGHT: f32 = 0.27;
+    pub const BRIGHT: f32 = 0.23;
     pub const FAINT: f32 = 0.09;
-    pub const GLOW: f32 = 0.11;
+    pub const GLOW: f32 = 0.023;
     /// How far in the glow reaches.
     pub const REACH: f32 = 7.0;
 }
