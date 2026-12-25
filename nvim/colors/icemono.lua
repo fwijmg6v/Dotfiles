@@ -192,7 +192,3 @@ hl(0, "BlinkCmpLabel",         { fg = palette.sky })
 hl(0, "BlinkCmpLabelMatch",    { fg = palette.focus, bold = true })
 hl(0, "BlinkCmpLabelDetail",   { fg = palette.steel })
 hl(0, "BlinkCmpKind",          { fg = palette.slate })
-
--- dadbod-ui
-hl(0, "db_ui_saved_query_name", { fg = palette.ice, bold = true })
-hl(0, "db_ui_table",            { fg = palette.slate })

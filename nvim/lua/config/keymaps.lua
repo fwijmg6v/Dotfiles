@@ -1,5 +1,4 @@
 local map = vim.keymap.set
-local sql_filetypes = require("config.filetypes").sql
 
 -- Graphite layout. Letters keep their vim meaning, except: movement on y h a e
 -- (QWERTY hjkl spot), append on n (mirrors i), and whatever those displace moves
@@ -36,8 +35,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
--- <leader>r runs the current file: the SQL query (dadbod), or the script/crate
--- in a terminal split
+-- <leader>r runs the current script or crate in a terminal split
 local function run_in_split(command)
 	vim.cmd("w")
 	vim.cmd("split | terminal " .. command)
@@ -45,16 +43,14 @@ local function run_in_split(command)
 end
 map({ "n", "v" }, "<leader>r", function()
 	local filetype = vim.bo.filetype
-	if vim.tbl_contains(sql_filetypes, filetype) then
-		vim.cmd("DB")
-	elseif filetype == "python" then
+	if filetype == "python" then
 		run_in_split("python3 " .. vim.fn.expand("%"))
 	elseif filetype == "rust" then
 		run_in_split("cargo run")
 	else
 		print("No runner configured for filetype: " .. filetype)
 	end
-end, { silent = true, desc = "Run code / SQL query" })
+end, { silent = true, desc = "Run code" })
 
 -- windows: the same y h a e as movement and Hyprland
 map("n", "<C-y>", "<C-w>h", { desc = "Go to left window" })
