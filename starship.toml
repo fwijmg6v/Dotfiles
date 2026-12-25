@@ -26,6 +26,7 @@ $java\
 $kotlin\
 $haskell\
 $python\
+$swift\
 $zig\
 $typst\
 $lua\
@@ -210,6 +211,11 @@ format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 symbol = ""
 style = "bg:steel"
 format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:ink bg:steel)]($style)'
+
+[swift]
+symbol = ""
+style = "bg:steel"
+format = '[[ $symbol( $version) ](fg:ink bg:steel)]($style)'
 
 # same icons as the nvim statusline (nvim/lua/config/statusline.lua)
 [zig]

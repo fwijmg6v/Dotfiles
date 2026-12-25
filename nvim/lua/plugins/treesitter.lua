@@ -7,7 +7,7 @@ return {
 	config = function()
 		local parsers = {
 			"rust", "python", "sql", "lua", "luadoc",
-			"toml", "yaml", "json", "openscad", "zig", "typst",
+			"toml", "yaml", "json", "openscad", "zig", "swift", "typst",
 			"bash", "markdown", "markdown_inline",
 			"diff", "vim", "vimdoc", "query",
 		}
@@ -19,7 +19,7 @@ return {
 				if not language or not vim.tbl_contains(parsers, language) then
 					return
 				end
-				if not pcall(vim.treesitter.language.add, language) then
+				if not vim.treesitter.language.add(language) then -- not built yet
 					return
 				end
 				vim.treesitter.start(args.buf, language)
