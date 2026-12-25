@@ -1,10 +1,9 @@
 //! Control center, cards in a frosted panel at the top right. First a grid of two
 //! columns: the connection toggles on the left; on the right the player, a square
 //! two toggles tall, and two buttons (clipboard to the phone, and a free one). Under it
-//! DDC brightness of its own monitor and sound (speaker level, and which apps
-//! record the mic). Opens from the bar's control-center button or `amane ipc call
-//! toggle-cc`; closes like the menus (button again, Escape after clicking into
-//! it, `amane ipc call close-menus`).
+//! DDC brightness of its own monitor and the speaker level. Opens from the bar's
+//! control-center button or `amane ipc call toggle-cc`; closes like the menus
+//! (button again, Escape after clicking into it, `amane ipc call close-menus`).
 //!
 //! Rectangles need explicit heights in Amane, so every card returns its height
 //! (built from measured text line heights) and the window is exactly that tall.
@@ -18,7 +17,6 @@ use crate::parse::{Tailnet, Vpn};
 use crate::services::clipboard_push::{self, ClipboardPush, Push};
 use crate::services::cover_art::CoverArt;
 use crate::services::ddc::{self, Ddc};
-use crate::services::mic::MicUse;
 use crate::services::net::{self, Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, cc};
@@ -282,25 +280,12 @@ fn display(monitor: &str) -> Option<Card> {
 
 // ---------------- sound ----------------
 
-/// Speaker mute button and volume slider; under them the apps recording the
-/// mic, while any do.
+/// Speaker mute button and volume slider.
 fn sound(monitor: &str) -> Card {
-    let mic_apps = MicUse::read().apps.join(", ");
     let (line, line_h) = volume::line(monitor, "cc-mute", cc::CARD_INNER);
-
-    let mut items = children![ui::bold("Sound", theme::TEXT_SIZE), line];
-    let mut height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
-    if !mic_apps.is_empty() {
-        let small_h = ui::line_height(cc::SMALL, false);
-        items.push(Box::new(
-            Rectangle::new()
-                .width(cc::CARD_INNER)
-                .height(small_h)
-                .child(dim(&format!("In use: {mic_apps}")).elide()),
-        ));
-        height += cc::SECTION_GAP + small_h;
-    }
-    let column = Column::new(items).gap(cc::SECTION_GAP);
+    let height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
+    let column =
+        Column::new(children![ui::bold("Sound", theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP);
     card(monitor, "cc-sound", column, height)
 }
 
