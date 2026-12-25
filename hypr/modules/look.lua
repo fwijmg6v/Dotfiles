@@ -61,10 +61,6 @@ hl.config({
 			popups_ignorealpha = 0.4, -- below Ghostty's menu glass (0.45), above its shadow
 			ignore_opacity = true, -- blur behind translucent windows too
 		},
-		motion_blur = {
-			enabled = false,
-			samples = 30,
-		},
 	},
 
 	animations = {

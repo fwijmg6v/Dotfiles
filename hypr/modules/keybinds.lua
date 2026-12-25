@@ -20,7 +20,7 @@ hl.bind(MOD .. " + h", hl.dsp.focus({ direction = "down" }))
 hl.bind(MOD .. " + a", hl.dsp.focus({ direction = "up" }))
 hl.bind(MOD .. " + e", hl.dsp.focus({ direction = "right" }))
 
--- MOD + 1..0 focuses workspace 1..10, with SHIFT moves the window there
+-- the number row up to ] focuses a workspace, with SHIFT moves the window there
 for workspace = 1, 12 do
 	local key = (workspace == 11) and "bracketleft" or (workspace == 12) and "bracketright" or (workspace % 10)
 	hl.bind(MOD .. " + " .. key, hl.dsp.focus({ workspace = workspace }))
