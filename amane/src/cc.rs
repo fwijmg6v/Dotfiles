@@ -83,23 +83,17 @@ fn card(monitor: &str, key: &str, content: impl Widget + 'static, content_height
     (rect, height)
 }
 
-/// The box of every card: faint and rounded, it gets lighter and its edge lights
-/// up on hover (also over the controls inside it). `key` names it for that.
+/// The box of every card: faint, rounded, with the popups' rim, which lifts it off
+/// the panel (nearly black over a dark wallpaper) and glows while the mouse is on
+/// the card (also on the controls inside it). `key` names it for that.
 fn card_box(monitor: &str, key: &str, width: f32, height: f32) -> Rectangle {
-    let hovered = hover::amount(monitor, key);
     let rect = Rectangle::new()
         .width(width)
         .height(height)
-        .fill(ui::mix(theme::CARD, cc::CARD_HOVER, hovered))
+        .fill(theme::CARD)
         .radius(cc::CARD_RADIUS)
         .on_hover(hover::track(monitor, key));
-    edge(rect, hovered)
-}
-
-/// A card's rim, turning into an even ice border as `hovered` goes from 0 to 1.
-fn edge(rect: Rectangle, hovered: f32) -> Rectangle {
-    let thickness = cc::CARD_BORDER + (cc::CARD_BORDER_LIT - cc::CARD_BORDER) * hovered;
-    ui::rim(rect, cc::CARD_RADIUS, thickness, hovered)
+    ui::rim(rect, cc::CARD_RADIUS, hover::amount(monitor, key))
 }
 
 fn dim(text: &str) -> amane::Text {
@@ -385,7 +379,7 @@ fn player(monitor: &str) -> Rectangle {
         Some(image) => {
             let shade = content.fill(cc::COVER_SHADE);
             tile.fill(image)
-                .child(edge(shade, hover::amount(monitor, key)))
+                .child(ui::rim(shade, cc::CARD_RADIUS, hover::amount(monitor, key)))
         }
         None => tile.child(content),
     }

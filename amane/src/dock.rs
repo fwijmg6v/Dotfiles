@@ -161,7 +161,7 @@ fn input_areas(left: f32, width: f32, resting_height: f32, wave: &Wave) -> Vec<I
 /// What rim.wgsl needs to draw the dock: a frosted pill with the glassy rim, its
 /// points stretched up from the bottom edge by the wave.
 fn shape(resting_height: f32, wave: &Wave) -> Vec<[f32; 4]> {
-    let mut values = ui::rim_values(resting_height / 2.0, theme::POPUP_BORDER, 0.0);
+    let mut values = ui::rim_values(resting_height / 2.0, 0.0);
     values.push(ui::shader_color(Color::from(theme::BAR_BG)));
     values.push([
         dock::RISE,
