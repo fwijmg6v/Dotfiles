@@ -39,7 +39,6 @@ $fill\
 ${env_var.ZMX_SESSION}\
 $cmd_duration\
 [](bg:ice fg:frame)\
-$time\
 [─╮](frame)\
 $line_break\
 [╰─](frame)\
@@ -55,7 +54,7 @@ palette = 'ice_mono'
 
 [palettes.ice_mono]
 # same hex values as nvim/colors/icemono.lua
-ice = "#BDE1FF"      # accent: os/user/time blocks, prompt arrows
+ice = "#BDE1FF"      # accent: os/user/duration blocks, prompt arrows
 sky = "#E6F0F9"      # main text colour: directory block
 slate = "#A4B9CB"    # git block
 steel = "#6C7D8B"    # language/toolchain block
@@ -264,11 +263,6 @@ symbol_threshold = 1
 format = "[$symbol$number ]($style)"
 style = "fg:slate"
 
-[time]
-format = "[ $time ]($style)"
-style = 'bg:frame fg:ice'
-disabled = true # off: cmd_duration already fills the right side
-
 # zmx session name (zmx itself shows nothing); hidden outside a session
 [env_var.ZMX_SESSION]
 format = '[ zmx $env_value ](fg:charcoal bg:ice)'
@@ -277,8 +271,6 @@ format = '[ zmx $env_value ](fg:charcoal bg:ice)'
 show_milliseconds = true
 format = "[ took [$duration ](bold fg:charcoal bg:ice)](fg:charcoal bg:ice)"
 disabled = false
-show_notifications = false
-min_time_to_notify = 45000
 
 [character]
 disabled = false
