@@ -158,22 +158,35 @@ pub fn closed_popup(
         .child(Rectangle::new().width(Parent).height(Parent).fill(CLEAR))
 }
 
-/// Draws the glassy rim (rim.wgsl, `theme::rim`) on `rect`, over its fill and under
-/// its child. `radius` is the rectangle's own corner radius. As `lit` goes from 0 to
-/// 1 the line turns into a solid ice border.
+/// Draws the glassy rim (`theme::rim`) on `rect`, over its fill and under its child.
+/// `radius` is the rectangle's own corner radius. As `lit` goes from 0 to 1 the line
+/// turns into a solid ice border.
 pub fn rim(rect: Rectangle, radius: f32, thickness: f32, lit: f32) -> Rectangle {
+    rect.shader(rim_shader())
+        .shader_values(rim_values(radius, thickness, lit))
+}
+
+/// The shader that draws the rim. It's next to this file, so it is always linked
+/// along with it: Amane exits when a shader is missing.
+pub fn rim_shader() -> PathBuf {
+    amane_dir().join("src/rim.wgsl")
+}
+
+/// The rows of numbers it takes for a plain rim (rim.wgsl lists them).
+pub fn rim_values(radius: f32, thickness: f32, lit: f32) -> Vec<[f32; 4]> {
     use theme::rim::{BRIGHT, FAINT, GLOW, REACH};
-    // next to this file, so it is always linked along with it: Amane exits when a
-    // shader is missing
-    let shader = amane_dir().join("src/rim.wgsl");
     let lerp = |from: f32, to: f32| from + (to - from) * lit;
-    let color = mix(theme::FG, theme::ACCENT, lit);
-    let [r, g, b] = [color.red(), color.green(), color.blue()].map(|c| f32::from(c) / 255.0);
-    rect.shader(shader).shader_values(vec![
+    let [r, g, b, _] = shader_color(mix(theme::FG, theme::ACCENT, lit));
+    vec![
         [r, g, b, lerp(BRIGHT, 1.0)],
         [radius, thickness, lerp(FAINT, 1.0), 0.0],
         [GLOW, REACH, 0.0, 0.0],
-    ])
+    ]
+}
+
+/// A colour the way shaders take it: red, green, blue, alpha, 0 to 1.
+pub fn shader_color(color: Color) -> [f32; 4] {
+    [color.red(), color.green(), color.blue(), color.alpha()].map(|c| f32::from(c) / 255.0)
 }
 
 /// Text in the UI colour.

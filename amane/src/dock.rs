@@ -12,9 +12,8 @@
 use std::f32::consts::PI;
 
 use amane::{
-    Canvas, Center, End, Horizontal, InputArea, Layer, LayerWindow, Margin, Monitor, Padding,
-    Parent, Path, Rectangle, Row, Service, Shape, Stack, Vertical, Widget, Workspaces, Zone,
-    children,
+    Center, Color, End, Horizontal, InputArea, Layer, LayerWindow, Margin, Monitor, Padding,
+    Parent, Rectangle, Row, Service, Vertical, Widget, Workspaces, Zone,
 };
 
 use crate::services::dock_animation::{self, DockAnimation};
@@ -42,7 +41,7 @@ struct Wave {
 
 impl Wave {
     /// How strong it is `across` the dock (0 to 1): a cosine bump, 0 from
-    /// dock::REACH on.
+    /// dock::REACH on. rim.wgsl draws the same curve.
     fn at(&self, across: f32) -> f32 {
         let distance = (across - self.crest).abs() * self.resting_width;
         if distance < dock::REACH {
@@ -52,12 +51,17 @@ impl Wave {
         }
     }
 
-    /// How far the dock's top edge is up `across` the dock, in px. Near the ends
-    /// the crest is lower: at full height it would bend the round end into a hook.
+    /// How far the dock's top edge is up `across` the dock, in px.
     fn rise(&self, across: f32) -> f32 {
+        self.height() * self.at(across)
+    }
+
+    /// `rise` at the crest of a wave at full strength. Lower near the ends, where it
+    /// would bend the round end into a hook.
+    fn height(&self) -> f32 {
         let from_end = self.crest.min(1.0 - self.crest) * self.resting_width;
         let t = (from_end / dock::REACH).clamp(0.0, 1.0);
-        dock::RISE * self.at(across) * t * t * (3.0 - 2.0 * t)
+        dock::RISE * t * t * (3.0 - 2.0 * t)
     }
 }
 
@@ -89,19 +93,6 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
             Box::new(button(&monitor.name, dot, middle)) as Box<dyn Widget>
         })
         .collect();
-    let outline = outline(width, resting_height, &wave)
-        .into_iter()
-        .enumerate()
-        .fold(Path::new(), |path, (i, (x, y))| {
-            if i == 0 {
-                path.move_to(x, y)
-            } else {
-                path.line_to(x, y)
-            }
-        })
-        .close()
-        .fill(theme::BAR_BG)
-        .stroke(dock::BORDER, theme::INACTIVE_BORDER);
     let name = monitor.name.clone();
     let up = wave.strength > 0.0;
     let body = Rectangle::new()
@@ -112,18 +103,11 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .on_move(move |point| {
             dock_animation::mouse_moved(&name, point.x - width / 2.0, up);
         })
-        .child(Stack::new(children![
-            Canvas::new()
-                .width(width)
-                .height(height)
-                .shapes(vec![Box::new(outline)]),
-            // the buttons bring half a gap each
-            Rectangle::new()
-                .width(width)
-                .height(height)
-                .align_child(Center, Center)
-                .child(Row::new(buttons).align(Center)),
-        ]));
+        .shader(ui::rim_shader())
+        .shader_values(shape(resting_height, &wave))
+        // the buttons bring half a gap each
+        .align_child(Center, Center)
+        .child(Row::new(buttons).align(Center));
 
     let window_width = (resting_width + widest_wave()).ceil();
     LayerWindow::new()
@@ -174,38 +158,18 @@ fn input_areas(left: f32, width: f32, resting_height: f32, wave: &Wave) -> Vec<I
     areas
 }
 
-/// The dock's outline, clockwise from the top left, in the middle of its border.
-/// It's a pill whose points are pulled up from the bottom edge by the wave.
-fn outline(width: f32, resting_height: f32, wave: &Wave) -> Vec<(f32, f32)> {
-    const STEP: f32 = 1.5; // px between points along the top
-    const TURN: usize = 24; // points in each round end
-    let inset = dock::BORDER / 2.0;
-    let bottom = resting_height + dock::RISE - inset;
-    let tall = resting_height - dock::BORDER;
-    let radius = tall / 2.0;
-    let (left, right) = (inset + radius, width - inset - radius);
-
-    let mut pill: Vec<(f32, f32)> = Vec::new(); // x, and height over the bottom edge
-    let steps = ((right - left) / STEP).ceil().max(1.0) as usize;
-    pill.extend((0..steps).map(|i| (left + (right - left) * i as f32 / steps as f32, tall)));
-    let turn = |centre: f32, side: f32| {
-        (0..=TURN).map(move |i| {
-            let angle = PI * i as f32 / TURN as f32;
-            (
-                centre + side * radius * angle.sin(),
-                radius + side * radius * angle.cos(),
-            )
-        })
-    };
-    pill.extend(turn(right, 1.0));
-    pill.extend(turn(left, -1.0));
-
-    pill.into_iter()
-        .map(|(x, up)| {
-            let stretch = 1.0 + wave.rise(x / width) / tall;
-            (x, bottom - up * stretch)
-        })
-        .collect()
+/// What rim.wgsl needs to draw the dock: a frosted pill with the glassy rim, its
+/// points stretched up from the bottom edge by the wave.
+fn shape(resting_height: f32, wave: &Wave) -> Vec<[f32; 4]> {
+    let mut values = ui::rim_values(resting_height / 2.0, theme::POPUP_BORDER, 0.0);
+    values.push(ui::shader_color(Color::from(theme::BAR_BG)));
+    values.push([
+        dock::RISE,
+        wave.height() * wave.strength,
+        wave.crest,
+        dock::REACH / wave.resting_width,
+    ]);
+    values
 }
 
 /// This monitor's regular workspaces (positive ids), in order, at rest.
@@ -267,7 +231,7 @@ fn widest_wave() -> f32 {
 fn button(monitor: &str, dot: &Dot, middle: f32) -> Rectangle {
     let key = format!("ws-{}", dot.id);
     let fill = if dot.active {
-        amane::Color::from(theme::ACCENT)
+        Color::from(theme::ACCENT)
     } else {
         ui::mix(
             dock::DOT_FILL,
@@ -309,10 +273,8 @@ pub fn pill_size(widths: &[f32]) -> (f32, f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Wave, centres, cling, outline, pill_size, widest_wave};
+    use super::{Wave, centres, cling, pill_size, widest_wave};
     use crate::theme::dock;
-
-    const REST: f32 = 30.0;
 
     fn wave(crest: f32, strength: f32, resting_width: f32) -> Wave {
         Wave {
@@ -364,19 +326,14 @@ mod tests {
     }
 
     #[test]
-    fn outline_is_a_pill_that_only_rises() {
-        let inset = dock::BORDER / 2.0;
-        let bottom = REST + dock::RISE - inset;
-        let flat = outline(120.0, REST, &wave(0.5, 0.0, 120.0));
-        let bent = outline(120.0, REST, &wave(0.5, 1.0, 120.0));
-        let top = |points: &[(f32, f32)]| points.iter().fold(f32::MAX, |y, p| y.min(p.1));
-        assert!((top(&flat) - (dock::RISE + inset)).abs() < 1e-3);
-        assert!((top(&bent) - inset).abs() < 0.1); // the crest just fits the window
-        let at_the_end = outline(120.0, REST, &wave(0.0, 1.0, 120.0));
-        assert!((top(&at_the_end) - top(&flat)).abs() < 1e-3); // no hook
-        for (flat, bent) in flat.iter().zip(&bent) {
-            assert!(bent.1 <= flat.1 + 1e-3 && bent.1 <= bottom + 1e-3);
-            assert!(flat.0 >= inset - 1e-3 && flat.0 <= 120.0 - inset + 1e-3);
+    fn wave_fits_the_window_and_makes_no_hook() {
+        let middle = wave(0.5, 1.0, 120.0);
+        assert!((middle.rise(0.5) - dock::RISE).abs() < 1e-3);
+        for across in 0..=100 {
+            let across = across as f32 / 100.0;
+            assert!((0.0..=dock::RISE).contains(&middle.rise(across)));
+            assert!(wave(0.0, 1.0, 120.0).rise(across) < 1e-3); // at the round end
+            assert!(wave(0.5, 0.0, 120.0).rise(across) < 1e-3); // at rest
         }
     }
 
