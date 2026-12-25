@@ -46,7 +46,7 @@ pub mod rim {
     pub const GLOW: f32 = 0.023;
     /// How far in the glow reaches.
     pub const REACH: f32 = 7.0;
-    /// The same two on a button under the mouse; the light turns ACCENT there.
+    /// The same two on a card under the mouse; the light turns ACCENT there.
     pub const GLOW_LIT: f32 = 0.22;
     pub const REACH_LIT: f32 = 16.0;
 }

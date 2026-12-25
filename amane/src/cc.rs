@@ -75,23 +75,25 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
 }
 
 /// A full-width card with CARD_PAD around `content`.
-fn card(content: impl Widget + 'static, content_height: f32) -> Card {
+fn card(monitor: &str, key: &str, content: impl Widget + 'static, content_height: f32) -> Card {
     let height = content_height + 2.0 * cc::CARD_PAD;
-    let rect = card_box(cc::INNER, height, 0.0)
+    let rect = card_box(monitor, key, cc::INNER, height)
         .padding(cc::CARD_PAD)
         .child(content);
     (rect, height)
 }
 
 /// The box of every card: faint, rounded, with the popups' rim, which lifts it off
-/// the panel (nearly black over a dark wallpaper). `lit` is the rim's.
-fn card_box(width: f32, height: f32, lit: f32) -> Rectangle {
+/// the panel (nearly black over a dark wallpaper) and glows while the mouse is on
+/// the card (also on the controls inside it). `key` names it for that.
+fn card_box(monitor: &str, key: &str, width: f32, height: f32) -> Rectangle {
     let rect = Rectangle::new()
         .width(width)
         .height(height)
         .fill(theme::CARD)
-        .radius(cc::CARD_RADIUS);
-    ui::rim(rect, cc::CARD_RADIUS, lit)
+        .radius(cc::CARD_RADIUS)
+        .on_hover(hover::track(monitor, key));
+    ui::rim(rect, cc::CARD_RADIUS, hover::amount(monitor, key))
 }
 
 fn dim(text: &str) -> amane::Text {
@@ -102,19 +104,17 @@ fn dim(text: &str) -> amane::Text {
 
 /// The tiles at the top, and their height.
 fn grid(monitor: &str) -> (Row, f32) {
-    let buttons = Row::new(children![push_button(monitor), spare_button()]).gap(cc::CARD_GAP);
+    let buttons =
+        Row::new(children![push_button(monitor), spare_button(monitor)]).gap(cc::CARD_GAP);
     let right = Column::new(children![player(monitor), buttons]).gap(cc::CARD_GAP);
     let left = Column::new(connections(monitor)).gap(cc::CARD_GAP);
     let row = Row::new(children![left, right]).gap(cc::CARD_GAP);
     (row, cc::PLAYER + cc::CARD_GAP + cc::TILE_HEIGHT)
 }
 
-/// A card that runs `action` on click, and whose rim glows under the mouse. `key`
-/// names it for that.
+/// A card that runs `action` on click.
 fn tile_button(monitor: &str, key: &str, width: f32, action: fn()) -> Rectangle {
-    card_box(width, cc::TILE_HEIGHT, hover::amount(monitor, key))
-        .on_hover(hover::track(monitor, key))
-        .on_click(move |_| action())
+    card_box(monitor, key, width, cc::TILE_HEIGHT).on_click(move |_| action())
 }
 
 /// The three connection toggles, top to bottom.
@@ -246,8 +246,8 @@ fn push_button(monitor: &str) -> Rectangle {
 }
 
 /// Holds the place of a button that doesn't exist yet.
-fn spare_button() -> Rectangle {
-    card_box(cc::TILE_HEIGHT, cc::TILE_HEIGHT, 0.0)
+fn spare_button(monitor: &str) -> Rectangle {
+    card_box(monitor, "cc-spare", cc::TILE_HEIGHT, cc::TILE_HEIGHT)
         .opacity(theme::FADED)
         .align_child(Center, Center)
         .child(ui::label(cc::SPARE, theme::ICON_SIZE))
@@ -277,7 +277,7 @@ fn display(monitor: &str) -> Option<Card> {
     let height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
     let column =
         Column::new(children![ui::bold("Display", theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP);
-    Some(card(column, height))
+    Some(card(monitor, "cc-display", column, height))
 }
 
 // ---------------- sound ----------------
@@ -301,7 +301,7 @@ fn sound(monitor: &str) -> Card {
         height += cc::SECTION_GAP + small_h;
     }
     let column = Column::new(items).gap(cc::SECTION_GAP);
-    card(column, height)
+    card(monitor, "cc-sound", column, height)
 }
 
 // ---------------- player ----------------
@@ -309,7 +309,8 @@ fn sound(monitor: &str) -> Card {
 /// The active player, a square: title, artist, progress and controls over the
 /// cover. Without a title it only says so, to keep the grid whole.
 fn player(monitor: &str) -> Rectangle {
-    let tile = card_box(cc::PLAYER, cc::PLAYER, 0.0);
+    let key = "cc-player";
+    let tile = card_box(monitor, key, cc::PLAYER, cc::PLAYER);
     let media = Media::read();
     if media.title().is_empty() {
         return tile
@@ -377,7 +378,8 @@ fn player(monitor: &str) -> Rectangle {
         // the shade covers the tile's edge, so it gets one of its own
         Some(image) => {
             let shade = content.fill(cc::COVER_SHADE);
-            tile.fill(image).child(ui::rim(shade, cc::CARD_RADIUS, 0.0))
+            tile.fill(image)
+                .child(ui::rim(shade, cc::CARD_RADIUS, hover::amount(monitor, key)))
         }
         None => tile.child(content),
     }
