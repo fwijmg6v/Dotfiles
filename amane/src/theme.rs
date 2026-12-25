@@ -127,12 +127,7 @@ pub mod cc {
     pub const CARD_PAD: f32 = 10.0;
     pub const CARD_RADIUS: f32 = RADIUS * 1.6;
     pub const PANEL_RADIUS: f32 = RADIUS * 2.0;
-    /// Edge of every card, the popups' rim: it lifts them off the panel, which is
-    /// nearly black over a dark wallpaper. On hover it turns ice all around and as
-    /// thick as Hyprland's border on the active window (border_size, look.lua).
-    pub const CARD_BORDER: f32 = 1.0;
-    pub const CARD_BORDER_LIT: f32 = 2.0;
-    /// Hovered card, over the resting CARD.
+    /// A card that is a button, under the mouse; at rest it's CARD.
     pub const CARD_HOVER: &str = "#E6F0F933"; // sky 20 %
     /// Round icon at the start of a connection tile.
     pub const BUBBLE: f32 = 34.0;
