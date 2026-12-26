@@ -146,6 +146,13 @@ end
 # pipx installs here
 fish_add_path --global --append ~/.local/bin
 
+# Logging in on this console starts Mango; quitting it (or a crash) lands back in the
+# shell. The other consoles stay plain. Turn it off with: set -U MANGO_TTY ''
+set -q MANGO_TTY; or set -gx MANGO_TTY /dev/tty1
+if status is-login; and status is-interactive; and test "$(tty)" = "$MANGO_TTY"
+    mango
+end
+
 # this shell is the split nvide just opened: become its nvim
 if status is-interactive; and test -e "$XDG_RUNTIME_DIR/nvide-note"
     nvide --pane
