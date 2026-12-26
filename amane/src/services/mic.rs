@@ -1,11 +1,10 @@
-//! Which apps are recording a microphone, for the bar's mic indicator and the
-//! control center's Sound card.
+//! Whether an app is recording a microphone, for the bar's mic indicator.
 //!
 //! Amane's `Audio` service follows the default devices' levels and mute, but
 //! not the capture streams (source-outputs), so this follows `pactl
-//! subscribe`: each capture stream, source or server event reads the list
-//! again (two short pactl runs); nothing is polled. When the sound server goes
-//! away, the list empties and the service tries again every RETRY. pactl's
+//! subscribe`: each capture stream, source or server event looks again
+//! (two short pactl runs); nothing is polled. When the sound server goes
+//! away, nothing records and the service tries again every RETRY. pactl's
 //! text is localised, so it always runs with LC_ALL=C.
 
 use std::io::{BufRead, BufReader};
@@ -22,13 +21,15 @@ use crate::parse;
 const RETRY: Duration = Duration::from_secs(5);
 
 pub struct MicUse {
-    /// Apps recording a mic, each once; empty when none or no sound server.
-    pub apps: Vec<String>,
+    /// False without a sound server.
+    pub recording: bool,
 }
 
 impl Service for MicUse {
     fn new() -> Self {
-        Self { apps: mic_apps() }
+        Self {
+            recording: recording(),
+        }
     }
 
     fn listen() {
@@ -49,7 +50,7 @@ impl Service for MicUse {
 const SUBSCRIBE: &str =
     "LC_ALL=C pactl subscribe </dev/null 2>/dev/null & exec >&-; read -r _; kill $! 2>/dev/null";
 
-/// Reads the list again on every event that can change it, until `pactl
+/// Looks again on every event that can change it, until `pactl
 /// subscribe` ends (the server stopped or restarted, or there's no pactl).
 fn follow_events() {
     let child = Command::new("sh")
@@ -79,17 +80,17 @@ fn follow_events() {
     let _ = child.wait();
 }
 
-/// Stores the current list; windows redraw only when it changed.
+/// Stores the current state; windows redraw only when it changed.
 fn refresh() {
-    let apps = mic_apps();
+    let recording = recording();
     // compared under the read lock: a write always wakes the windows
-    if MicUse::read().apps != apps {
-        MicUse::write().apps = apps;
+    if MicUse::read().recording != recording {
+        MicUse::write().recording = recording;
     }
 }
 
-fn mic_apps() -> Vec<String> {
+fn recording() -> bool {
     let outputs = amane::output("LC_ALL=C pactl list source-outputs 2>/dev/null");
     let sources = amane::output("LC_ALL=C pactl list short sources 2>/dev/null");
-    parse::mic_users(&sources, &outputs)
+    parse::mic_in_use(&sources, &outputs)
 }

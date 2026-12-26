@@ -1,10 +1,9 @@
 //! Control center, cards in a frosted panel at the top right. First a grid of two
 //! columns: the connection toggles on the left; on the right the player, a square
 //! two toggles tall, and two buttons (clipboard to the phone, and a free one). Under it
-//! DDC brightness of its own monitor and sound (speaker level, and which apps
-//! record the mic). Opens from the bar's control-center button or `amane ipc call
-//! toggle-cc`; closes like the menus (button again, Escape after clicking into
-//! it, `amane ipc call close-menus`).
+//! DDC brightness of its own monitor and the speaker level. Opens from the bar's
+//! control-center button or `amane ipc call toggle-cc`; closes like the menus
+//! (button again, Escape after clicking into it, `amane ipc call close-menus`).
 //!
 //! Rectangles need explicit heights in Amane, so every card returns its height
 //! (built from measured text line heights) and the window is exactly that tall.
@@ -18,7 +17,6 @@ use crate::parse::{Tailnet, Vpn};
 use crate::services::clipboard_push::{self, ClipboardPush, Push};
 use crate::services::cover_art::CoverArt;
 use crate::services::ddc::{self, Ddc};
-use crate::services::mic::MicUse;
 use crate::services::net::{self, Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, cc};
@@ -74,32 +72,29 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         ))
 }
 
-/// A full-width card with CARD_PAD around `content`.
-fn card(monitor: &str, key: &str, content: impl Widget + 'static, content_height: f32) -> Card {
-    let height = content_height + 2.0 * cc::CARD_PAD;
+/// A full-width card: a bold title over `line`, with CARD_PAD around them.
+fn titled_card(monitor: &str, key: &str, title: &str, line: Row, line_height: f32) -> Card {
+    let title_height = ui::line_height(theme::TEXT_SIZE, true);
+    let height = title_height + cc::SECTION_GAP + line_height + 2.0 * cc::CARD_PAD;
     let rect = card_box(monitor, key, cc::INNER, height)
         .padding(cc::CARD_PAD)
-        .child(content);
+        .child(
+            Column::new(children![ui::bold(title, theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP),
+        );
     (rect, height)
 }
 
-/// The box of every card: faint and rounded, it gets lighter and its edge lights
-/// up on hover (also over the controls inside it). `key` names it for that.
+/// The box of every card: faint, rounded, with the popups' rim, which lifts it off
+/// the panel (nearly black over a dark wallpaper) and glows while the mouse is on
+/// the card (also on the controls inside it). `key` names it for that.
 fn card_box(monitor: &str, key: &str, width: f32, height: f32) -> Rectangle {
-    let hovered = hover::amount(monitor, key);
     let rect = Rectangle::new()
         .width(width)
         .height(height)
-        .fill(ui::mix(theme::CARD, cc::CARD_HOVER, hovered))
+        .fill(theme::CARD)
         .radius(cc::CARD_RADIUS)
         .on_hover(hover::track(monitor, key));
-    edge(rect, hovered)
-}
-
-/// A card's border, from LINE to ice as `hovered` goes from 0 to 1.
-fn edge(rect: Rectangle, hovered: f32) -> Rectangle {
-    let thickness = cc::CARD_BORDER + (cc::CARD_BORDER_LIT - cc::CARD_BORDER) * hovered;
-    rect.border(thickness, ui::mix(theme::LINE, theme::ACCENT, hovered))
+    ui::rim(rect, cc::CARD_RADIUS, hover::amount(monitor, key))
 }
 
 fn dim(text: &str) -> amane::Text {
@@ -280,34 +275,15 @@ fn display(monitor: &str) -> Option<Card> {
     .gap(cc::INNER_GAP)
     .align(Center);
 
-    let height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
-    let column =
-        Column::new(children![ui::bold("Display", theme::TEXT_SIZE), line]).gap(cc::SECTION_GAP);
-    Some(card(monitor, "cc-display", column, height))
+    Some(titled_card(monitor, "cc-display", "Display", line, line_h))
 }
 
 // ---------------- sound ----------------
 
-/// Speaker mute button and volume slider; under them the apps recording the
-/// mic, while any do.
+/// Speaker mute button and volume slider.
 fn sound(monitor: &str) -> Card {
-    let mic_apps = MicUse::read().apps.join(", ");
     let (line, line_h) = volume::line(monitor, "cc-mute", cc::CARD_INNER);
-
-    let mut items = children![ui::bold("Sound", theme::TEXT_SIZE), line];
-    let mut height = ui::line_height(theme::TEXT_SIZE, true) + cc::SECTION_GAP + line_h;
-    if !mic_apps.is_empty() {
-        let small_h = ui::line_height(cc::SMALL, false);
-        items.push(Box::new(
-            Rectangle::new()
-                .width(cc::CARD_INNER)
-                .height(small_h)
-                .child(dim(&format!("In use: {mic_apps}")).elide()),
-        ));
-        height += cc::SECTION_GAP + small_h;
-    }
-    let column = Column::new(items).gap(cc::SECTION_GAP);
-    card(monitor, "cc-sound", column, height)
+    titled_card(monitor, "cc-sound", "Sound", line, line_h)
 }
 
 // ---------------- player ----------------
@@ -385,7 +361,7 @@ fn player(monitor: &str) -> Rectangle {
         Some(image) => {
             let shade = content.fill(cc::COVER_SHADE);
             tile.fill(image)
-                .child(edge(shade, hover::amount(monitor, key)))
+                .child(ui::rim(shade, cc::CARD_RADIUS, hover::amount(monitor, key)))
         }
         None => tile.child(content),
     }
@@ -408,5 +384,5 @@ fn media_button(monitor: &str, key: &str, glyph: &str, height: f32, action: fn()
         height,
         move |_| action(),
     )
-    .radius(cc::MEDIA_RADIUS) // `.media { border-radius: 8px }`
+    .radius(cc::MEDIA_RADIUS)
 }

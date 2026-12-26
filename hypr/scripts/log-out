@@ -1,0 +1,10 @@
+#!/bin/sh
+# Ends the session. Mango sets MANGO_INSTANCE_SIGNATURE for everything it starts;
+# on Hyprland, hyprshutdown closes the apps first if it is installed.
+if [ -n "$MANGO_INSTANCE_SIGNATURE" ]; then
+	exec mmsg dispatch quit
+fi
+if command -v hyprshutdown >/dev/null 2>&1; then
+	exec hyprshutdown
+fi
+exec hyprctl dispatch 'hl.dsp.exit()'

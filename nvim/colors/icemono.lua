@@ -22,11 +22,8 @@ local palette = {
 	sky = "#E6F0F9",
 	ice = "#BDE1FF",
 	focus = "#E0F1FF",
-	white = "#FFFFFF",
 	coral = "#F7939B",
-	soft_coral = "#FFB3B9",
 	green = "#8AC77D",
-	soft_green = "#ABDEA0",
 	yellow = "#D7AE52",
 	soft_yellow = "#ECC980",
 	magenta = "#D19CE9",
@@ -134,12 +131,12 @@ hl(0, "@keyword",              { link = "Keyword" })
 hl(0, "@keyword.function",     { fg = palette.magenta, italic = true })
 hl(0, "@keyword.return",       { fg = palette.magenta, bold = true })
 hl(0, "@keyword.operator",     { fg = palette.magenta })
-hl(0, "@conditional",          { link = "Conditional" })
-hl(0, "@repeat",               { link = "Repeat" })
+hl(0, "@keyword.conditional",  { link = "Conditional" })
+hl(0, "@keyword.repeat",       { link = "Repeat" })
 hl(0, "@variable",             { fg = palette.sky })
 hl(0, "@variable.builtin",     { fg = palette.slate, italic = true })
 hl(0, "@variable.parameter",   { fg = palette.secondary })
-hl(0, "@field",                { fg = palette.slate })
+hl(0, "@variable.member",      { fg = palette.slate })
 hl(0, "@property",             { fg = palette.slate })
 hl(0, "@constant",             { link = "Constant" })
 hl(0, "@constant.builtin",     { fg = palette.yellow, bold = true })
@@ -152,11 +149,10 @@ hl(0, "@punctuation.special",  { fg = palette.focus })
 hl(0, "@tag",                  { link = "Tag" })
 hl(0, "@tag.attribute",        { fg = palette.slate, italic = true })
 hl(0, "@tag.delimiter",        { fg = palette.secondary })
-hl(0, "@text.title",           { fg = palette.ice, bold = true })
-hl(0, "@text.literal",         { fg = palette.slate })
-hl(0, "@text.uri",             { fg = palette.ice, underline = true })
 hl(0, "@markup.heading",       { fg = palette.ice, bold = true })
 hl(0, "@markup.link",          { fg = palette.focus, underline = true })
+hl(0, "@markup.link.url",      { fg = palette.ice, underline = true })
+hl(0, "@markup.raw",           { fg = palette.slate })
 
 -- Diagnostics
 hl(0, "DiagnosticError", { fg = palette.coral })
@@ -192,7 +188,3 @@ hl(0, "BlinkCmpLabel",         { fg = palette.sky })
 hl(0, "BlinkCmpLabelMatch",    { fg = palette.focus, bold = true })
 hl(0, "BlinkCmpLabelDetail",   { fg = palette.steel })
 hl(0, "BlinkCmpKind",          { fg = palette.slate })
-
--- dadbod-ui
-hl(0, "db_ui_saved_query_name", { fg = palette.ice, bold = true })
-hl(0, "db_ui_table",            { fg = palette.slate })

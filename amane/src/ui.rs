@@ -90,7 +90,7 @@ fn fraction(x: f32, width: f32) -> f32 {
     }
 }
 
-/// A coloured SVG from `amane/icons/` (`name` = "mullvad", "control-ink", ...),
+/// A coloured SVG from `amane/icons/` (`name` = "mullvad", "mullvad-ink", ...),
 /// `size` px square.
 pub fn icon(name: &str, size: f32) -> Rectangle {
     Rectangle::new()
@@ -163,6 +163,37 @@ pub fn closed_popup(
         .child(Rectangle::new().width(Parent).height(Parent).fill(CLEAR))
 }
 
+/// Draws the glassy rim (`theme::rim`) on `rect`, over its fill and under its child.
+/// `radius` is the rectangle's own corner radius. As `lit` goes from 0 to 1 (hover),
+/// the glow gets stronger, reaches further in and turns ice.
+pub fn rim(rect: Rectangle, radius: f32, lit: f32) -> Rectangle {
+    rect.shader(rim_shader())
+        .shader_values(rim_values(radius, lit))
+}
+
+/// The shader that draws the rim. It's next to this file, so it is always linked
+/// along with it: Amane exits when a shader is missing.
+pub fn rim_shader() -> PathBuf {
+    amane_dir().join("src/rim.wgsl")
+}
+
+/// The rows of numbers it takes for a plain rim (rim.wgsl lists them).
+pub fn rim_values(radius: f32, lit: f32) -> Vec<[f32; 4]> {
+    use theme::rim::{BRIGHT, FAINT, GLOW, GLOW_LIT, REACH, REACH_LIT};
+    let lerp = |from: f32, to: f32| from + (to - from) * lit;
+    let [r, g, b, _] = shader_color(mix(theme::FG, theme::ACCENT, lit));
+    vec![
+        [r, g, b, BRIGHT],
+        [radius, theme::POPUP_BORDER, FAINT, 0.0],
+        [lerp(GLOW, GLOW_LIT), lerp(REACH, REACH_LIT), 0.0, 0.0],
+    ]
+}
+
+/// A colour the way shaders take it: red, green, blue, alpha, 0 to 1.
+pub fn shader_color(color: Color) -> [f32; 4] {
+    [color.red(), color.green(), color.blue(), color.alpha()].map(|c| f32::from(c) / 255.0)
+}
+
 /// Text in the UI colour.
 pub fn label(text: &str, size: f32) -> Text {
     Text::new(text).size(size).color(Color::from(theme::FG))
@@ -174,24 +205,22 @@ pub fn dim(text: &str, size: f32) -> Text {
 }
 
 /// A popup's box: POPUP_MARGIN of clear space around a frosted, rounded,
-/// bordered panel (`radius`, usually RADIUS) with `pad` between its border and
+/// rimmed panel (`radius`, usually RADIUS) with `pad` between its border and
 /// `content`. Fills its window
 /// (menus, control center, calendar).
 pub fn popup_box(pad: f32, radius: f32, content: impl Widget + 'static) -> Rectangle {
+    let panel = Rectangle::new()
+        .width(Parent)
+        .height(Parent)
+        .fill(theme::BAR_BG)
+        .radius(radius)
+        .padding(pad + theme::POPUP_BORDER)
+        .child(content);
     Rectangle::new()
         .width(Parent)
         .height(Parent)
         .padding(theme::POPUP_MARGIN)
-        .child(
-            Rectangle::new()
-                .width(Parent)
-                .height(Parent)
-                .fill(theme::BAR_BG)
-                .radius(radius)
-                .border(theme::POPUP_BORDER, theme::LINE)
-                .padding(pad + theme::POPUP_BORDER)
-                .child(content),
-        )
+        .child(rim(panel, radius, 0.0))
 }
 
 /// Bold text (the bar's app name, card titles).

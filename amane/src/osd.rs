@@ -63,13 +63,12 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .click_through()
         .visible(true) // hidden returned early (ui::closed_popup)
         .namespace(NAMESPACE)
-        .child(
+        .child(ui::rim(
             Rectangle::new()
                 .width(Parent)
                 .height(Parent)
                 .fill(theme::BAR_BG)
                 .radius(height / 2.0) // a pill, like the dock
-                .border(osd::BORDER, theme::INACTIVE_BORDER)
                 .padding(Padding {
                     top: osd::PAD_Y,
                     right: osd::PAD_X,
@@ -78,7 +77,9 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
                 })
                 .align_child(Center, Center)
                 .child(content),
-        )
+            height / 2.0,
+            0.0,
+        ))
 }
 
 /// Speaker glyph and meter, and their width. Muted, the meter fades (the glyph

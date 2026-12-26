@@ -1,5 +1,5 @@
--- Kanata sends Graphite letters. Movement uses y h a e (vim's hjkl spot); the other
--- binds use the Graphite letter at the old QWERTY position (comment = QWERTY key).
+-- Graphite letters. Movement uses y h a e (vim's hjkl spot); the other binds use
+-- the Graphite letter at the old QWERTY position (comment = QWERTY key).
 local MOD = "SUPER"
 local VOLUME_STEP = "5%"
 local BRIGHTNESS_STEP = "5%"
@@ -7,10 +7,7 @@ local held = { locked = true, repeating = true } -- works on the lock screen, re
 
 hl.bind(MOD .. " + B", hl.dsp.exec_cmd(Programs.terminal)) -- Q
 hl.bind(MOD .. " + M", hl.dsp.window.close()) -- C
-hl.bind(
-	MOD .. " + P", -- M
-	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
-)
+hl.bind(MOD .. " + P", hl.dsp.exec_cmd(Programs.log_out)) -- M
 hl.bind(MOD .. " + D", hl.dsp.exec_cmd(Programs.file_manager)) -- E
 hl.bind(MOD .. " + C", hl.dsp.window.float({ action = "toggle" })) -- V
 hl.bind(MOD .. " + SPACE", hl.dsp.exec_cmd(Programs.menu))
@@ -23,7 +20,7 @@ hl.bind(MOD .. " + h", hl.dsp.focus({ direction = "down" }))
 hl.bind(MOD .. " + a", hl.dsp.focus({ direction = "up" }))
 hl.bind(MOD .. " + e", hl.dsp.focus({ direction = "right" }))
 
--- MOD + 1..0 focuses workspace 1..10, with SHIFT moves the window there
+-- the number row up to ] focuses a workspace, with SHIFT moves the window there
 for workspace = 1, 12 do
 	local key = (workspace == 11) and "bracketleft" or (workspace == 12) and "bracketright" or (workspace % 10)
 	hl.bind(MOD .. " + " .. key, hl.dsp.focus({ workspace = workspace }))

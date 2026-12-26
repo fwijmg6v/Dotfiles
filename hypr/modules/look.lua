@@ -13,13 +13,6 @@ hl.config({
 		allow_tearing = true, -- only where a window rule asks for it (immediate)
 
 		layout = "dwindle",
-		snap = {
-			enabled = false,
-			window_gap = 10,
-			monitor_gap = 10,
-			border_overlap = true,
-			respect_gaps = true,
-		},
 	},
 
 	decoration = {
@@ -60,10 +53,6 @@ hl.config({
 			popups = true, -- context menus and tooltips
 			popups_ignorealpha = 0.4, -- below Ghostty's menu glass (0.45), above its shadow
 			ignore_opacity = true, -- blur behind translucent windows too
-		},
-		motion_blur = {
-			enabled = false,
-			samples = 30,
 		},
 	},
 

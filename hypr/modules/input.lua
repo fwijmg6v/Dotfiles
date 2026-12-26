@@ -1,4 +1,3 @@
--- The layout stays "us": kanata (autostart.lua) turns the keys into Graphite.
 hl.config({
 	input = {
 		kb_layout = "us",

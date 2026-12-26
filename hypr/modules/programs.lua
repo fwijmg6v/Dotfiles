@@ -4,4 +4,5 @@ Programs = {
 	terminal = "ghostty",
 	file_manager = "ghostty -e yazi",
 	menu = "fuzzel",
+	log_out = "~/.config/hypr/scripts/log-out", -- Amane's power menu runs it too
 }

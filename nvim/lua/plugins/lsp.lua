@@ -23,6 +23,8 @@ return {
 				"harper-ls",
 				-- formatters (conform.lua)
 				"stylua",
+				"yamlfmt",
+				"sql-formatter",
 			},
 		},
 	},
