@@ -52,7 +52,7 @@ map({ "n", "v" }, "<leader>r", function()
 	end
 end, { silent = true, desc = "Run code" })
 
--- windows: the same y h a e as movement and Hyprland
+-- windows: the same y h a e as movement and Mango
 map("n", "<C-y>", "<C-w>h", { desc = "Go to left window" })
 map("n", "<C-e>", "<C-w>l", { desc = "Go to right window" })
 map("n", "<C-h>", "<C-w>j", { desc = "Go to lower window" })

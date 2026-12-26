@@ -26,8 +26,8 @@ palette = 14=#D3EBFF
 palette = 15=#F4F8FB
 
 
-# transparency: only the terminal area; Hyprland skips its global opacity for
-# Ghostty (hypr/modules/windowrules.lua) and blurs behind it
+# transparency: only the terminal area; Mango skips its global opacity for
+# Ghostty (mango/rules.conf) and blurs behind it
 background-opacity = 0.66
 background-blur = true
 # unfocused splits: an ink layer on top, stronger with a lower opacity
@@ -80,13 +80,13 @@ search-selected-foreground = #05080B
 # ctrl+shift+f search, ctrl+shift+p command palette, ctrl+shift+enter zoom
 # split, ctrl+shift+comma reload config. List them all: ghostty +list-keybinds
 #
-# Splits use y h a e (left down up right), the same keys as Hyprland
+# Splits use y h a e (left down up right), the same keys as Mango
 # (super+) and nvim windows (ctrl+):
 #   ctrl+alt        + y h a e   focus the split that way
 #   ctrl+shift      + y h a e   open a new split that way
 #   ctrl+alt+shift  + y h a e   grow the split that way
 #   ctrl+shift+w                close the split (the last one closes the tab;
-#                               super+m in Hyprland closes the whole window)
+#                               super+m in Mango closes the whole window)
 
 # Ghostty's own ctrl+shift+w closes the whole tab, splits and all
 keybind = ctrl+shift+w=close_surface
@@ -113,7 +113,7 @@ keybind = ctrl+alt+equal=equalize_splits
 keybind = ctrl+shift+o=toggle_tab_overview
 keybind = ctrl+shift+r=prompt_tab_title
 
-# pressed by Hyprland for `nvide` (fish/functions/nvide.fish), not by hand: a new
+# pressed by wtype for `nvide` (fish/functions/nvide.fish), not by hand: a new
 # split on the left, which then takes the focus, and the old one shrunk to what
 # is 22 % on the laptop screen (the amount is in pixels, so more on wider ones)
 keybind = performable:ctrl+alt+shift+super+]=new_split:left

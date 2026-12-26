@@ -1,7 +1,7 @@
 # nvim with a narrow yazi on its right, in one Ghostty tab. Enter in that yazi
 # opens files in this nvim; quitting nvim closes both and gives the prompt back.
 #
-# Ghostty has no scripting, so Hyprland (or on Mango wtype) presses the split key
+# Ghostty has no scripting, so wtype presses the split key
 # from ghostty/config.ghostty. The new pane always takes the focus, so it becomes
 # nvim and this one yazi: the pane's fish finds the note left here (end of
 # config.fish) and runs `nvide --pane`.
@@ -13,9 +13,7 @@ function nvide --description 'nvim with yazi beside it: nvide [FILE... | DIR]'
     end
 
     set -l press
-    if set -q HYPRLAND_INSTANCE_SIGNATURE
-        set press hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "CTRL SHIFT ALT SUPER", key = "bracketright" })'
-    else if set -q MANGO_INSTANCE_SIGNATURE; and type -q wtype
+    if set -q MANGO_INSTANCE_SIGNATURE; and type -q wtype
         set press wtype -s 100 -M ctrl -M shift -M alt -M logo -k bracketright
     end
     if not set -q XDG_RUNTIME_DIR press[1]; or test "$TERM_PROGRAM" != ghostty

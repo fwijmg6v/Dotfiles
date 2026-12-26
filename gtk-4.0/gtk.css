@@ -87,6 +87,6 @@
   --error-bg-color: @error_bg_color;
 }
 
-/* Hyprland makes windows see-through (active_opacity), but since GTK 4.24 it only
- * blurs what GTK asks for: ask for the whole window */
+/* Mango makes windows see-through (focused_opacity). Since GTK 4.24, GTK says what
+ * to blur: ask for the whole window */
 window { backdrop-filter: blur(20px); }

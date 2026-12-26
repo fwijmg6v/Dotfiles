@@ -33,7 +33,7 @@ local palette = {
 local hl = vim.api.nvim_set_hl
 
 -- Transparent: no editor background, so Ghostty's translucent ink (and
--- Hyprland's blur) shows through. false = solid ink. Floats stay charcoal.
+-- Mango's blur) shows through. false = solid ink. Floats stay charcoal.
 local transparent = true
 local canvas = transparent and "NONE" or palette.ink
 

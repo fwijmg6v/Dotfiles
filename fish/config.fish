@@ -1,7 +1,7 @@
 set -g fish_greeting ""
 
 if status is-interactive
-    # also set for the whole Hyprland session (hypr/modules/env.lua); this covers TTYs
+    # also set for the whole Mango session (mango/env.conf); this covers TTYs
     set -gx EDITOR nvim
     set -gx VISUAL nvim
 
@@ -82,7 +82,7 @@ end
 alias bat="bat --paging=never"
 alias ..="cd .."
 alias ...="cd ../.."
-alias hypr-config="nvim ~/.config/hypr/hyprland.lua"
+alias mango-config="nvim ~/.config/mango/config.conf"
 alias ghostty-config="nvim ~/.config/ghostty/config.ghostty"
 alias fish-config="nvim ~/.config/fish/config.fish"
 alias eq="numbat -e"

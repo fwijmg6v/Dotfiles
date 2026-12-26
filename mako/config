@@ -1,6 +1,5 @@
 # mako, styled like Amane's popups (amane/src/theme.rs): frosted ink at 45 %
-# (blurred by the "mako-blur" layer rule in hypr/modules/windowrules.lua; keep
-# the alpha above its ignore_alpha), a faint border, rounded corners, as far from
+# (blurred by blur_layer in mango/look.conf), a faint border, rounded corners, as far from
 # the bar and the screen edge as Amane's popups. Colours are palette.toml values,
 # kept in sync by palette-apply.
 # The border is solid: mako draws it instead of the background, so a see-through
