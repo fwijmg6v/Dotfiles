@@ -27,11 +27,12 @@ enum Entry {
     Separator,
 }
 
+// loginctl: elogind, as Void has no systemd
 const POWER: &[Entry] = &[
-    Entry::Item("Sleep", "systemctl suspend"),
+    Entry::Item("Sleep", "loginctl suspend"),
     Entry::Separator,
-    Entry::Item("Restart", "systemctl reboot"),
-    Entry::Item("Shut Down", "systemctl poweroff"),
+    Entry::Item("Restart", "loginctl reboot"),
+    Entry::Item("Shut Down", "loginctl poweroff"),
     Entry::Separator,
     Entry::Item("Log Out", "mmsg dispatch quit"),
 ];

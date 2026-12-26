@@ -83,7 +83,7 @@ alias bat="bat --paging=never"
 alias ..="cd .."
 alias ...="cd ../.."
 alias mango-config="nvim ~/.config/mango/config.conf"
-alias ghostty-config="nvim ~/.config/ghostty/config.ghostty"
+alias ghostty-config="nvim ~/.config/ghostty/config"
 alias fish-config="nvim ~/.config/fish/config.fish"
 alias eq="numbat -e"
 
@@ -150,7 +150,12 @@ fish_add_path --global --append ~/.local/bin
 # shell. The other consoles stay plain. Turn it off with: set -U MANGO_TTY ''
 set -q MANGO_TTY; or set -gx MANGO_TTY /dev/tty1
 if status is-login; and status is-interactive; and test "$(tty)" = "$MANGO_TTY"
-    mango
+    # Void has no session bus on a console login; mako, portals and KDE Connect need one
+    if set -q DBUS_SESSION_BUS_ADDRESS
+        mango
+    else
+        dbus-run-session mango
+    end
 end
 
 # this shell is the split nvide just opened: become its nvim
