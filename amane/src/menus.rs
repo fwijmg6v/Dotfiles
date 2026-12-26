@@ -33,7 +33,7 @@ const POWER: &[Entry] = &[
     Entry::Item("Restart", "systemctl reboot"),
     Entry::Item("Shut Down", "systemctl poweroff"),
     Entry::Separator,
-    Entry::Item("Log Out", "~/.config/hypr/scripts/log-out"),
+    Entry::Item("Log Out", "mmsg dispatch quit"),
 ];
 
 const GO: &[Entry] = &[
@@ -123,7 +123,7 @@ fn dropdown(
         .margin(margin)
         .layer(Layer::Overlay)
         // keys only after a click into the popup; never
-        // a grab, so Hyprland's own binds always work even if a popup gets stuck
+        // a grab, so Mango's own binds always work even if a popup gets stuck
         .keyboard(Keyboard::OnDemand)
         .on_key(|key| {
             if key == Key::Escape {

@@ -17,7 +17,7 @@ use crate::parse::{Tailnet, Vpn};
 use crate::services::clipboard_push::{self, ClipboardPush, Push};
 use crate::services::cover_art::CoverArt;
 use crate::services::ddc::{self, Ddc};
-use crate::services::net::{self, Mullvad, Tailscale, Wired};
+use crate::services::net::{self, Mullvad, Tailscale, Wifi};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, cc};
 use crate::{hover, parse, ui, volume};
@@ -120,15 +120,15 @@ fn tile_button(monitor: &str, key: &str, width: f32, action: fn()) -> Rectangle 
 
 /// The three connection toggles, top to bottom.
 fn connections(monitor: &str) -> Vec<Box<dyn Widget>> {
-    let wired = Wired::read();
-    let ethernet_on = wired.shown_on();
-    let ethernet_subtitle = match wired.pending_on() {
+    let wifi = Wifi::read();
+    let wifi_on = wifi.shown_on();
+    let wifi_subtitle = match wifi.pending_on() {
         Some(on) => String::from(transition(on)),
-        None if wired.ethernet.on => wired.ethernet.connection.clone(),
-        None if wired.ethernet.device.is_empty() => String::from("No adapter"),
+        None if wifi.adapter.on => wifi.adapter.connection.clone(),
+        None if wifi.adapter.device.is_empty() => String::from("No adapter"),
         None => String::from("Not connected"),
     };
-    drop(wired);
+    drop(wifi);
 
     let mullvad = Mullvad::read();
     let vpn_on = mullvad.shown_on();
@@ -153,11 +153,11 @@ fn connections(monitor: &str) -> Vec<Box<dyn Widget>> {
     children![
         connection_tile(
             monitor,
-            "ethernet",
-            "Ethernet",
-            &ethernet_subtitle,
-            ethernet_on,
-            net::toggle_ethernet,
+            "wifi",
+            "Wi-Fi",
+            &wifi_subtitle,
+            wifi_on,
+            net::toggle_wifi,
         ),
         connection_tile(
             monitor,

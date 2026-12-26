@@ -1,4 +1,4 @@
-//! Desktop shell for Hyprland and Mango: a top bar and a workspace dock on every
+//! Desktop shell for Mango: a top bar and a workspace dock on every
 //! monitor, power and Go menus, a control center, a volume popup, a calendar
 //! with Taskwarrior's due tasks, a volume / mic OSD above the dock, and a mic
 //! indicator in the bar while an app records it. Built and run by the `amane`

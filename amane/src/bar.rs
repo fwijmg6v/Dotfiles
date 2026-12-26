@@ -10,7 +10,7 @@ use crate::parse;
 use crate::services::clock::Clock;
 use crate::services::focus::Focus;
 use crate::services::mic::MicUse;
-use crate::services::net::{Mullvad, Tailscale, Wired};
+use crate::services::net::{Mullvad, Tailscale, Wifi};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, bar, volume};
 use crate::ui;
@@ -142,7 +142,7 @@ fn right(monitor: &str) -> Row {
 
 /// Status indicators, not clickable: the mic while an app records it (orange
 /// while live, dim mic-off while muted), VPNs only while on (or just switched
-/// on), then ethernet, dim while off.
+/// on), then Wi-Fi, dim while off.
 fn status() -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
     if MicUse::read().recording {
@@ -161,12 +161,12 @@ fn status() -> Row {
     if Tailscale::read().shown_on() {
         items.push(Box::new(ui::icon("tailscale", bar::STATUS_ICON)));
     }
-    let ethernet_on = Wired::read().shown_on();
-    let ethernet = ui::icon("ethernet", bar::STATUS_ICON);
-    items.push(Box::new(if ethernet_on {
-        ethernet
+    let wifi_on = Wifi::read().shown_on();
+    let wifi = ui::icon("wifi", bar::STATUS_ICON);
+    items.push(Box::new(if wifi_on {
+        wifi
     } else {
-        ethernet.opacity(bar::OFF_OPACITY)
+        wifi.opacity(bar::OFF_OPACITY)
     }));
     Row::new(items).gap(bar::STATUS_GAP).align(Center)
 }

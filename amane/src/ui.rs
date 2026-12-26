@@ -7,7 +7,6 @@ use amane::{
     Rectangle, Start, Text, Vertical, Weight, Widget,
 };
 
-use crate::services::focus;
 use crate::{hover, theme};
 
 /// The shell's folder (`amane/`), found from this source file's path. The
@@ -132,17 +131,11 @@ pub fn mix(from: &str, to: &str, t: f32) -> Color {
 pub const CLEAR: &str = "#00000000";
 
 /// What a closed popup (menu, control center) returns instead of its content.
-/// `visible(false)` alone should unmap it, but on the user's NVIDIA PC hidden
-/// popups were shown anyway (2026-12-03); so a closed popup is also 1×1 px,
-/// transparent, click-through and without keyboard: even if a driver maps it,
-/// there is nothing to see, click or type into. It keeps the open popup's corner
-/// and margins (`vertical`, `horizontal`, `margin`): with no anchor it sat in
-/// the screen centre, and Hyprland animated each opening as a slide across the
-/// screen to the popup's real place.
-///
-/// On Mango it stays mapped, as that one clear pixel: wlroots forgets the
-/// configures it sent when a layer unmaps and then ends the connection when Amane
-/// acknowledges one, so closing one popup and opening another killed the shell.
+/// It stays mapped, as one clear pixel, click-through and without keyboard:
+/// wlroots forgets the configures it sent when a layer unmaps and then ends the
+/// connection when Amane acknowledges one, so closing one popup and opening
+/// another killed the shell. It keeps the open popup's corner and margins
+/// (`vertical`, `horizontal`, `margin`).
 pub fn closed_popup(
     namespace: &'static str,
     vertical: Vertical,
@@ -158,7 +151,7 @@ pub fn closed_popup(
         .layer(Layer::Overlay)
         .keyboard(Keyboard::None)
         .click_through()
-        .visible(focus::on_mango())
+        .visible(true)
         .namespace(namespace)
         .child(Rectangle::new().width(Parent).height(Parent).fill(CLEAR))
 }

@@ -7,33 +7,16 @@ use std::time::Duration;
 
 use crate::date::Date;
 
-/// The bar's app label for a window class (Hyprland) or app id (Mango): the last
-/// dot-separated part, first letter upper-cased; no window → "Desktop".
+/// The bar's app label for a window's app id: the last dot-separated
+/// part, first letter upper-cased; no window → "Desktop".
 /// `org.gnome.Nautilus` → "Nautilus", `com.mitchellh.ghostty` → "Ghostty".
-pub fn app_name(class: &str) -> String {
-    let last = class.rsplit('.').next().unwrap_or("").trim();
+pub fn app_name(app_id: &str) -> String {
+    let last = app_id.rsplit('.').next().unwrap_or("").trim();
     let mut letters = last.chars();
     match letters.next() {
         Some(first) => first.to_uppercase().chain(letters).collect(),
         None => String::from("Desktop"),
     }
-}
-
-/// Window class from one Hyprland socket2 line, if it's an `activewindow` event:
-/// `activewindow>>CLASS,TITLE` (the title may itself contain commas).
-/// `activewindow>>,` means no window has focus (empty class).
-pub fn active_window_class(event: &str) -> Option<&str> {
-    let rest = event.strip_prefix("activewindow>>")?;
-    Some(rest.split(',').next().unwrap_or(""))
-}
-
-/// Window class from `hyprctl activewindow` (plain text: a `\tclass: NAME` line),
-/// or "" when nothing has focus ("Invalid" / no class line).
-pub fn hyprctl_class(output: &str) -> &str {
-    output
-        .lines()
-        .find_map(|line| line.trim_start().strip_prefix("class: "))
-        .map_or("", str::trim)
 }
 
 /// App id from one line of Mango's `mmsg get|watch focusing-client` (one JSON
@@ -90,23 +73,23 @@ pub fn tailscale_state(output: &str) -> Tailnet {
     }
 }
 
-/// The first ethernet device in `nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device`.
+/// The first Wi-Fi device in `nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Ethernet {
-    /// Interface name, empty when there's no ethernet adapter.
+pub struct WifiDevice {
+    /// Interface name, empty when there's no Wi-Fi adapter.
     pub device: String,
     /// Whether the device is connected.
     pub on: bool,
-    /// Connection profile name ("Wired connection 1").
+    /// Connection profile name; NetworkManager names it after the network.
     pub connection: String,
 }
 
-pub fn ethernet(output: &str) -> Ethernet {
+pub fn wifi(output: &str) -> WifiDevice {
     output
         .lines()
         .map(nmcli_fields)
-        .find(|fields| fields.get(1).map(String::as_str) == Some("ethernet"))
-        .map_or_default(|fields| Ethernet {
+        .find(|fields| fields.get(1).map(String::as_str) == Some("wifi"))
+        .map_or_default(|fields| WifiDevice {
             device: fields.first().cloned().unwrap_or_default(),
             on: fields.get(2).map(String::as_str) == Some("connected"),
             connection: fields.get(3).cloned().unwrap_or_default(),
@@ -370,28 +353,33 @@ mod tests {
     }
 
     #[test]
-    fn nmcli_ethernet() {
-        let out = "enp42s0:ethernet:connected:Wired connection 1\n\
-                   tailscale0:tun:connected (externally):tailscale0\n\
+    fn nmcli_wifi() {
+        let out = "wlan0:wifi:connected:Attic\\: 5 GHz\n\
+                   p2p-dev-wlan0:wifi-p2p:disconnected:\n\
+                   enp9s0:ethernet:unavailable:\n\
                    lo:loopback:connected (externally):lo\n";
         assert_eq!(
-            ethernet(out),
-            Ethernet {
-                device: "enp42s0".into(),
+            wifi(out),
+            WifiDevice {
+                device: "wlan0".into(),
                 on: true,
-                connection: "Wired connection 1".into()
+                connection: "Attic: 5 GHz".into()
             }
         );
-        let off = "wlan0:wifi:unavailable:\nenp9s0:ethernet:unavailable:\n";
+        let off = "enp42s0:ethernet:connected:Wired connection 1\nwlan0:wifi:disconnected:\n";
         assert_eq!(
-            ethernet(off),
-            Ethernet {
-                device: "enp9s0".into(),
+            wifi(off),
+            WifiDevice {
+                device: "wlan0".into(),
                 on: false,
                 connection: String::new()
             }
         );
-        assert_eq!(ethernet(""), Ethernet::default());
+        assert_eq!(
+            wifi("p2p-dev-wlan0:wifi-p2p:disconnected:\n"),
+            WifiDevice::default()
+        );
+        assert_eq!(wifi(""), WifiDevice::default());
     }
 
     #[test]
@@ -533,25 +521,6 @@ mod tests {
         assert_eq!(app_name("firefox-esr"), "Firefox-esr");
         assert_eq!(app_name("steam"), "Steam");
         assert_eq!(app_name(""), "Desktop");
-    }
-
-    #[test]
-    fn socket2_active_window() {
-        assert_eq!(
-            active_window_class("activewindow>>com.mitchellh.ghostty,~/Dotfiles: nvim, x"),
-            Some("com.mitchellh.ghostty")
-        );
-        assert_eq!(active_window_class("activewindow>>,"), Some(""));
-        assert_eq!(active_window_class("activewindowv2>>55d1e0"), None);
-        assert_eq!(active_window_class("workspace>>3"), None);
-    }
-
-    #[test]
-    fn hyprctl_activewindow_output() {
-        let out = "Window 55d1e0b8 -> nvim:\n\tmapped: 1\n\tclass: com.mitchellh.ghostty\n\ttitle: nvim\n";
-        assert_eq!(hyprctl_class(out), "com.mitchellh.ghostty");
-        assert_eq!(hyprctl_class("Invalid\n"), "");
-        assert_eq!(hyprctl_class(""), "");
     }
 
     #[test]

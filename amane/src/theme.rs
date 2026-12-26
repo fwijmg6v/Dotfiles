@@ -14,8 +14,7 @@ pub const DIM: &str = "#8DA0B0"; // secondary text (ansi 12)
 pub const ACCENT: &str = "#BDE1FF"; // ice
 pub const INK: &str = "#05080B"; // text on ice
 
-// Translucent fills; Hyprland's layer blur frosts them, so their alpha must stay
-// above the blur rule's ignore_alpha (0.3, hypr/modules/windowrules.lua).
+// Translucent fills, frosted by Mango's layer blur (blur_layer, mango/look.conf).
 pub const BAR_BG: &str = "#05080B73"; // ink 45 %: bar, dock, menus, panel, volume pop-up
 pub const HOVER: &str = "#E6F0F91F"; // sky 12 %
 pub const CARD: &str = "#E6F0F91A"; // sky 10 %
@@ -59,7 +58,7 @@ pub const EDGE: i32 = 8;
 pub const BAR_HEIGHT: f32 = 36.0;
 /// Hover pill in the bar.
 pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
-/// Opacity of things shown but not active: disconnected ethernet, calendar
+/// Opacity of things shown but not active: disconnected Wi-Fi, calendar
 /// days outside the shown month.
 pub const FADED: f32 = 0.5;
 /// Microphone (nf-md-microphone / nf-md-microphone_off): the bar's in-use
@@ -92,7 +91,7 @@ pub mod bar {
     pub const STATUS_GAP: f32 = 14.0;
     /// The speaker's hover pill is narrower, to keep clear of the icon before it.
     pub const SPEAKER_PAD_X: f32 = 6.0;
-    /// Disconnected ethernet is drawn faded.
+    /// Disconnected Wi-Fi is drawn faded.
     pub const OFF_OPACITY: f32 = super::FADED;
 }
 
@@ -239,7 +238,7 @@ pub mod dock {
     /// The wave under the mouse: a dot right under it gets GROW wider and taller,
     /// and the dock's top edge rises by RISE; less with distance, nothing from
     /// REACH on (dots are DOT + GAP apart). RISE fills the gap to the windows
-    /// (gaps_out, hypr/modules/look.lua) without covering them.
+    /// (gap_out, mango/look.conf) without covering them.
     pub const GROW: f32 = 12.0;
     pub const RISE: f32 = 12.0;
     pub const REACH: f32 = 36.0;
