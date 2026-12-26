@@ -7,7 +7,7 @@
 #
 # Only the 16 ANSI slots (color0-color15, plus "black" = 0 once):
 # they are Ghostty's palette = palette.toml [ansi], so ./palette-apply
-# recolours this file through ghostty/config.ghostty and it needs no hex.
+# recolours this file through ghostty/config and it needs no hex.
 #   0 ink   1 coral   3 yellow   4 ansi.4   6 ice   7 sky
 #   12 ansi.12 (dim text, Amane theme::DIM)
 #

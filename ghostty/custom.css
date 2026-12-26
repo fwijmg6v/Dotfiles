@@ -25,7 +25,7 @@
 }
 
 /* UI text (tab titles, menus, dialogs, toasts) in the terminal's font. The
- * terminal text itself is drawn by Ghostty and uses config.ghostty's font.
+ * terminal text itself is drawn by Ghostty and uses config's font.
  * Popovers are listed in case they don't inherit from the window. */
 window,
 popover {

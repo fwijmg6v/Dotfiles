@@ -1,3 +1,7 @@
+# For Ghostty 1.1.3, Void's version: it only reads a file with this name (newer ones
+# read `config.ghostty` too) and shows an error window for settings it doesn't know.
+# Check with: ghostty +validate-config
+
 # colours (palette.toml)
 background = #05080B
 foreground = #E6F0F9
@@ -66,11 +70,6 @@ clipboard-paste-protection = false
 # custom.css (next to this file) rounds and colours them like Amane
 window-theme = ghostty
 gtk-custom-css = custom.css
-# search matches: dim blue for the others, accent for the current one
-search-background = #8DA0B0
-search-foreground = #05080B
-search-selected-background = #BDE1FF
-search-selected-foreground = #05080B
 
 
 # keybinds
@@ -108,13 +107,12 @@ keybind = performable:ctrl+alt+shift+a=resize_split:up,20
 keybind = performable:ctrl+alt+shift+e=resize_split:right,20
 keybind = ctrl+alt+equal=equalize_splits
 
-# tabs: o = overview of all tabs (was split right, now ctrl+shift+e),
-# r = rename the tab (needs ghostty 1.3+). Default ctrl+shift+page_up/down moves a tab
+# tabs: o = overview of all tabs (was split right, now ctrl+shift+e). Default
+# ctrl+shift+page_up/down moves a tab
 keybind = ctrl+shift+o=toggle_tab_overview
-keybind = ctrl+shift+r=prompt_tab_title
 
-# pressed by wtype for `nvide` (fish/functions/nvide.fish), not by hand: a new
-# split on the left, which then takes the focus, and the old one shrunk to what
+# pressed by wtype for `nvide` (fish/functions/nvide.fish), not by hand: ] opens
+# a new split on the left, which takes the focus, then [ shrinks the old one to what
 # is 22 % on the laptop screen (the amount is in pixels, so more on wider ones)
 keybind = performable:ctrl+alt+shift+super+]=new_split:left
-keybind = chain=resize_split:right,440
+keybind = performable:ctrl+alt+shift+super+[=resize_split:right,440

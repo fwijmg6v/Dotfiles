@@ -38,7 +38,7 @@ soft_magenta = "#E7BAFB"
 blue = "#6EBCFC"         # yazi file icons
 orange = "#EF9F67"       # yazi file icons
 
-# Terminal ANSI colours as set in ghostty/config.ghostty (0-7 normal, 8-15 bright)
+# Terminal ANSI colours as set in ghostty/config (0-7 normal, 8-15 bright)
 [ansi]
 0 = "#05080B"
 1 = "#F7939B"
