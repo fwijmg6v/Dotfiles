@@ -10,7 +10,8 @@ use amane::{
 use crate::services::clock::Clock;
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, volume};
-use crate::{bar, parse, ui, wheel};
+use crate::wheel::{self, Aim};
+use crate::{bar, parse, ui};
 
 const NAMESPACE: &str = "amane-volume";
 
@@ -68,10 +69,13 @@ fn set(level: u8) {
 
 /// The wheel over the bar's speaker: up is louder, STEP at a time. The OSD shows it.
 pub fn scrolled(lines: f32) {
+    static AIM: Aim = Aim::new();
     let steps = wheel::steps("speaker", lines);
     if steps != 0 {
-        let level = i32::from(Audio::read().volume()) - steps * volume::STEP;
-        set(level.clamp(0, 100) as u8);
+        let from = AIM.start(i64::from(Audio::read().volume()));
+        let level = (from - i64::from(steps * volume::STEP)).clamp(0, 100);
+        AIM.set(level);
+        set(level as u8);
     }
 }
 

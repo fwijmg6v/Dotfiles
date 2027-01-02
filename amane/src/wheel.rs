@@ -3,6 +3,32 @@
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
+use std::time::{Duration, Instant};
+
+/// Where the last steps went. The next ones start from there while they come quickly:
+/// what the shell reads can lag behind, and two quick steps would count as one.
+pub struct Aim(Mutex<Option<(Instant, i64)>>);
+
+impl Aim {
+    /// How long a step is ahead of what the shell reads.
+    const LAG: Duration = Duration::from_millis(300);
+
+    pub const fn new() -> Self {
+        Self(Mutex::new(None))
+    }
+
+    /// The last aim if it's recent, else `current`.
+    pub fn start(&self, current: i64) -> i64 {
+        match *self.0.lock().unwrap_or_else(PoisonError::into_inner) {
+            Some((since, aim)) if since.elapsed() < Self::LAG => aim,
+            _ => current,
+        }
+    }
+
+    pub fn set(&self, aim: i64) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some((Instant::now(), aim));
+    }
+}
 
 /// Scroll not yet turned into a step, by the name of the place.
 static LEFT_OVER: LazyLock<Mutex<HashMap<&'static str, f32>>> = LazyLock::new(Mutex::default);
@@ -24,7 +50,7 @@ fn split(lines: f32) -> (i32, f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::{split, steps};
+    use super::{Aim, split, steps};
 
     #[test]
     fn whole_steps_and_the_rest() {
@@ -33,6 +59,14 @@ mod tests {
         let (whole, rest) = split(-2.5);
         assert_eq!(whole, -2);
         assert!((rest + 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn quick_steps_go_on_from_the_last() {
+        let aim = Aim::new();
+        assert_eq!(aim.start(40), 40);
+        aim.set(45);
+        assert_eq!(aim.start(40), 45);
     }
 
     #[test]
