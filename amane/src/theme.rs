@@ -11,6 +11,7 @@ pub const ICON_SIZE: f32 = 22.0;
 
 pub const FG: &str = "#E6F0F9"; // sky: main text
 pub const DIM: &str = "#8DA0B0"; // secondary text (ansi 12)
+pub const PALE_TEXT: &str = "#C3D5E5"; // between FG and DIM (secondary)
 pub const ACCENT: &str = "#BDE1FF"; // ice
 pub const INK: &str = "#05080B"; // text on ice
 
@@ -164,7 +165,7 @@ pub mod slider {
     pub const HEIGHT: f32 = 22.0;
     pub const TRACK_BG: &str = super::button::FILL;
     /// The fill, from its start to its end.
-    pub const FILL_FROM: &str = "#C3D5E5"; // secondary
+    pub const FILL_FROM: &str = super::PALE_TEXT;
     pub const FILL_TO: &str = "#EEF6FD";
 }
 
@@ -193,11 +194,19 @@ pub mod cc {
     pub const INNER_GAP: f32 = 10.0;
     /// Spacing in the player, Display and Sound cards.
     pub const SECTION_GAP: f32 = 8.0;
-    pub const MEDIA_GAP: f32 = 12.0;
+    /// The artist, over the cover.
+    pub const ARTIST: &str = super::PALE_TEXT;
     /// Decoded cover size, enough for PLAYER at 1.6× scale.
     pub const COVER_THUMB: u32 = 256;
-    /// Shade over the cover, so the text on it stays readable. Flat, because
-    /// a gradient goes through Amane's slow renderer, which delays the first opening.
+    /// Above, the cover is clear; from COVER_CLEAR px on it turns into a blurred, shaded
+    /// copy of itself, which is all there is COVER_FADE px further down, where the text starts.
+    pub const COVER_CLEAR: f32 = 16.0;
+    pub const COVER_FADE: f32 = 36.0;
+    /// In steps of this many px: each one is a pass for the graphics card.
+    pub const COVER_STEP: f32 = 2.0;
+    /// In pixels of the thumbnail.
+    pub const COVER_BLUR: u32 = 20;
+    /// Over the blurred part, so the text on it stays readable.
     pub const COVER_SHADE: &str = "#05080BA6"; // ink 65 %
     /// Cover placeholder (nf-md-music_note).
     pub const MUSIC: &str = "\u{f0387}";

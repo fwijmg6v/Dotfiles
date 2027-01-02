@@ -137,13 +137,7 @@ fn dropdown(
 }
 
 /// A menu item: closes its menu first, then runs the command in the background.
-fn item(
-    monitor: &str,
-    menu: &str,
-    icon: &str,
-    label: &str,
-    command: &'static str,
-) -> Rectangle {
+fn item(monitor: &str, menu: &str, icon: &str, label: &str, command: &'static str) -> Rectangle {
     let key = format!("{menu}-{label}");
     let amount = hover::amount(monitor, &key);
     Rectangle::new()

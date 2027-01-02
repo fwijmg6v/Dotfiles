@@ -9,8 +9,8 @@
 //! (built from measured text line heights) and the window is exactly that tall.
 
 use amane::{
-    Center, Color, Column, Horizontal, Image, Key, Keyboard, Layer, LayerWindow, Margin, Media,
-    Monitor, Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
+    Center, Color, Column, Horizontal, Image, Justify, Key, Keyboard, Layer, LayerWindow, Margin,
+    Mask, Media, Monitor, Rectangle, Row, Service, Stack, Start, Text, Vertical, Widget, children,
 };
 
 use crate::parse::{Tailnet, Vpn};
@@ -316,17 +316,13 @@ fn player(monitor: &str) -> Rectangle {
 
     let button_h = ui::line_height(theme::ICON_SIZE, false);
     let play = if playing { cc::PAUSE } else { cc::PLAY };
-    let buttons = Row::new(children![
+    let controls = Row::new(children![
         media_button(monitor, "cc-prev", cc::PREV, button_h, Media::previous),
         media_button(monitor, "cc-play", play, button_h, Media::play_pause),
         media_button(monitor, "cc-next", cc::NEXT, button_h, Media::next),
     ])
-    .gap(cc::MEDIA_GAP);
-    let controls = Rectangle::new()
-        .width(cc::PLAYER_INNER)
-        .height(button_h)
-        .align_child(Center, Center)
-        .child(buttons);
+    .width(cc::PLAYER_INNER)
+    .justify(Justify::SpaceBetween);
     let progress = match progress {
         Some(fraction) => ui::line_meter(cc::PLAYER_INNER, fraction, cc::PROGRESS),
         // a stream has no length: its line stays empty, the rest where it is
@@ -341,7 +337,11 @@ fn player(monitor: &str) -> Rectangle {
             cc::PLAYER_INNER,
             theme::TEXT_SIZE
         ),
-        line(ui::label(&artist, cc::SMALL), cc::PLAYER_INNER, cc::SMALL),
+        line(
+            ui::label(&artist, cc::SMALL).color(Color::from(cc::ARTIST)),
+            cc::PLAYER_INNER,
+            cc::SMALL
+        ),
     ]);
     let text_h = ui::line_height(theme::TEXT_SIZE, false) + artist_h;
 
@@ -365,20 +365,50 @@ fn player(monitor: &str) -> Rectangle {
         .child(Column::new(children![top, text, progress, controls]).gap(cc::SECTION_GAP));
 
     match cover {
-        // the shade covers the tile's edge, so it gets one of its own
-        Some(image) => {
-            let shade = content.fill(cc::COVER_SHADE);
-            tile.fill(image).child(card_rim(shade, monitor, key))
-        }
+        // the soft layer covers the tile's edge, so the content gets one of its own
+        Some((clear, blurred)) => tile.fill(clear).child(Stack::new(children![
+            soft_layer(blurred),
+            card_rim(content, monitor, key)
+        ])),
         None => tile.child(content),
     }
 }
 
-/// The cover at `url`; `None` while it is missing or still belongs to the last
-/// track.
-fn cover(art: &CoverArt, url: &str) -> Option<Image> {
+/// The cover at `url`, clear and blurred; `None` while it is missing or still belongs
+/// to the last track.
+fn cover(art: &CoverArt, url: &str) -> Option<(Image, Image)> {
     let path = art.path.as_ref().filter(|_| art.url == url)?;
-    Some(Image::cover(path).thumbnail(cc::COVER_THUMB, cc::COVER_THUMB))
+    let image = || Image::cover(path).thumbnail(cc::COVER_THUMB, cc::COVER_THUMB);
+    Some((image(), image().blurred(cc::COVER_BLUR)))
+}
+
+/// The blurred, shaded copy of the cover that lies over the clear one. Its upper part is
+/// taken away in steps, because Amane has no mask that fades. Every step starts at the top,
+/// over the ones before it: side by side they would leave lines on a scaled monitor.
+fn soft_layer(blurred: Image) -> Rectangle {
+    let steps = (cc::COVER_FADE / cc::COVER_STEP).round() as u8;
+    // how much is left above the end of a step, slow at both ends so neither shows
+    let left = |step: u8| {
+        let t = f32::from(step) / f32::from(steps + 1);
+        t * t * (3.0 - 2.0 * t)
+    };
+    let cuts = (0..=steps).map(|step| {
+        let cut = Rectangle::new()
+            .width(cc::PLAYER)
+            .height(cc::COVER_CLEAR + f32::from(step) * cc::COVER_STEP)
+            .fill(Mask)
+            .opacity(1.0 - left(step) / left(step + 1));
+        Box::new(cut) as Box<dyn Widget>
+    });
+    let square = || {
+        Rectangle::new()
+            .width(cc::PLAYER)
+            .height(cc::PLAYER)
+            .radius(cc::CARD_RADIUS)
+    };
+    let mut layers = children![square().fill(cc::COVER_SHADE)];
+    layers.extend(cuts);
+    square().fill(blurred).child(Stack::new(layers))
 }
 
 fn media_button(monitor: &str, key: &str, glyph: &str, height: f32, action: fn()) -> Rectangle {
