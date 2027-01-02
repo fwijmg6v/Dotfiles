@@ -13,7 +13,7 @@
 
 use amane::{
     Center, Column, Full, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding,
-    Parent, Rectangle, Service, Start, Vertical, Widget, children,
+    Parent, Rectangle, Row, Service, Start, Vertical, Widget, children,
 };
 
 use crate::state::{self, Menu, Menus};
@@ -22,24 +22,25 @@ use crate::{hover, ui};
 
 /// One line of a menu.
 enum Entry {
-    /// Label and the shell command it runs (in the background, after closing).
-    Item(&'static str, &'static str),
+    /// Symbol (from `icons/`), label and the shell command it runs (in the background,
+    /// after closing).
+    Item(&'static str, &'static str, &'static str),
     Separator,
 }
 
 const POWER: &[Entry] = &[
-    Entry::Item("Sleep", "systemctl suspend"),
+    Entry::Item("sleep", "Sleep", "systemctl suspend"),
     Entry::Separator,
-    Entry::Item("Restart", "systemctl reboot"),
-    Entry::Item("Shut Down", "systemctl poweroff"),
+    Entry::Item("restart", "Restart", "systemctl reboot"),
+    Entry::Item("shut-down", "Shut down", "systemctl poweroff"),
     Entry::Separator,
-    Entry::Item("Log Out", "~/.config/hypr/scripts/log-out"),
+    Entry::Item("log-out", "Log out", "~/.config/hypr/scripts/log-out"),
 ];
 
 const GO: &[Entry] = &[
-    Entry::Item("Projects", "ghostty -e yazi ~/Projects"),
-    Entry::Item("Downloads", "ghostty -e yazi ~/Downloads"),
-    Entry::Item("Documents", "ghostty -e yazi ~/Documents"),
+    Entry::Item("projects", "Projects", "ghostty -e yazi ~/Projects"),
+    Entry::Item("downloads", "Downloads", "ghostty -e yazi ~/Downloads"),
+    Entry::Item("documents", "Documents", "ghostty -e yazi ~/Documents"),
 ];
 
 pub fn power(monitor: &Monitor) -> LayerWindow {
@@ -108,8 +109,8 @@ fn dropdown(
     let items: Vec<Box<dyn Widget>> = entries
         .iter()
         .map(|entry| match entry {
-            Entry::Item(label, command) => {
-                Box::new(item(monitor, namespace, label, command)) as Box<dyn Widget>
+            Entry::Item(icon, label, command) => {
+                Box::new(item(monitor, namespace, icon, label, command)) as Box<dyn Widget>
             }
             Entry::Separator => Box::new(separator()),
         })
@@ -136,7 +137,13 @@ fn dropdown(
 }
 
 /// A menu item: closes its menu first, then runs the command in the background.
-fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -> Rectangle {
+fn item(
+    monitor: &str,
+    menu: &str,
+    icon: &str,
+    label: &str,
+    command: &'static str,
+) -> Rectangle {
     let key = format!("{menu}-{label}");
     let amount = hover::amount(monitor, &key);
     Rectangle::new()
@@ -156,7 +163,14 @@ fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -
             state::close();
             amane::spawn(command);
         })
-        .child(ui::label(label, theme::TEXT_SIZE))
+        .child(
+            Row::new(children![
+                ui::icon(icon, menu::ICON),
+                ui::label(label, theme::TEXT_SIZE)
+            ])
+            .gap(menu::ITEM_PAD_X)
+            .align(Center),
+        )
 }
 
 /// A separator: a 1 px line with SEP_MARGIN_Y above and below, SEP_MARGIN_X in from the sides.
@@ -189,12 +203,23 @@ fn height(entries: &[Entry]) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{GO, POWER, height};
+    use super::{Entry, GO, POWER, height};
+    use crate::ui;
 
     #[test]
     fn menu_heights() {
         // frame 2 × (4 + 1 + 3) = 16; power: 4 items × 30 + 2 separators × 11
         assert_eq!(height(POWER), 16.0 + 120.0 + 22.0);
         assert_eq!(height(GO), 16.0 + 90.0);
+    }
+
+    #[test]
+    fn every_item_has_its_symbol() {
+        for entry in POWER.iter().chain(GO) {
+            if let Entry::Item(icon, ..) = entry {
+                let file = ui::icons_dir().join(format!("{icon}.svg"));
+                assert!(file.is_file(), "{icon}");
+            }
+        }
     }
 }

@@ -141,6 +141,8 @@ pub mod menu {
     /// Space between the box's border and its items.
     pub const PAD: f32 = 3.0;
     pub const ITEM_HEIGHT: f32 = 30.0;
+    /// The symbol before the label.
+    pub const ICON: f32 = super::bar::STATUS_ICON;
     pub const ITEM_PAD_X: f32 = 10.0;
     /// Follows the box's corner: its radius minus the border and PAD.
     pub const ITEM_RADIUS: f32 = super::RADIUS - super::POPUP_BORDER - PAD;
