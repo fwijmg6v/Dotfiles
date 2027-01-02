@@ -1,5 +1,5 @@
 //! Volume popup: a pill under the bar's speaker icon, like the volume OSD but
-//! with a slider to drag; a click on the speaker mutes. Opens from that icon or
+//! with a slider to drag; a click on the speaker mutes, moving the slider unmutes. Opens from that icon or
 //! `amane ipc call toggle-volume`; closes like the menus.
 
 use amane::{
@@ -10,7 +10,7 @@ use amane::{
 use crate::services::clock::Clock;
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, volume};
-use crate::{bar, parse, ui};
+use crate::{bar, parse, ui, wheel};
 
 const NAMESPACE: &str = "amane-volume";
 
@@ -56,6 +56,25 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         ))
 }
 
+/// Sets the volume, and turns the sound on if it was muted: who moves the level wants to
+/// hear it. Not with `Audio::toggle_mute`: the slider's next event can come before the
+/// shell knows about the first, and would mute again.
+fn set(level: u8) {
+    Audio::set_volume(level);
+    if Audio::read().muted() {
+        amane::spawn("pactl set-sink-mute @DEFAULT_SINK@ 0");
+    }
+}
+
+/// The wheel over the bar's speaker: up is louder, STEP at a time. The OSD shows it.
+pub fn scrolled(lines: f32) {
+    let steps = wheel::steps("speaker", lines);
+    if steps != 0 {
+        let level = i32::from(Audio::read().volume()) - steps * volume::STEP;
+        set(level.clamp(0, 100) as u8);
+    }
+}
+
 /// The speaker (a click mutes) and the volume slider, together `width` wide, and
 /// their height. `key` names the speaker for its hover. Also the control
 /// center's Sound card.
@@ -79,7 +98,7 @@ pub fn line(monitor: &str, key: &str, width: f32) -> (Row, f32) {
     let slider = ui::slider(
         width - glyph_width - volume::GAP,
         f32::from(level) / 100.0,
-        |f| Audio::set_volume((f * 100.0).round() as u8),
+        |f| set((f * 100.0).round() as u8),
     );
     let row = Row::new(children![button, slider])
         .gap(volume::GAP)

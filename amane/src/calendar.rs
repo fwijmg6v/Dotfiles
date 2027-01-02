@@ -20,7 +20,7 @@ use crate::parse::Task;
 use crate::services::calendar::{self, Calendar};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, cal, edge};
-use crate::{hover, ui};
+use crate::{hover, ui, wheel};
 
 /// Weeks in the grid: always six, so the popup doesn't change height between months.
 const WEEKS: usize = 6;
@@ -181,7 +181,12 @@ fn grid(monitor: &str, calendar: &Calendar) -> Block {
     let grid = Rectangle::new()
         .width(cal::INNER)
         .height(height)
-        .on_scroll(|scroll| calendar::scrolled(scroll.y))
+        .on_scroll(|scroll| {
+            let months = wheel::steps("calendar", scroll.y);
+            if months != 0 {
+                calendar::step_month(months);
+            }
+        })
         .child(Column::new(weeks));
     (Box::new(grid), height)
 }

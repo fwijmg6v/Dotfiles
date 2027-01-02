@@ -346,6 +346,8 @@ pub mod volume {
     pub const PAD_X: f32 = osd::PAD_X;
     pub const PAD_Y: f32 = osd::PAD_Y;
     pub const GAP: f32 = osd::GAP;
+    /// What one notch of the wheel over the speaker changes, in percent.
+    pub const STEP: i32 = 5;
     /// Speaker, gap and slider together.
     pub const INNER: f32 = 240.0;
     pub const WIDTH: f32 = INNER + 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD_X);

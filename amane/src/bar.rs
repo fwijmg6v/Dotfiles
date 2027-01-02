@@ -171,7 +171,7 @@ fn status() -> Row {
     Row::new(items).gap(bar::STATUS_GAP).align(Center)
 }
 
-/// The volume glyph; a click opens the volume popup.
+/// The volume glyph; a click opens the volume popup, the wheel changes the volume.
 fn speaker(monitor: &str) -> Rectangle {
     let audio = Audio::read();
     let glyph = parse::volume_glyph(audio.volume(), audio.muted());
@@ -184,7 +184,8 @@ fn speaker(monitor: &str) -> Rectangle {
         bar::SPEAKER_PAD_X,
         bar::ITEM_HEIGHT,
         toggle(Menu::Volume, monitor),
-    );
+    )
+    .on_scroll(|scroll| crate::volume::scrolled(scroll.y));
     lit_while_open(button, Menu::Volume, monitor)
 }
 

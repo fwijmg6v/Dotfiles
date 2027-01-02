@@ -22,6 +22,7 @@ mod state;
 mod theme;
 mod ui;
 mod volume;
+mod wheel;
 
 use amane::App;
 
