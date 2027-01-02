@@ -9,9 +9,10 @@
 
 use amane::{
     Center, Horizontal, Keyboard, Layer, LayerWindow, Margin, Monitor, Padding, Parent, Rectangle,
-    Row, Service, Vertical, Zone, children,
+    Row, Service, Vertical, Widget, Zone, children,
 };
 
+use crate::services::leaving::Leaving;
 use crate::services::osd::{Kind, Osd, Sample};
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, edge, osd};
@@ -20,16 +21,8 @@ use crate::{parse, ui};
 const NAMESPACE: &str = "amane-osd";
 
 pub fn view(monitor: &Monitor) -> LayerWindow {
-    // EDGE above the dock's reserved strip (Zone::Respect), like the dock above
-    // the screen edge
-    let margin = Margin {
-        top: 0,
-        right: 0,
-        bottom: theme::EDGE,
-        left: 0,
-    };
     let Some((kind, sample)) = Osd::read().shown() else {
-        return ui::closed_popup(NAMESPACE, Vertical::Bottom, Horizontal::Middle, margin);
+        return closed(NAMESPACE);
     };
     let focused = state::focused_monitor();
     let elsewhere = !focused.is_empty() && focused != monitor.name;
@@ -38,14 +31,45 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .iter()
         .any(|&menu| menus.is_open(menu, &monitor.name));
     drop(menus);
-    if elsewhere || level_shown {
-        return ui::closed_popup(NAMESPACE, Vertical::Bottom, Horizontal::Middle, margin);
+    let leaving = Leaving::read();
+    let place_taken = leaving
+        .wait
+        .as_ref()
+        .is_some_and(|wait| wait.monitor == monitor.name);
+    drop(leaving);
+    if elsewhere || level_shown || place_taken {
+        return closed(NAMESPACE);
     }
 
     let (content, content_width) = match kind {
         Kind::Volume => volume(sample),
         Kind::Mic => mic(sample.mic_muted),
     };
+    window(NAMESPACE, content, content_width)
+        .keyboard(Keyboard::None)
+        .click_through()
+}
+
+/// EDGE above the dock's reserved strip (Zone::Respect), like the dock above the screen
+/// edge.
+const MARGIN: Margin = Margin {
+    top: 0,
+    right: 0,
+    bottom: theme::EDGE,
+    left: 0,
+};
+
+/// Nothing to show: the pill's window while it's hidden.
+pub fn closed(namespace: &'static str) -> LayerWindow {
+    ui::closed_popup(namespace, Vertical::Bottom, Horizontal::Middle, MARGIN)
+}
+
+/// A pill over the dock around `content`, which is `content_width` wide.
+pub fn window(
+    namespace: &'static str,
+    content: impl Widget + 'static,
+    content_width: f32,
+) -> LayerWindow {
     let content_height = ui::line_height(theme::ICON_SIZE, false);
     let frame = 2.0 * (osd::BORDER + osd::PAD_Y);
     let height = content_height + frame;
@@ -56,13 +80,11 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .height(height)
         .align_vertical(Vertical::Bottom)
         .align_horizontal(Horizontal::Middle)
-        .margin(margin)
+        .margin(MARGIN)
         .layer(Layer::Overlay) // above fullscreen video too
         .space(Zone::Respect)
-        .keyboard(Keyboard::None)
-        .click_through()
-        .visible(true) // hidden returned early (ui::closed_popup)
-        .namespace(NAMESPACE)
+        .visible(true)
+        .namespace(namespace)
         .child(ui::rim(
             Rectangle::new()
                 .width(Parent)

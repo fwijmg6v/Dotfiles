@@ -16,31 +16,50 @@ use amane::{
     Parent, Rectangle, Row, Service, Start, Vertical, Widget, children,
 };
 
+use crate::services::leaving;
 use crate::state::{self, Menu, Menus};
 use crate::theme::{self, menu};
 use crate::{hover, ui};
 
+use Action::{Run, Wait};
+
 /// One line of a menu.
 enum Entry {
-    /// Symbol (from `icons/`), label and the shell command it runs (in the background,
-    /// after closing).
-    Item(&'static str, &'static str, &'static str),
+    /// Symbol (from `icons/`), label and what it does, after closing.
+    Item(&'static str, &'static str, Action),
     Separator,
 }
 
+#[derive(Clone, Copy)]
+enum Action {
+    /// Runs a shell command, in the background.
+    Run(&'static str),
+    /// The same after a countdown, for what can't be taken back. First what the countdown
+    /// calls it, then the command.
+    Wait(&'static str, &'static str),
+}
+
 const POWER: &[Entry] = &[
-    Entry::Item("sleep", "Sleep", "systemctl suspend"),
+    Entry::Item("sleep", "Sleep", Run("systemctl suspend")),
     Entry::Separator,
-    Entry::Item("restart", "Restart", "systemctl reboot"),
-    Entry::Item("shut-down", "Shut down", "systemctl poweroff"),
+    Entry::Item("restart", "Restart", Wait("Restarting", "systemctl reboot")),
+    Entry::Item(
+        "shut-down",
+        "Shut down",
+        Wait("Shutting down", "systemctl poweroff"),
+    ),
     Entry::Separator,
-    Entry::Item("log-out", "Log out", "~/.config/hypr/scripts/log-out"),
+    Entry::Item(
+        "log-out",
+        "Log out",
+        Wait("Logging out", "~/.config/hypr/scripts/log-out"),
+    ),
 ];
 
 const GO: &[Entry] = &[
-    Entry::Item("projects", "Projects", "ghostty -e yazi ~/Projects"),
-    Entry::Item("downloads", "Downloads", "ghostty -e yazi ~/Downloads"),
-    Entry::Item("documents", "Documents", "ghostty -e yazi ~/Documents"),
+    Entry::Item("projects", "Projects", Run("ghostty -e yazi ~/Projects")),
+    Entry::Item("downloads", "Downloads", Run("ghostty -e yazi ~/Downloads")),
+    Entry::Item("documents", "Documents", Run("ghostty -e yazi ~/Documents")),
 ];
 
 pub fn power(monitor: &Monitor) -> LayerWindow {
@@ -109,8 +128,8 @@ fn dropdown(
     let items: Vec<Box<dyn Widget>> = entries
         .iter()
         .map(|entry| match entry {
-            Entry::Item(icon, label, command) => {
-                Box::new(item(monitor, namespace, icon, label, command)) as Box<dyn Widget>
+            Entry::Item(icon, label, action) => {
+                Box::new(item(monitor, namespace, icon, label, *action)) as Box<dyn Widget>
             }
             Entry::Separator => Box::new(separator()),
         })
@@ -136,10 +155,11 @@ fn dropdown(
         .child(ui::popup_box(menu::PAD, theme::RADIUS, Column::new(items)))
 }
 
-/// A menu item: closes its menu first, then runs the command in the background.
-fn item(monitor: &str, menu: &str, icon: &str, label: &str, command: &'static str) -> Rectangle {
+/// A menu item: closes its menu first, then does its action.
+fn item(monitor: &str, menu: &str, icon: &str, label: &'static str, action: Action) -> Rectangle {
     let key = format!("{menu}-{label}");
     let amount = hover::amount(monitor, &key);
+    let clicked_on = monitor.to_owned();
     Rectangle::new()
         .width(Parent)
         .height(menu::ITEM_HEIGHT)
@@ -155,7 +175,10 @@ fn item(monitor: &str, menu: &str, icon: &str, label: &str, command: &'static st
         .on_hover(hover::track(monitor, key))
         .on_click(move |_| {
             state::close();
-            amane::spawn(command);
+            match action {
+                Run(command) => amane::spawn(command),
+                Wait(doing, command) => leaving::start(&clicked_on, doing, command),
+            }
         })
         .child(
             Row::new(children![

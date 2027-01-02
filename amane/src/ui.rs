@@ -300,18 +300,21 @@ pub fn button(
     radius: f32,
     on_click: impl Fn(Button) + 'static,
 ) -> Rectangle {
-    let size = theme::cc::SMALL;
     let button = Rectangle::new()
-        .width(text_width(text, size) + 2.0 * theme::button::PAD_X)
+        .width(button_width(text))
         .height(height)
         .fill(theme::button::FILL)
         .radius(radius)
         .align_child(Center, Center)
         .on_hover(hover::track(monitor, key))
         .on_click(on_click)
-        .child(bold(text, size));
+        .child(bold(text, theme::cc::SMALL));
     let hovered = hover::amount(monitor, key);
     rim_between(button, radius, &edge::BUTTON, &edge::LIT, hovered)
+}
+
+pub fn button_width(text: &str) -> f32 {
+    text_width(text, theme::cc::SMALL) + 2.0 * theme::button::PAD_X
 }
 
 #[cfg(test)]

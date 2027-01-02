@@ -7,6 +7,7 @@ pub mod cover_art;
 pub mod ddc;
 pub mod dock_animation;
 pub mod focus;
+pub mod leaving;
 pub mod mic;
 pub mod net;
 pub mod osd;

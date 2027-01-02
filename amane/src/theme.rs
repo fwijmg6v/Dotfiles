@@ -156,6 +156,7 @@ pub mod menu {
 pub mod button {
     pub const FILL: &str = "#C8E0F617"; // 9 %
     pub const PAD_X: f32 = 10.0;
+    pub const HEIGHT: f32 = 28.0;
 }
 
 /// Sliders: rounded track with a lit edge, pale fill, no knob.
@@ -267,7 +268,7 @@ pub mod cal {
     pub const DOT: f32 = 4.0;
     pub const DOT_GAP: f32 = 2.0;
     /// Header row: the month title, and two square arrow buttons at its end.
-    pub const HEADER: f32 = 28.0;
+    pub const HEADER: f32 = super::button::HEIGHT;
     pub const HEADER_RADIUS: f32 = RADIUS;
     /// nf-fa-chevron_left / _right
     pub const PREV: &str = "\u{f053}";
@@ -338,6 +339,11 @@ pub mod osd {
     pub const BORDER: f32 = super::dock::BORDER;
     /// Between the glyph and the meter or text.
     pub const GAP: f32 = super::cc::INNER_GAP;
+}
+
+/// The countdown before a restart, shutdown or logout, a pill like the OSD.
+pub mod leaving {
+    pub const SECONDS: u32 = 5;
 }
 
 /// Volume popup (click the speaker in the bar): a pill with the OSD's padding.

@@ -9,6 +9,7 @@ use amane::{Service, Workspaces};
 use crate::bar;
 use crate::services::calendar;
 use crate::services::focus::Focus;
+use crate::services::leaving;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Menu {
@@ -109,8 +110,10 @@ pub fn ipc_volume(args: &[String]) -> String {
     ipc_toggle(Menu::Volume, args)
 }
 
+/// Closes any popup, and stops a countdown to a restart, shutdown or logout.
 pub fn ipc_close(_: &[String]) -> String {
     close();
+    leaving::cancel();
     String::from("closed")
 }
 

@@ -1,6 +1,7 @@
 //! Desktop shell for Hyprland: a top bar and a workspace dock on every
 //! monitor, power and Go menus, a control center, a volume popup, a calendar
-//! with Taskwarrior's due tasks, a volume / mic OSD above the dock, and a mic
+//! with Taskwarrior's due tasks, a volume / mic OSD above the dock, a countdown
+//! there before a restart, shutdown or logout, and a mic
 //! indicator in the bar while an app records it. Built and run by the `amane`
 //! CLI.
 //!
@@ -14,6 +15,7 @@ mod cc;
 mod date;
 mod dock;
 mod hover;
+mod leaving;
 mod menus;
 mod osd;
 mod parse;
@@ -45,5 +47,6 @@ fn main() {
         .window_per_monitor(calendar::view)
         .window_per_monitor(volume::view)
         .window_per_monitor(osd::view)
+        .window_per_monitor(leaving::view)
         .run();
 }
