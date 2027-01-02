@@ -279,6 +279,8 @@ pub mod cal {
     /// Between task lines, and between a line's columns.
     pub const ROW_GAP: f32 = 4.0;
     pub const COLUMN_GAP: f32 = super::cc::INNER_GAP;
+    /// What is late: the task, and the dot under its day.
+    pub const LATE: &str = "#D7AE52"; // yellow
     /// Most task lines for a day; the rest are counted ("+3 more").
     pub const MAX_TASKS: usize = 8;
 

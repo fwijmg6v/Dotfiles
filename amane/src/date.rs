@@ -73,6 +73,11 @@ impl Date {
         from_days(to_days(self) + i64::from(count))
     }
 
+    /// How many days `other` is after this one.
+    pub fn days_until(self, other: Self) -> i64 {
+        to_days(other) - to_days(self)
+    }
+
     /// 0 = Monday … 6 = Sunday.
     pub fn weekday(self) -> u32 {
         // 1970-01-01 was a Thursday (3)
@@ -190,6 +195,12 @@ mod tests {
                 assert_eq!(to_days(from_days(days)), days);
             }
         }
+    }
+
+    #[test]
+    fn days_between() {
+        assert_eq!(date("2026-12-28").days_until(date("2027-01-02")), 5);
+        assert_eq!(date("2027-01-02").days_until(date("2027-01-01")), -1);
     }
 
     #[test]

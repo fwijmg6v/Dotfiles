@@ -94,6 +94,11 @@ impl Calendar {
         self.tasks.iter().filter(|task| task.due < self.today)
     }
 
+    /// The first task due after `day`.
+    pub fn next_after(&self, day: Date) -> Option<&Task> {
+        self.tasks.iter().find(|task| task.due > day)
+    }
+
     /// Today is selected and its month on screen.
     pub fn at_today(&self) -> bool {
         self.selected == self.today && self.shown.same_month(self.today)
