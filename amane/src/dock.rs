@@ -1,8 +1,8 @@
 //! Workspace dock: a pill on the bottom edge of each monitor with that
-//! monitor's workspaces as dots. The active dot stretches
-//! into a short ice pill; clicking a dot switches to it. Around the mouse the
-//! dots swell in a wave, like the macOS dock, and the dock itself bends with
-//! them: its top edge rises to a crest, its bottom edge stays put.
+//! monitor's workspaces as dots. The active dot stretches into a short ice
+//! pill; clicking a dot switches to it, the wheel goes one on or back. Around
+//! the mouse the dots swell in a wave, like the macOS dock, and the dock itself
+//! bends with them: its top edge rises to a crest, its bottom edge stays put.
 //!
 //! The window is as big as the dock can get, clear around it, so the wave
 //! doesn't resize it (that would jitter by a pixel). It only takes the mouse
@@ -18,7 +18,7 @@ use amane::{
 
 use crate::services::dock_animation::{self, DockAnimation};
 use crate::theme::{self, dock, edge};
-use crate::{hover, ui};
+use crate::{hover, ui, wheel};
 
 /// The dock's own name for the hover fade that the wave comes and goes with.
 const HOVER_KEY: &str = "dock";
@@ -93,7 +93,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
             Box::new(button(&monitor.name, dot, middle)) as Box<dyn Widget>
         })
         .collect();
-    let name = monitor.name.clone();
+    let (name, scrolled) = (monitor.name.clone(), monitor.name.clone());
     let up = wave.strength > 0.0;
     let body = Rectangle::new()
         .width(width)
@@ -103,6 +103,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .on_move(move |point| {
             dock_animation::mouse_moved(&name, point.x - width / 2.0, up);
         })
+        .on_scroll(move |scroll| step(&scrolled, wheel::steps("dock", scroll.y)))
         .shader(ui::rim_shader())
         .shader_values(shape(resting_height, &wave))
         // the buttons bring half a gap each
@@ -186,6 +187,20 @@ fn dots(monitor: &str) -> Vec<Dot> {
             height: dock::DOT,
         })
         .collect()
+}
+
+/// Goes `steps` workspaces on (or back, below 0) on `monitor`, and stops at the ends.
+fn step(monitor: &str, steps: i32) {
+    let dots = dots(monitor);
+    let Some(active) = dots.iter().position(|dot| dot.active) else {
+        return;
+    };
+    let to = active
+        .saturating_add_signed(steps as isize)
+        .min(dots.len() - 1);
+    if to != active {
+        Workspaces::focus(dots[to].id);
+    }
 }
 
 /// The middle of each dot across a dock with dots of these widths, 0 to 1.
