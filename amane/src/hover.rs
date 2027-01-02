@@ -12,13 +12,18 @@ use amane::{Animation, Service};
 const FADE: Duration = Duration::from_millis(120);
 
 pub struct Hover {
-    fades: HashMap<(String, String), Animation>,
+    items: HashMap<(String, String), Item>,
+}
+
+struct Item {
+    fade: Animation,
+    inside: bool,
 }
 
 impl Service for Hover {
     fn new() -> Self {
         Self {
-            fades: HashMap::new(),
+            items: HashMap::new(),
         }
     }
 
@@ -33,9 +38,17 @@ impl Service for Hover {
 /// keeps frames coming.
 pub fn amount(monitor: &str, item: &str) -> f32 {
     Hover::read()
-        .fades
+        .items
         .get(&(monitor.to_owned(), item.to_owned()))
-        .map_or(0.0, Animation::value)
+        .map_or(0.0, |item| item.fade.value())
+}
+
+/// Whether the mouse is on `item` on `monitor`, for what shows up and goes at once.
+pub fn inside(monitor: &str, item: &str) -> bool {
+    Hover::read()
+        .items
+        .get(&(monitor.to_owned(), item.to_owned()))
+        .is_some_and(|item| item.inside)
 }
 
 /// An `on_hover` handler that fades `item` on `monitor` in on enter and out on
@@ -44,10 +57,11 @@ pub fn track(monitor: &str, item: impl Into<String>) -> impl Fn(bool) + 'static 
     let key = (monitor.to_owned(), item.into());
     move |inside| {
         let mut hover = Hover::write();
-        let fade = hover
-            .fades
-            .entry(key.clone())
-            .or_insert_with(|| Animation::new(0.0).duration(FADE));
-        fade.to(if inside { 1.0 } else { 0.0 });
+        let item = hover.items.entry(key.clone()).or_insert_with(|| Item {
+            fade: Animation::new(0.0).duration(FADE),
+            inside,
+        });
+        item.inside = inside;
+        item.fade.to(if inside { 1.0 } else { 0.0 });
     }
 }

@@ -3,6 +3,7 @@
 //! pill; clicking a dot switches to it, the wheel goes one on or back. Around
 //! the mouse the dots swell in a wave, like the macOS dock, and the dock itself
 //! bends with them: its top edge rises to a crest, its bottom edge stays put.
+//! A label over the crest says what is open there.
 //!
 //! The window is as big as the dock can get, clear around it, so the wave
 //! doesn't resize it (that would jitter by a pixel). It only takes the mouse
@@ -12,13 +13,17 @@
 use std::f32::consts::PI;
 
 use amane::{
-    Center, Color, End, Horizontal, InputArea, Layer, LayerWindow, Margin, Monitor, Padding,
-    Parent, Rectangle, Row, Service, Vertical, Widget, Workspaces, Zone,
+    Center, Color, End, Horizontal, InputArea, Keyboard, Layer, LayerWindow, Margin, Monitor,
+    Padding, Parent, Rectangle, Row, Service, Vertical, Widget, Workspaces, Zone, children,
 };
 
 use crate::services::dock_animation::{self, DockAnimation};
-use crate::theme::{self, dock, edge};
-use crate::{hover, ui, wheel};
+use crate::services::leaving::Leaving;
+use crate::services::osd::Osd;
+use crate::services::windows::{self, Windows};
+use crate::theme::{self, dock, edge, label};
+use crate::wheel::{self, Aim};
+use crate::{hover, ui};
 
 /// The dock's own name for the hover fade that the wave comes and goes with.
 const HOVER_KEY: &str = "dock";
@@ -65,28 +70,62 @@ impl Wave {
     }
 }
 
-pub fn view(monitor: &Monitor) -> LayerWindow {
-    let mut dots = dots(&monitor.name);
+/// Everything that follows from the dots and the mouse: shared by the dock and its label.
+struct Layout {
+    /// As big as the wave makes them.
+    dots: Vec<Dot>,
+    wave: Wave,
+    /// The middle of each dot across the dock (0 to 1), at rest and now.
+    resting_centres: Vec<f32>,
+    centres: Vec<f32>,
+    width: f32,
+    resting_height: f32,
+    window_width: f32,
+}
+
+fn layout(monitor: &str) -> Layout {
+    let mut dots = dots(monitor);
     let resting: Vec<f32> = dots.iter().map(|dot| dot.width).collect();
     let (resting_width, resting_height) = pill_size(&resting);
-    let mouse = resting_width / 2.0 + DockAnimation::read().mouse(&monitor.name);
+    let mouse = resting_width / 2.0 + DockAnimation::read().mouse(monitor);
     let wave = Wave {
         crest: (cling(mouse, &resting) / resting_width).clamp(0.0, 1.0),
-        strength: hover::amount(&monitor.name, HOVER_KEY),
+        strength: hover::amount(monitor, HOVER_KEY),
         resting_width,
     };
-    for (dot, across) in dots.iter_mut().zip(centres(&resting)) {
+    let resting_centres = centres(&resting);
+    for (dot, &across) in dots.iter_mut().zip(&resting_centres) {
         let growth = dock::GROW * wave.at(across);
         dot.width += growth;
         dot.height += growth;
     }
     let widths: Vec<f32> = dots.iter().map(|dot| dot.width).collect();
-    let (width, _) = pill_size(&widths);
+    Layout {
+        dots,
+        wave,
+        resting_centres,
+        centres: centres(&widths),
+        width: pill_size(&widths).0,
+        resting_height,
+        window_width: (resting_width + widest_wave()).ceil(),
+    }
+}
+
+pub fn view(monitor: &Monitor) -> LayerWindow {
+    let Layout {
+        dots,
+        wave,
+        centres,
+        width,
+        resting_height,
+        window_width,
+        ..
+    } = layout(&monitor.name);
     let height = resting_height + dock::RISE;
 
     let buttons: Vec<Box<dyn Widget>> = dots
         .iter()
-        .zip(centres(&widths))
+        .zip(centres)
         .map(|(dot, across)| {
             // halfway up the dock, which is higher under the crest
             let middle = (resting_height + wave.rise(across)) / 2.0;
@@ -95,10 +134,16 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .collect();
     let (name, scrolled) = (monitor.name.clone(), monitor.name.clone());
     let up = wave.strength > 0.0;
+    let fade = hover::track(&monitor.name, HOVER_KEY);
     let body = Rectangle::new()
         .width(width)
         .height(height)
-        .on_hover(hover::track(&monitor.name, HOVER_KEY))
+        .on_hover(move |inside| {
+            if inside {
+                windows::refresh(); // for the label
+            }
+            fade(inside);
+        })
         // from the middle, so the dock getting wider doesn't move the wave
         .on_move(move |point| {
             dock_animation::mouse_moved(&name, point.x - width / 2.0, up);
@@ -110,7 +155,6 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .align_child(Center, Center)
         .child(Row::new(buttons).align(Center));
 
-    let window_width = (resting_width + widest_wave()).ceil();
     LayerWindow::new()
         .width(window_width)
         .height(height)
@@ -140,6 +184,99 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
                 .align_child(Center, Center)
                 .child(body),
         )
+}
+
+/// `3 Firefox`: the workspace under the wave's crest and what is open on it, over its dot
+/// while the mouse is on the dock.
+pub fn label(monitor: &Monitor) -> LayerWindow {
+    const NAMESPACE: &str = "amane-label";
+    // over the crest, as far from it as the dock is from the screen's edge
+    let margin = Margin {
+        top: 0,
+        right: 0,
+        bottom: dock::RISE as i32 + theme::EDGE,
+        left: 0,
+    };
+    let closed = || ui::closed_popup(NAMESPACE, Vertical::Bottom, Horizontal::Middle, margin);
+    // the OSD and the countdown are in the same place, and matter more
+    let place_taken = Osd::read().shown().is_some() || Leaving::read().wait.is_some();
+    if !hover::inside(&monitor.name, HOVER_KEY) || place_taken {
+        return closed();
+    }
+    let layout = layout(&monitor.name);
+    let distance = |i: usize| (layout.resting_centres[i] - layout.wave.crest).abs();
+    let nearest = (0..layout.dots.len()).min_by(|&a, &b| distance(a).total_cmp(&distance(b)));
+    let Some(nearest) = nearest else {
+        return closed();
+    };
+
+    let id = layout.dots[nearest].id;
+    let number = id.to_string();
+    let apps = app_list(&Windows::read().on(id));
+    let size = theme::cc::SMALL;
+    let number_width = ui::text_width(&number, size).ceil();
+    let room = label::MAX_WIDTH - 2.0 * label::PAD_X - number_width - label::GAP;
+    let apps_width = ui::text_width(&apps, size).ceil().min(room);
+    let width = number_width + label::GAP + apps_width + 2.0 * label::PAD_X;
+    let text_height = ui::line_height(size, false);
+    let height = text_height + 2.0 * label::PAD_Y;
+    let text = Row::new(children![
+        ui::bold(&number, size).color(Color::from(theme::ACCENT)),
+        Rectangle::new()
+            .width(apps_width)
+            .height(text_height)
+            .child(ui::label(&apps, size).elide())
+    ])
+    .gap(label::GAP)
+    .align(Center);
+    let tag = Rectangle::new()
+        .width(width)
+        .height(height)
+        .fill(theme::BAR_BG)
+        .radius(label::RADIUS)
+        .align_child(Center, Center)
+        .child(text);
+
+    // as wide as it can get in any place, so it doesn't resize as the mouse moves
+    let window_width = layout.window_width + label::MAX_WIDTH;
+    let middle = window_width / 2.0 + (layout.centres[nearest] - 0.5) * layout.width;
+    LayerWindow::new()
+        .width(window_width)
+        .height(height)
+        .align_vertical(Vertical::Bottom)
+        .align_horizontal(Horizontal::Middle)
+        .margin(margin)
+        .layer(Layer::Overlay)
+        .keyboard(Keyboard::None)
+        .click_through()
+        .visible(true) // hidden returned early
+        .namespace(NAMESPACE)
+        .child(
+            Rectangle::new()
+                .width(Parent)
+                .height(Parent)
+                .fill(ui::CLEAR)
+                .padding(Padding {
+                    top: 0.0,
+                    right: 0.0,
+                    bottom: 0.0,
+                    left: middle - width / 2.0,
+                })
+                .child(ui::rim(tag, label::RADIUS, &edge::LABEL)),
+        )
+}
+
+/// `Ghostty, Firefox`, at most label::MAX_APPS of them, then how many more.
+fn app_list(apps: &[&str]) -> String {
+    if apps.is_empty() {
+        return String::from("Empty");
+    }
+    let shown = apps.len().min(label::MAX_APPS);
+    let mut text = apps[..shown].join(", ");
+    if shown < apps.len() {
+        text.push_str(&format!(" +{}", apps.len() - shown));
+    }
+    text
 }
 
 /// Where the window takes the mouse: the dock at its resting height, and the
@@ -191,14 +328,19 @@ fn dots(monitor: &str) -> Vec<Dot> {
 
 /// Goes `steps` workspaces on (or back, below 0) on `monitor`, and stops at the ends.
 fn step(monitor: &str, steps: i32) {
+    static AIM: Aim = Aim::new();
     let dots = dots(monitor);
+    let place = |id: i64| dots.iter().position(|dot| dot.id == id);
     let Some(active) = dots.iter().position(|dot| dot.active) else {
         return;
     };
-    let to = active
+    // the aim may be on another monitor, or gone
+    let from = place(AIM.start(dots[active].id)).unwrap_or(active);
+    let to = from
         .saturating_add_signed(steps as isize)
         .min(dots.len() - 1);
-    if to != active {
+    if steps != 0 && to != from {
+        AIM.set(dots[to].id);
         Workspaces::focus(dots[to].id);
     }
 }
@@ -288,7 +430,7 @@ pub fn pill_size(widths: &[f32]) -> (f32, f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Wave, centres, cling, pill_size, widest_wave};
+    use super::{Wave, app_list, centres, cling, pill_size, widest_wave};
     use crate::theme::dock;
 
     fn wave(crest: f32, strength: f32, resting_width: f32) -> Wave {
@@ -350,6 +492,13 @@ mod tests {
             assert!(wave(0.0, 1.0, 120.0).rise(across) < 1e-3); // at the round end
             assert!(wave(0.5, 0.0, 120.0).rise(across) < 1e-3); // at rest
         }
+    }
+
+    #[test]
+    fn label_lists_a_few_apps() {
+        assert_eq!(app_list(&[]), "Empty");
+        assert_eq!(app_list(&["Ghostty", "Firefox"]), "Ghostty, Firefox");
+        assert_eq!(app_list(&["A", "B", "C", "D", "E"]), "A, B, C +2");
     }
 
     #[test]

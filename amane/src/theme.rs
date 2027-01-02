@@ -75,6 +75,8 @@ pub mod edge {
 
     /// What floats: popups, dock, OSD.
     pub const PANEL: Edge = new(FG, 0.17, 0.07, 0.024, 10.0);
+    /// The dock's label.
+    pub const LABEL: Edge = new(FG, 0.12, 0.07, 0.024, 6.0);
     pub const CARD: Edge = new(FG, 0.18, 0.06, 0.024, 10.0);
     /// A card or button under the mouse.
     pub const LIT: Edge = new(ACCENT, 0.30, 0.07, 0.12, 14.0);
@@ -322,6 +324,19 @@ pub mod dock {
     /// Dot fills: sky 35 %, hover 60 %; the active dot is ice.
     pub const DOT_FILL: &str = "#E6F0F959";
     pub const DOT_HOVER: &str = "#E6F0F999";
+}
+
+/// The label over the dock: a workspace's number and the apps on it.
+pub mod label {
+    /// Longer lists are cut off.
+    pub const MAX_WIDTH: f32 = 260.0;
+    /// Apps it names; the rest are counted.
+    pub const MAX_APPS: usize = 3;
+    pub const PAD_X: f32 = 10.0;
+    pub const PAD_Y: f32 = 5.0;
+    /// Between the number and the apps.
+    pub const GAP: f32 = 8.0;
+    pub const RADIUS: f32 = super::RADIUS * 0.8;
 }
 
 /// Volume and mic OSD: a short pill above the dock while the volume, mute or

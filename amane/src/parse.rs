@@ -36,6 +36,24 @@ pub fn hyprctl_class(output: &str) -> &str {
         .map_or("", str::trim)
 }
 
+/// Workspace id and app name of every window in `hyprctl clients` (plain text: a block of
+/// `\tNAME: VALUE` lines per window, `workspace: 3 (3)` before `class: firefox`).
+pub fn windows(output: &str) -> Vec<(i64, String)> {
+    let mut workspace = None;
+    let mut windows = Vec::new();
+    for line in output.lines() {
+        if let Some(value) = line.strip_prefix("\tworkspace: ") {
+            workspace = value.split(' ').next().and_then(|id| id.parse().ok());
+        } else if let Some(class) = line.strip_prefix("\tclass: ") {
+            // taken, so a title with a line break in it can't count twice
+            if let Some(id) = workspace.take().filter(|_| !class.trim().is_empty()) {
+                windows.push((id, app_name(class)));
+            }
+        }
+    }
+    windows
+}
+
 /// Mullvad tunnel state, as far as the bar and control center care.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Vpn {
@@ -504,6 +522,19 @@ mod tests {
         assert_eq!(volume_glyph(80, true), "\u{f026}");
         assert_eq!(volume_glyph(49, false), "\u{f027}");
         assert_eq!(volume_glyph(50, false), "\u{f028}");
+    }
+
+    #[test]
+    fn windows_by_workspace() {
+        let output = concat!(
+            "Window 55d0 -> ~/Dotfiles:\n\tmapped: 1\n\tat: 14,50\n\tworkspace: 1 (1)\n",
+            "\tmonitor: 0\n\tclass: com.mitchellh.ghostty\n\ttitle: odd\n\tclass: fake\n\n",
+            "Window 55d1 -> Mail:\n\tworkspace: -98 (special:magic)\n\tclass: firefox\n\n",
+            "Window 55d2 -> :\n\tworkspace: 2 (2)\n\tclass: \n\n",
+        );
+        let expected = [(1, String::from("Ghostty")), (-98, String::from("Firefox"))];
+        assert_eq!(windows(output), expected);
+        assert_eq!(windows(""), []);
     }
 
     #[test]
