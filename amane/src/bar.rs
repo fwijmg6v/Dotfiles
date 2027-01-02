@@ -19,7 +19,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     LayerWindow::new()
         .width(Full)
         .height(theme::BAR_HEIGHT)
-        .anchor_vertical(Vertical::Top)
+        .align_vertical(Vertical::Top)
         .layer(Layer::Top) // above windows, below fullscreen
         .space(Zone::Reserve)
         .namespace("amane-bar")

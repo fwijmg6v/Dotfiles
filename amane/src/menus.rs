@@ -118,8 +118,8 @@ fn dropdown(
     LayerWindow::new()
         .width(menu::WIDTH)
         .height(height(entries))
-        .anchor_vertical(Vertical::Top)
-        .anchor_horizontal(Horizontal::Left)
+        .align_vertical(Vertical::Top)
+        .align_horizontal(Horizontal::Left)
         .margin(margin)
         .layer(Layer::Overlay)
         // keys only after a click into the popup; never

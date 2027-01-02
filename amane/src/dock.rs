@@ -113,8 +113,8 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     LayerWindow::new()
         .width(window_width)
         .height(height)
-        .anchor_vertical(Vertical::Bottom)
-        .anchor_horizontal(Horizontal::Middle)
+        .align_vertical(Vertical::Bottom)
+        .align_horizontal(Horizontal::Middle)
         .margin(Margin {
             // counts towards the reserved height, nothing else
             top: -(dock::RISE as i32),

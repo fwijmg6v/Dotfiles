@@ -54,8 +54,8 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     LayerWindow::new()
         .width(width)
         .height(height)
-        .anchor_vertical(Vertical::Bottom)
-        .anchor_horizontal(Horizontal::Middle)
+        .align_vertical(Vertical::Bottom)
+        .align_horizontal(Horizontal::Middle)
         .margin(margin)
         .layer(Layer::Overlay) // above fullscreen video too
         .space(Zone::Respect)
