@@ -17,7 +17,7 @@ use amane::{
 };
 
 use crate::services::dock_animation::{self, DockAnimation};
-use crate::theme::{self, dock};
+use crate::theme::{self, dock, edge};
 use crate::{hover, ui};
 
 /// The dock's own name for the hover fade that the wave comes and goes with.
@@ -161,7 +161,7 @@ fn input_areas(left: f32, width: f32, resting_height: f32, wave: &Wave) -> Vec<I
 /// What rim.wgsl needs to draw the dock: a frosted pill with the glassy rim, its
 /// points stretched up from the bottom edge by the wave.
 fn shape(resting_height: f32, wave: &Wave) -> Vec<[f32; 4]> {
-    let mut values = ui::rim_values(resting_height / 2.0, 0.0);
+    let mut values = ui::rim_values(resting_height / 2.0, &edge::PANEL, &edge::PANEL, 0.0);
     values.push(ui::shader_color(Color::from(theme::BAR_BG)));
     values.push([
         dock::RISE,

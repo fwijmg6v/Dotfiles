@@ -18,8 +18,9 @@ pub const INK: &str = "#05080B"; // text on ice
 // above the blur rule's ignore_alpha (0.3, hypr/modules/windowrules.lua).
 pub const BAR_BG: &str = "#05080B73"; // ink 45 %: bar, dock, menus, panel, volume pop-up
 pub const HOVER: &str = "#E6F0F91F"; // sky 12 %
-pub const CARD: &str = "#E6F0F91A"; // sky 10 %
-pub const LINE: &str = "#E6F0F91A"; // sky 10 %: borders, separators
+pub const CARD: &str = "#E6F0F914"; // sky 8 %, over CARD_UNDER
+pub const CARD_UNDER: &str = "#05080B4D"; // ink 30 %: keeps the cards from looking foggy
+pub const LINE: &str = "#E6F0F914"; // sky 8 %: separators
 
 // Shape and spacing shared by the whole shell: change one value here and every
 // piece that uses it follows. Modules below derive from these, never copy them.
@@ -37,19 +38,57 @@ pub const POPUP_GAP: i32 = 0;
 pub const POPUP_MARGIN: f32 = 4.0;
 /// Border of the popup boxes.
 pub const POPUP_BORDER: f32 = 1.0;
-/// Edge of the popup boxes, the cards in them, the dock and the OSD, a glassy rim
-/// like iOS icons have (rim.wgsl): brighter at the top and bottom, faint like LINE
-/// at the sides, with a soft glow inwards. The colour is FG; these are alphas
-/// (0..=1) and pixels.
-pub mod rim {
-    pub const BRIGHT: f32 = 0.23;
-    pub const FAINT: f32 = 0.09;
-    pub const GLOW: f32 = 0.023;
-    /// How far in the glow reaches.
-    pub const REACH: f32 = 7.0;
-    /// The same two on a card under the mouse; the light turns ACCENT there.
-    pub const GLOW_LIT: f32 = 0.22;
-    pub const REACH_LIT: f32 = 16.0;
+/// The lit edge everything has (rim.wgsl): a line, bright at the top and bottom and
+/// faint at the sides, and a soft glow inwards. Pieces differ in how strong it is and
+/// in its colour. The numbers are the ice-mono skill's (references/light.md).
+#[derive(Clone, Copy)]
+pub struct Edge {
+    pub color: &'static str,
+    /// Alpha of the line at the top and bottom, on top of `side`.
+    pub line: f32,
+    /// Alpha of the line all round.
+    pub side: f32,
+    /// Alpha of the glow at the very edge, before SHINE.
+    pub glow: f32,
+    /// How far in the glow reaches, in pixels.
+    pub reach: f32,
+}
+
+pub mod edge {
+    use super::{ACCENT, Edge, FG};
+
+    /// Scales every glow at once.
+    pub const SHINE: f32 = 0.6;
+    /// Light on small pieces, between FG and ACCENT.
+    const PALE: &str = "#D3EBFF"; // ansi 14
+
+    const fn new(color: &'static str, line: f32, side: f32, glow: f32, reach: f32) -> Edge {
+        Edge {
+            color,
+            line,
+            side,
+            glow,
+            reach,
+        }
+    }
+
+    /// What floats: popups, dock, OSD.
+    pub const PANEL: Edge = new(FG, 0.17, 0.07, 0.024, 10.0);
+    pub const CARD: Edge = new(FG, 0.18, 0.06, 0.024, 10.0);
+    /// A card or button under the mouse.
+    pub const LIT: Edge = new(ACCENT, 0.30, 0.07, 0.12, 14.0);
+    /// A button inside something that has an edge already.
+    pub const BUTTON: Edge = new(PALE, 0.10, 0.03, 0.036, 10.0);
+    /// Round icon of a connection that is off.
+    pub const SEAT: Edge = new(PALE, 0.08, 0.01, 0.03, 10.0);
+    /// Pieces filled with ice: a connection that is on, the chosen day.
+    pub const ICE: Edge = new("#FFFFFF", 0.70, 0.15, 0.23, 8.0);
+    pub const ICE_LIT: Edge = new("#FFFFFF", 0.90, 0.15, 0.27, 8.0);
+    /// The empty part of a bar.
+    pub const TRACK: Edge = new(PALE, 0.20, 0.06, 0.05, 3.0);
+    /// No edge until the mouse is there: days, and the buttons over them.
+    pub const NONE: Edge = new(PALE, 0.0, 0.0, 0.0, 10.0);
+    pub const DAY_LIT: Edge = new(PALE, 0.11, 0.02, 0.042, 10.0);
 }
 /// How far floating pieces sit from the screen edge: the popups from the left /
 /// right, the dock from the bottom.
@@ -59,8 +98,7 @@ pub const EDGE: i32 = 8;
 pub const BAR_HEIGHT: f32 = 36.0;
 /// Hover pill in the bar.
 pub const ITEM_RADIUS: f32 = RADIUS * 0.6;
-/// Opacity of things shown but not active: disconnected ethernet, calendar
-/// days outside the shown month.
+/// Opacity of things shown but not active, like disconnected ethernet.
 pub const FADED: f32 = 0.5;
 /// Microphone (nf-md-microphone / nf-md-microphone_off): the bar's in-use
 /// indicator and the mic OSD.
@@ -101,22 +139,31 @@ pub mod bar {
 pub mod menu {
     pub const WIDTH: f32 = 200.0;
     /// Space between the box's border and its items.
-    pub const PAD: f32 = 5.0;
-    /// One item: a 13 px label with 4 px above and below.
-    pub const ITEM_HEIGHT: f32 = 26.0;
+    pub const PAD: f32 = 3.0;
+    pub const ITEM_HEIGHT: f32 = 30.0;
     pub const ITEM_PAD_X: f32 = 10.0;
-    pub const ITEM_RADIUS: f32 = super::RADIUS * 0.5;
+    /// Follows the box's corner: its radius minus the border and PAD.
+    pub const ITEM_RADIUS: f32 = super::RADIUS - super::POPUP_BORDER - PAD;
     /// Separator: a 1 px line with this much space around it.
     pub const SEP_MARGIN_Y: f32 = 5.0;
     pub const SEP_MARGIN_X: f32 = 10.0;
 }
 
-/// Sliders: rounded track, sky fill, no knob.
+/// Small buttons with a word on them (Today, Cancel).
+pub mod button {
+    pub const FILL: &str = "#C8E0F617"; // 9 %
+    pub const PAD_X: f32 = 10.0;
+}
+
+/// Sliders: rounded track with a lit edge, pale fill, no knob.
 pub mod slider {
     pub const TRACK: f32 = 6.0;
     /// Hit area around the track, so it's easy to grab.
     pub const HEIGHT: f32 = 22.0;
-    pub const TRACK_BG: &str = "#E6F0F926"; // sky 15 %
+    pub const TRACK_BG: &str = super::button::FILL;
+    /// The fill, from its start to its end.
+    pub const FILL_FROM: &str = "#C3D5E5"; // secondary
+    pub const FILL_TO: &str = "#EEF6FD";
 }
 
 /// Control center. Position, margin and border are the shared EDGE and POPUP_*;
@@ -135,7 +182,7 @@ pub mod cc {
     pub const BUBBLE: f32 = 34.0;
     /// Icon inside it.
     pub const BUBBLE_ICON: f32 = 18.0;
-    pub const BUBBLE_BG: &str = "#E6F0F924"; // sky 14 %
+    pub const BUBBLE_BG: &str = "#E6F0F921"; // sky 13 %
     /// Subtitles, artist.
     pub const SMALL: f32 = 12.0;
     /// Subtitles, lighter than DIM because the cards are lighter than the bar.
@@ -201,12 +248,16 @@ pub mod cal {
     /// The panel, its days and arrow buttons, rounder like the control center.
     pub const PANEL_RADIUS: f32 = RADIUS * 2.0;
     pub const DAY_RADIUS: f32 = RADIUS;
+    pub const DAY_HOVER: &str = "#C8E0F612"; // 7 %
+    /// Days of the neighbouring months.
+    pub const OUTSIDE: &str = "#6C7D8B"; // steel
+    pub const WEEKEND: &str = super::cc::SUBTITLE;
     /// Marker under a day that has tasks due.
     pub const DOT: f32 = 4.0;
     pub const DOT_GAP: f32 = 2.0;
-    /// Header row: the month title between two square arrow buttons.
+    /// Header row: the month title, and two square arrow buttons at its end.
     pub const HEADER: f32 = 28.0;
-    pub const HEADER_RADIUS: f32 = RADIUS * 0.8;
+    pub const HEADER_RADIUS: f32 = RADIUS;
     /// nf-fa-chevron_left / _right
     pub const PREV: &str = "\u{f053}";
     pub const NEXT: &str = "\u{f054}";
@@ -222,6 +273,9 @@ pub mod cal {
 
     /// Grid width = the width inside the panel.
     pub const INNER: f32 = 7.0 * CELL;
+    /// How far text sits inside the grid's edges.
+    pub const TEXT_INSET: f32 = 6.0;
+    pub const TEXT_WIDTH: f32 = INNER - 2.0 * TEXT_INSET;
     pub const WIDTH: f32 = INNER + 2.0 * (POPUP_MARGIN + POPUP_BORDER + PAD);
 }
 

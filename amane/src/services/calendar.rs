@@ -97,6 +97,11 @@ impl Calendar {
         self.tasks.iter().filter(|task| task.due < self.today)
     }
 
+    /// Today is selected and its month on screen.
+    pub fn at_today(&self) -> bool {
+        self.selected == self.today && self.shown.same_month(self.today)
+    }
+
     /// Back to today's month, today selected.
     fn reset_to_today(&mut self) {
         self.selected = self.today;

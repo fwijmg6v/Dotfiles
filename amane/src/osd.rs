@@ -14,7 +14,7 @@ use amane::{
 
 use crate::services::osd::{Kind, Osd, Sample};
 use crate::state::{self, Menu, Menus};
-use crate::theme::{self, osd};
+use crate::theme::{self, edge, osd};
 use crate::{parse, ui};
 
 const NAMESPACE: &str = "amane-osd";
@@ -78,7 +78,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
                 .align_child(Center, Center)
                 .child(content),
             height / 2.0,
-            0.0,
+            &edge::PANEL,
         ))
 }
 

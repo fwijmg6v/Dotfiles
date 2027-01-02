@@ -139,16 +139,10 @@ fn dropdown(
 fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -> Rectangle {
     let key = format!("{menu}-{label}");
     let amount = hover::amount(monitor, &key);
-    // the ice fades in; the text flips to dark halfway, once it reads on ice
-    let text = if amount > 0.5 {
-        ui::label(label, theme::TEXT_SIZE).color(amane::Color::from(theme::INK))
-    } else {
-        ui::label(label, theme::TEXT_SIZE)
-    };
     Rectangle::new()
         .width(Parent)
         .height(menu::ITEM_HEIGHT)
-        .fill(ui::mix(ui::CLEAR, theme::ACCENT, amount))
+        .fill(ui::mix(ui::CLEAR, theme::HOVER, amount))
         .radius(menu::ITEM_RADIUS)
         .padding(Padding {
             top: 0.0,
@@ -162,7 +156,7 @@ fn item(monitor: &str, menu: &str, label: &'static str, command: &'static str) -
             state::close();
             amane::spawn(command);
         })
-        .child(text)
+        .child(ui::label(label, theme::TEXT_SIZE))
 }
 
 /// A separator: a 1 px line with SEP_MARGIN_Y above and below, SEP_MARGIN_X in from the sides.
@@ -199,8 +193,8 @@ mod tests {
 
     #[test]
     fn menu_heights() {
-        // frame 2 × (4 + 1 + 5) = 20; power: 4 items × 26 + 2 separators × 11
-        assert_eq!(height(POWER), 20.0 + 104.0 + 22.0);
-        assert_eq!(height(GO), 20.0 + 78.0);
+        // frame 2 × (4 + 1 + 3) = 16; power: 4 items × 30 + 2 separators × 11
+        assert_eq!(height(POWER), 16.0 + 120.0 + 22.0);
+        assert_eq!(height(GO), 16.0 + 90.0);
     }
 }

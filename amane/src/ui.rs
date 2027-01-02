@@ -7,7 +7,8 @@ use amane::{
     Rectangle, Start, Text, Vertical, Weight, Widget,
 };
 
-use crate::{hover, theme};
+use crate::hover;
+use crate::theme::{self, Edge, edge};
 
 /// The shell's folder (`amane/`), found from this source file's path. The
 /// generated Cargo project compiles `src/` in place with absolute paths, so
@@ -48,23 +49,29 @@ pub fn meter(width: f32, value: f32) -> Rectangle {
     line_meter(width, value, theme::slider::TRACK)
 }
 
-/// A rounded track with a sky fill for `value` (0..=1, clamped).
+/// A rounded track with a pale fill for `value` (0..=1, clamped), which never gets
+/// shorter than it is thick. The track has a lit edge.
 pub fn line_meter(width: f32, value: f32, thickness: f32) -> Rectangle {
-    let value = value.clamp(0.0, 1.0);
+    use theme::slider::{FILL_FROM, FILL_TO};
     let radius = thickness / 2.0;
-    Rectangle::new()
+    let filled = (width * value.clamp(0.0, 1.0)).max(thickness);
+    let fill = Rectangle::new()
+        .width(filled)
+        .height(thickness)
+        .radius(radius)
+        .shader(amane_dir().join("src/fill.wgsl"))
+        .shader_values(vec![
+            shader_color(Color::from(FILL_FROM)),
+            shader_color(Color::from(FILL_TO)),
+        ]);
+    let track = Rectangle::new()
         .width(width)
         .height(thickness)
         .fill(theme::slider::TRACK_BG)
         .radius(radius)
         .align_child(Start, Center)
-        .child(
-            Rectangle::new()
-                .width(width * value)
-                .height(thickness)
-                .fill(theme::FG)
-                .radius(radius),
-        )
+        .child(fill);
+    rim(track, radius, &edge::TRACK)
 }
 
 /// A slider: a `meter` with no knob, in a taller hit area. Clicking or
@@ -127,6 +134,29 @@ pub fn mix(from: &str, to: &str, t: f32) -> Color {
     Color::rgba(lerp(0), lerp(1), lerp(2), lerp(3))
 }
 
+/// `top` (hex) painted over `under` (hex), as one colour.
+pub fn over(top: &str, under: &str) -> Color {
+    let (Some(top_rgba), Some(under_rgba)) = (rgba(top), rgba(under)) else {
+        return Color::from(top);
+    };
+    let [top_alpha, under_alpha] = [top_rgba[3], under_rgba[3]].map(|a| f32::from(a) / 255.0);
+    let under_share = under_alpha * (1.0 - top_alpha);
+    let alpha = top_alpha + under_share;
+    if alpha == 0.0 {
+        return Color::from(CLEAR);
+    }
+    let channel = |i: usize| {
+        let sum = f32::from(top_rgba[i]) * top_alpha + f32::from(under_rgba[i]) * under_share;
+        (sum / alpha).round() as u8
+    };
+    Color::rgba(
+        channel(0),
+        channel(1),
+        channel(2),
+        (alpha * 255.0).round() as u8,
+    )
+}
+
 /// Fully transparent (the "no hover" end of fades).
 pub const CLEAR: &str = "#00000000";
 
@@ -158,12 +188,21 @@ pub fn closed_popup(
         .child(Rectangle::new().width(Parent).height(Parent).fill(CLEAR))
 }
 
-/// Draws the glassy rim (`theme::rim`) on `rect`, over its fill and under its child.
-/// `radius` is the rectangle's own corner radius. As `lit` goes from 0 to 1 (hover),
-/// the glow gets stronger, reaches further in and turns ice.
-pub fn rim(rect: Rectangle, radius: f32, lit: f32) -> Rectangle {
+/// Draws a lit edge on `rect`, over its fill and under its child. `radius` is the
+/// rectangle's own corner radius.
+pub fn rim(rect: Rectangle, radius: f32, edge: &Edge) -> Rectangle {
+    rim_between(rect, radius, edge, edge, 0.0)
+}
+
+/// `rim` on its way from one edge to another, as `t` goes from 0 to 1 (hover).
+/// Without a shader where nothing shows: one for each day made the calendar slow.
+pub fn rim_between(rect: Rectangle, radius: f32, from: &Edge, to: &Edge, t: f32) -> Rectangle {
+    let dark = |edge: &Edge| edge.line + edge.side + edge.glow == 0.0;
+    if dark(from) && (t == 0.0 || dark(to)) {
+        return rect;
+    }
     rect.shader(rim_shader())
-        .shader_values(rim_values(radius, lit))
+        .shader_values(rim_values(radius, from, to, t))
 }
 
 /// The shader that draws the rim. It's next to this file, so it is always linked
@@ -172,15 +211,19 @@ pub fn rim_shader() -> PathBuf {
     amane_dir().join("src/rim.wgsl")
 }
 
-/// The rows of numbers it takes for a plain rim (rim.wgsl lists them).
-pub fn rim_values(radius: f32, lit: f32) -> Vec<[f32; 4]> {
-    use theme::rim::{BRIGHT, FAINT, GLOW, GLOW_LIT, REACH, REACH_LIT};
-    let lerp = |from: f32, to: f32| from + (to - from) * lit;
-    let [r, g, b, _] = shader_color(mix(theme::FG, theme::ACCENT, lit));
+/// The rows of numbers it takes for a plain rim (rim.wgsl lists them), `t` of the way
+/// from one edge to another.
+pub fn rim_values(radius: f32, from: &Edge, to: &Edge, t: f32) -> Vec<[f32; 4]> {
+    let lerp = |from: f32, to: f32| from + (to - from) * t;
+    let [r, g, b, _] = shader_color(mix(from.color, to.color, t));
+    let line = lerp(from.line, to.line);
+    let side = lerp(from.side, to.side);
+    let glow = lerp(from.glow, to.glow) * edge::SHINE;
     vec![
-        [r, g, b, BRIGHT],
-        [radius, theme::POPUP_BORDER, FAINT, 0.0],
-        [lerp(GLOW, GLOW_LIT), lerp(REACH, REACH_LIT), 0.0, 0.0],
+        // the line lies on top of the one all round
+        [r, g, b, line + side * (1.0 - line)],
+        [radius, theme::POPUP_BORDER, side, 0.0],
+        [glow, lerp(from.reach, to.reach), 0.0, 0.0],
     ]
 }
 
@@ -215,7 +258,7 @@ pub fn popup_box(pad: f32, radius: f32, content: impl Widget + 'static) -> Recta
         .width(Parent)
         .height(Parent)
         .padding(theme::POPUP_MARGIN)
-        .child(rim(panel, radius, 0.0))
+        .child(rim(panel, radius, &edge::PANEL))
 }
 
 /// Bold text (the bar's app name, card titles).
@@ -247,6 +290,30 @@ pub fn pill_button(
         .child(content)
 }
 
+/// A small button with a word on it, `height` tall, inside a popup. Its edge lights up
+/// under the mouse.
+pub fn button(
+    monitor: &str,
+    key: &str,
+    text: &str,
+    height: f32,
+    radius: f32,
+    on_click: impl Fn(Button) + 'static,
+) -> Rectangle {
+    let size = theme::cc::SMALL;
+    let button = Rectangle::new()
+        .width(text_width(text, size) + 2.0 * theme::button::PAD_X)
+        .height(height)
+        .fill(theme::button::FILL)
+        .radius(radius)
+        .align_child(Center, Center)
+        .on_hover(hover::track(monitor, key))
+        .on_click(on_click)
+        .child(bold(text, size));
+    let hovered = hover::amount(monitor, key);
+    rim_between(button, radius, &edge::BUTTON, &edge::LIT, hovered)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{fraction, icons_dir, rgba, scripts_dir, text_width};
@@ -273,11 +340,34 @@ mod tests {
     }
 
     #[test]
+    fn painting_over() {
+        use super::over;
+        let channels = |c: amane::Color| [c.red(), c.green(), c.blue(), c.alpha()];
+        assert_eq!(
+            channels(over("#123456", "#ABCDEF")),
+            [0x12, 0x34, 0x56, 0xFF]
+        );
+        assert_eq!(
+            channels(over("#00000000", "#12345680")),
+            [0x12, 0x34, 0x56, 0x80]
+        );
+        assert_eq!(
+            channels(over("#FFFFFF80", "#000000")),
+            [128, 128, 128, 0xFF]
+        );
+        assert_eq!(channels(over("#00000000", "#00000000")), [0; 4]);
+    }
+
+    #[test]
     fn icons_and_scripts_next_to_src() {
         let dir = icons_dir();
         assert!(dir.is_absolute(), "{dir:?}");
         for name in ["mullvad", "clipboard", "clipboard-sent", "clipboard-failed"] {
             assert!(dir.join(format!("{name}.svg")).is_file(), "{name}");
+        }
+        for name in ["rim", "fill"] {
+            let shader = super::amane_dir().join(format!("src/{name}.wgsl"));
+            assert!(shader.is_file(), "{name}"); // Amane exits without it
         }
         assert!(scripts_dir().join("brightness").is_file());
         assert!(scripts_dir().join("tasks").is_file());

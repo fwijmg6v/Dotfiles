@@ -19,7 +19,7 @@ use crate::services::cover_art::CoverArt;
 use crate::services::ddc::{self, Ddc};
 use crate::services::net::{self, Mullvad, Tailscale, Wired};
 use crate::state::{self, Menu, Menus};
-use crate::theme::{self, cc};
+use crate::theme::{self, cc, edge};
 use crate::{hover, parse, ui, volume};
 
 /// A card and its height.
@@ -91,10 +91,16 @@ fn card_box(monitor: &str, key: &str, width: f32, height: f32) -> Rectangle {
     let rect = Rectangle::new()
         .width(width)
         .height(height)
-        .fill(theme::CARD)
+        .fill(ui::over(theme::CARD, theme::CARD_UNDER))
         .radius(cc::CARD_RADIUS)
         .on_hover(hover::track(monitor, key));
-    ui::rim(rect, cc::CARD_RADIUS, hover::amount(monitor, key))
+    card_rim(rect, monitor, key)
+}
+
+/// The edge of a card, which lights up under the mouse.
+fn card_rim(rect: Rectangle, monitor: &str, key: &str) -> Rectangle {
+    let amount = hover::amount(monitor, key);
+    ui::rim_between(rect, cc::CARD_RADIUS, &edge::CARD, &edge::LIT, amount)
 }
 
 fn dim(text: &str) -> amane::Text {
@@ -209,6 +215,8 @@ fn connection_tile(
         .fill(if on { theme::ACCENT } else { cc::BUBBLE_BG })
         .align_child(Center, Center)
         .child(ui::icon(&icon_name, cc::BUBBLE_ICON));
+    let bubble_edge = if on { &edge::ICE } else { &edge::SEAT };
+    let bubble = ui::rim(bubble, cc::BUBBLE / 2.0, bubble_edge);
     let text_w = cc::TILE_WIDTH - 2.0 * cc::CARD_PAD - cc::BUBBLE - cc::INNER_GAP;
     let text = Column::new(children![
         line(ui::bold(title, theme::TEXT_SIZE), text_w, theme::TEXT_SIZE),
@@ -360,8 +368,7 @@ fn player(monitor: &str) -> Rectangle {
         // the shade covers the tile's edge, so it gets one of its own
         Some(image) => {
             let shade = content.fill(cc::COVER_SHADE);
-            tile.fill(image)
-                .child(ui::rim(shade, cc::CARD_RADIUS, hover::amount(monitor, key)))
+            tile.fill(image).child(card_rim(shade, monitor, key))
         }
         None => tile.child(content),
     }

@@ -5,21 +5,21 @@
 //! Opens from the clock or `amane ipc call toggle-calendar`; closes like the
 //! other popups. Months: the arrows, the mouse wheel over the grid, or (after
 //! clicking into the popup) Left/Right or y/e (the Graphite movement keys).
-//! The month title or Home goes back to today.
+//! The Today button (there while another day or month is shown) or Home goes back.
 //!
 //! Rectangles need explicit heights in Amane, so every block returns its
 //! height and the window is exactly as tall as they are (as in cc.rs).
 
 use amane::{
-    Center, Color, Column, Horizontal, Key, Keyboard, Layer, LayerWindow, Margin, Monitor, Parent,
-    Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
+    Center, Color, Column, Horizontal, Justify, Key, Keyboard, Layer, LayerWindow, Margin, Monitor,
+    Padding, Parent, Rectangle, Row, Service, Start, Text, Vertical, Widget, children,
 };
 
 use crate::date::{self, Date};
 use crate::parse::Task;
 use crate::services::calendar::{self, Calendar};
 use crate::state::{self, Menu, Menus};
-use crate::theme::{self, cal};
+use crate::theme::{self, cal, edge};
 use crate::{hover, ui};
 
 /// Weeks in the grid: always six, so the popup doesn't change height between months.
@@ -44,7 +44,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
 
     let calendar = Calendar::read();
     let blocks = vec![
-        header(monitor, calendar.shown),
+        header(monitor, &calendar),
         weekdays(),
         grid(monitor, &calendar),
         separator(),
@@ -87,11 +87,12 @@ fn on_key(key: Key) {
     }
 }
 
-/// `‹  December 2026  ›`: arrows step a month, the title goes back to today.
-fn header(monitor: &str, shown: Date) -> Block {
-    let title = format!("{} {}", shown.month_name(), shown.year);
+/// `December 2026   Today  ‹ ›`: arrows step a month, Today is only there while another
+/// day or month is shown.
+fn header(monitor: &str, calendar: &Calendar) -> Block {
+    let title = format!("{} {}", calendar.shown.month_name(), calendar.shown.year);
     let arrow = |key: &str, glyph: &str, step: i32| {
-        ui::pill_button(
+        let button = ui::pill_button(
             monitor,
             key,
             ui::label(glyph, theme::TEXT_SIZE),
@@ -99,31 +100,49 @@ fn header(monitor: &str, shown: Date) -> Block {
             (cal::HEADER - ui::text_width(glyph, theme::TEXT_SIZE)) / 2.0,
             cal::HEADER,
             move |_| calendar::step_month(step),
-        )
-        .radius(cal::HEADER_RADIUS)
+        );
+        // no box, only an edge that lights up under the mouse
+        let button = button.fill(ui::CLEAR).radius(cal::HEADER_RADIUS);
+        let hovered = hover::amount(monitor, key);
+        ui::rim_between(button, cal::HEADER_RADIUS, &edge::NONE, &edge::LIT, hovered)
     };
-    let title_button = ui::pill_button(
-        monitor,
-        "cal-title",
-        ui::bold(&title, theme::TEXT_SIZE),
-        ui::text_width(&title, theme::TEXT_SIZE),
-        theme::bar::ITEM_PAD_X,
-        cal::HEADER,
-        |_| calendar::show_today(),
-    )
-    .radius(cal::HEADER_RADIUS);
-    let middle = Rectangle::new()
-        .width(cal::INNER - 2.0 * cal::HEADER)
-        .height(cal::HEADER)
-        .align_child(Center, Center)
-        .child(title_button);
+    let mut buttons: Vec<Box<dyn Widget>> = Vec::new();
+    if !calendar.at_today() {
+        buttons.push(Box::new(ui::button(
+            monitor,
+            "cal-today",
+            "Today",
+            cal::HEADER,
+            cal::HEADER_RADIUS,
+            |_| calendar::show_today(),
+        )));
+        buttons.push(Box::new(Rectangle::new().width(cal::ROW_GAP).height(1.0)));
+    }
+    buttons.push(Box::new(arrow("cal-prev", cal::PREV, -1)));
+    buttons.push(Box::new(arrow("cal-next", cal::NEXT, 1)));
     let row = Row::new(children![
-        arrow("cal-prev", cal::PREV, -1),
-        middle,
-        arrow("cal-next", cal::NEXT, 1)
+        ui::bold(&title, theme::TEXT_SIZE),
+        Row::new(buttons).align(Center)
     ])
+    .width(cal::INNER - cal::TEXT_INSET)
+    .justify(Justify::SpaceBetween)
     .align(Center);
-    (Box::new(row), cal::HEADER)
+    (Box::new(inset(row, cal::HEADER)), cal::HEADER)
+}
+
+/// Text lines up with the boxes of the days, not with the grid's edge.
+fn inset(content: impl Widget + 'static, height: f32) -> Rectangle {
+    Rectangle::new()
+        .width(cal::INNER)
+        .height(height)
+        .padding(Padding {
+            top: 0.0,
+            right: 0.0,
+            bottom: 0.0,
+            left: cal::TEXT_INSET,
+        })
+        .align_child(Start, Center)
+        .child(content)
 }
 
 /// `Mo Tu We Th Fr Sa Su`, one per grid column.
@@ -167,21 +186,33 @@ fn grid(monitor: &str, calendar: &Calendar) -> Block {
     (Box::new(grid), height)
 }
 
-/// One day: its number with a dot under it if tasks are due. Today is ice with
-/// dark text, the selected day is outlined, days of the neighbouring months
-/// are faded. Clicking selects it. Hover keys are per cell (`cal-day-0` to
+/// One day: its number with a dot under it if tasks are due. The selected day is a
+/// piece of ice with dark text, today's number is ice, weekends are quieter and days of
+/// the neighbouring months grey. Clicking selects it. Hover keys are per cell (`cal-day-0` to
 /// `cal-day-41`), not per date, so browsing months doesn't pile up fades.
 fn day_cell(monitor: &str, calendar: &Calendar, day: Date, index: usize) -> Rectangle {
     let key = format!("cal-day-{index}");
     let is_today = day == calendar.today;
     let selected = day == calendar.selected;
     let has_tasks = calendar.due_on(day).next().is_some();
+    let hovered = hover::amount(monitor, &key);
 
-    let number = ui::label(&day.day.to_string(), theme::TEXT_SIZE);
-    let (number, dot) = if is_today {
-        (number.color(Color::from(theme::INK)), theme::INK)
+    let color = if selected {
+        theme::INK
+    } else if is_today {
+        theme::ACCENT
+    } else if !calendar.shown.same_month(day) {
+        cal::OUTSIDE
+    } else if day.weekday() >= 5 {
+        cal::WEEKEND
     } else {
-        (number, theme::ACCENT)
+        theme::FG
+    };
+    let number = day.day.to_string();
+    let number = if selected || is_today {
+        ui::bold(&number, theme::TEXT_SIZE)
+    } else {
+        ui::label(&number, theme::TEXT_SIZE)
     };
     let marker = |fill: &str| {
         Rectangle::new()
@@ -193,17 +224,18 @@ fn day_cell(monitor: &str, calendar: &Calendar, day: Date, index: usize) -> Rect
     // a clear twin above balances the dot, so the number sits in the middle
     let marked = children![
         marker(ui::CLEAR),
-        number,
-        marker(if has_tasks { dot } else { ui::CLEAR })
+        number.color(Color::from(color)),
+        marker(if has_tasks { color } else { ui::CLEAR })
     ];
 
-    let fill = if is_today {
-        Color::from(theme::ACCENT)
+    let (fill, rest, lit) = if selected {
+        (Color::from(theme::ACCENT), &edge::ICE, &edge::ICE_LIT)
     } else {
-        ui::mix(ui::CLEAR, theme::HOVER, hover::amount(monitor, &key))
+        let fill = ui::mix(ui::CLEAR, cal::DAY_HOVER, hovered);
+        (fill, &edge::NONE, &edge::DAY_LIT)
     };
     let inner = cal::CELL - 2.0 * cal::CELL_INSET;
-    let mut day_box = Rectangle::new()
+    let day_box = Rectangle::new()
         .width(inner)
         .height(inner)
         .fill(fill)
@@ -212,12 +244,7 @@ fn day_cell(monitor: &str, calendar: &Calendar, day: Date, index: usize) -> Rect
         .on_hover(hover::track(monitor, key))
         .on_click(move |_| calendar::select(day))
         .child(Column::new(marked).gap(cal::DOT_GAP).align(Center));
-    if selected && !is_today {
-        day_box = day_box.border(theme::POPUP_BORDER, theme::ACCENT);
-    }
-    if !calendar.shown.same_month(day) {
-        day_box = day_box.opacity(theme::FADED);
-    }
+    let day_box = ui::rim_between(day_box, cal::DAY_RADIUS, rest, lit, hovered);
     Rectangle::new()
         .width(cal::CELL)
         .height(cal::CELL)
@@ -250,8 +277,11 @@ fn day_title(selected: Date, today: Date) -> Block {
     if selected == today {
         parts.push(Box::new(ui::dim("Today", cal::SMALL)));
     }
-    let row = Row::new(parts).gap(cal::COLUMN_GAP).align(Center);
-    (Box::new(row), height)
+    let row = Row::new(parts)
+        .width(cal::TEXT_WIDTH)
+        .justify(Justify::SpaceBetween)
+        .align(Center);
+    (Box::new(inset(row, height)), height)
 }
 
 /// What the task list shows, before it's turned into widgets (kept apart so
